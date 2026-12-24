@@ -2,6 +2,49 @@
 
 The same steps work for a dev server and for production. Only the settings file differs. For a laptop, see the README.
 
+## Free on one server
+
+Everything (the five apps, PostgreSQL, Valkey and HTTPS) fits on one small server, such as Oracle Cloud's Always
+Free ARM machine. The only cost is a domain you already own. The examples use `leadoko.example.com`; the website lives
+there and the rest on subdomains of it, so the sign-in cookie never reaches the rest of your domain.
+
+| Address                             | App                |
+| ----------------------------------- | ------------------ |
+| `https://leadoko.example.com`       | Website            |
+| `https://app.leadoko.example.com`   | Customer dashboard |
+| `https://admin.leadoko.example.com` | Admin dashboard    |
+| `https://api.leadoko.example.com`   | API                |
+1. **Server.** Create an Ubuntu 24.04 machine (on Oracle: Ampere A1 shape, the Always Free size). In the cloud's
+   firewall (on Oracle: the subnet's security list) allow TCP 80 and 443 from anywhere.
+2. **DNS.** Add four `A` records pointing at the server's public IP: `leadoko`, `app.leadoko`, `admin.leadoko` and
+   `api.leadoko`. On Cloudflare set them to "DNS only" (grey cloud), so the API sees each caller's real address for
+   its rate limits.
+3. **Email.** In Resend (free plan: 100 emails a day) add `leadoko.example.com` as a sending domain, add the DNS records
+   it shows, and create an API key.
+4. **Set up the server**, logged in over SSH:
+
+   ```bash
+   git clone <this repo> leadoko && cd leadoko
+   bash deploy/setup-server.sh          # Docker, Node 24, pnpm, PM2, Caddy, ports 80 and 443; then log out and in
+   pnpm setup:production leadoko.example.com
+   ```
+
+   `setup:production` writes every app's `.env.production` with the addresses above, fresh secrets and
+   `deploy/.env` with the database and Valkey passwords. In `apps/api/.env.production` and
+   `apps/worker/.env.production` fill in `RESEND_API_KEY` and `SYSTEM_EMAIL_REPLY_TO` (the same in both).
+5. **Deploy:** `bash deploy/deploy.sh`. It starts the database, builds everything, creates the tables, turns on HTTPS
+   and starts the apps. Run the same command after every `git pull`.
+6. **First staff account:** `APP_ENV=production pnpm --filter @leadoko/api script make-super-admin you@example.com`.
+
+Sending starts switched off (`SENDING_DISABLED=true`); set it to `false` in both files and run `deploy.sh` once a test
+campaign looks right. Back up the database daily with `bash deploy/backup.sh` (see the comment in it for cron), and
+keep a copy of `MAILBOX_ENCRYPTION_KEY` somewhere safe.
+
+**Google and Microsoft** are optional. To turn one on, fill in its settings in both files with redirect addresses on
+the API (`https://api.leadoko.example.com/mailboxes/google/callback` and `.../mailboxes/microsoft/callback`), add the
+same addresses in Google Cloud and Microsoft Entra, and run `deploy.sh`. Until Google verifies the app, only test users
+you list in Google Cloud can connect a single Gmail account; whole-company connect and app passwords work for anyone.
+
 ## Ports
 
 | Port | App                | Notes                                        |

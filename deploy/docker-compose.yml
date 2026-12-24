@@ -1,0 +1,52 @@
+# Production PostgreSQL and Valkey on the same server as the apps (docs/deploy.md, Free on one server).
+# Both listen on this machine only and need the passwords in deploy/.env, written by `pnpm setup:production`.
+# Started by deploy/deploy.sh. Data lives in named volumes; back up the database with deploy/backup.sh.
+services:
+  postgres:
+    image: postgres:18
+    container_name: leadoko-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leadoko
+      POSTGRES_DB: leadoko
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run pnpm setup:production first}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - leadoko-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadoko -d leadoko"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8
+    container_name: leadoko-valkey
+    restart: unless-stopped
+    # Append-only file so queued jobs survive a restart; noeviction because BullMQ must never lose a job to eviction.
+    command:
+      [
+        "valkey-server",
+        "--requirepass",
+        "${VALKEY_PASSWORD:?run pnpm setup:production first}",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - leadoko-valkey:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'valkey-cli -a "$$VALKEY_PASSWORD" --no-auth-warning ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+
+volumes:
+  leadoko-postgres:
+  leadoko-valkey:

@@ -1,0 +1,25 @@
+# HTTPS for the four public addresses (docs/deploy.md, Free on one server). deploy/deploy.sh copies this to
+# /etc/caddy/Caddyfile with LEADOKO_DOMAIN from deploy/.env filled in. Caddy gets and renews the certificates itself.
+
+{$LEADOKO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+app.{$LEADOKO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001
+}
+
+admin.{$LEADOKO_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3002
+}
+
+api.{$LEADOKO_DOMAIN} {
+	encode zstd gzip
+	# Exactly one X-Forwarded-For value, the caller's own address, which the API's rate limits use.
+	reverse_proxy 127.0.0.1:3003 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

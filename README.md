@@ -161,7 +161,15 @@ A pnpm workspace run with [Nx](https://nx.dev): apps in `apps/`, shared code in 
 
 ## Deploying
 
-See [docs/deploy.md](docs/deploy.md): PM2 for the API and engine, any Next.js host for the three web apps, settings files, migrations and the five ports (3000 website, 3001 customer, 3002 admin, 3003 API, 3004 engine health).
+Leadoko runs free on one small server (for example Oracle Cloud's Always Free machine) with a domain you own:
+
+```bash
+bash deploy/setup-server.sh               # once: Docker, Node 24, pnpm, PM2, Caddy
+pnpm setup:production leadoko.example.com # writes the production settings and secrets
+bash deploy/deploy.sh                     # builds, creates the tables, turns on HTTPS, starts all five apps
+```
+
+[docs/deploy.md](docs/deploy.md) has the DNS records, email setup and every step.
 
 ## Learn more
 
