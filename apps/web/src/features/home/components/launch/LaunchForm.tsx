@@ -18,21 +18,21 @@ export default function LaunchForm() {
   };
 
   return (
-    <form id={LAUNCH_FORM_ID} autoComplete="off" onSubmit={handleSubmit} className="mt-2 grid max-w-[640px] gap-2.5">
+    <form id={LAUNCH_FORM_ID} autoComplete="off" onSubmit={handleSubmit} className="mt-2 grid max-w-[600px] gap-3">
       <label htmlFor={`${uid}who`} className="font-bold text-base">
         Who do you want to reach?
       </label>
 
-      <div className="flex items-start gap-2.5 max-[520px]:flex-col max-[520px]:items-stretch">
+      <div className="flex items-start gap-2 rounded-[28px] border border-line-focus bg-panel p-2 focus-within:outline-2 focus-within:outline-focus focus-within:outline-offset-2 max-[520px]:flex-col max-[520px]:items-stretch">
         <VoiceInput
           id={`${uid}who`}
           statusId={`${uid}voice`}
           value={prompt}
           onValueChange={setPrompt}
           maxLength={PROMPT_MAX_LENGTH}
-          className="min-h-14 text-[17px]"
+          className="min-h-12 border-transparent bg-transparent text-[17px] focus:border-transparent"
         />
-        <Button type="submit" size="lg" disabled={running}>
+        <Button type="submit" variant="kite" disabled={running}>
           Let it fly
         </Button>
       </div>

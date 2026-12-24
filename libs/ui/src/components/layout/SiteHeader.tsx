@@ -1,17 +1,19 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ROUTES } from '../../constants/routes';
-import { cn } from '../../utils/cn';
 import Brand from '../ui/Brand';
 import ModeToggle from '../ui/ModeToggle';
-import Container from './Container';
-import { HEADER_PILL } from './siteHeaderStyles';
+import SiteHeaderBar from './SiteHeaderBar';
+import SiteMenu from './SiteMenu';
+import { HEADER_PILL, MENU_ROW } from './siteHeaderStyles';
 
 type SiteHeaderProps = {
-  /** "How it works", "Pricing" and "Questions", shown on the home page only. */
-  showSectionLinks?: boolean;
+  /** The page opens on a night sky: light text until the bar lifts off the top. */
+  overNight?: boolean;
   /** The right end: who is signed in, or the way to sign in. Passed in, as shared code knows nothing of accounts. */
   account: ReactNode;
+  /** The account's link inside the phone menu. */
+  menuAccount: ReactNode;
 };
 
 const SECTION_LINKS = [
@@ -20,29 +22,38 @@ const SECTION_LINKS = [
   { label: 'Questions', href: ROUTES.faq },
 ] as const;
 
-/** The same bar as the app: sticky, plain, pill links, a day/night switch and the one red button. */
-export default function SiteHeader({ showSectionLinks = false, account }: SiteHeaderProps) {
+/** The website's bar: logo, section links, a day/night switch and the one red button. On phones the links fold into a menu. */
+export default function SiteHeader({ overNight = false, account, menuAccount }: SiteHeaderProps) {
   return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-30 border-line border-b bg-sky-top">
-      <Container className="flex h-[68px] items-center justify-between gap-4">
-        <Brand />
+    <SiteHeaderBar overNight={overNight}>
+      <Brand />
 
-        <nav aria-label="Main" className="flex items-center gap-1.5 text-[15px]">
-          {showSectionLinks
-            ? SECTION_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className={cn(HEADER_PILL, 'max-[860px]:hidden')}>
-                  {link.label}
-                </Link>
-              ))
-            : null}
+      <nav aria-label="Main" className="flex items-center gap-1 text-[15px] max-[860px]:hidden">
+        {SECTION_LINKS.map((link) => (
+          <Link key={link.href} href={link.href} className={HEADER_PILL}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
 
-          <span className="mx-1.5">
+      <div className="flex items-center gap-1.5 justify-self-end text-[15px]">
+        <span className="mr-1 max-[860px]:hidden">
+          <ModeToggle />
+        </span>
+        {account}
+        <SiteMenu>
+          {SECTION_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={MENU_ROW}>
+              {link.label}
+            </Link>
+          ))}
+          {menuAccount}
+          <span className="mt-2 flex items-center justify-between border-line border-t px-4 pt-3 pb-1 text-muted">
+            Day or night
             <ModeToggle />
           </span>
-
-          {account}
-        </nav>
-      </Container>
-    </header>
+        </SiteMenu>
+      </div>
+    </SiteHeaderBar>
   );
 }

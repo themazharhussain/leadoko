@@ -129,6 +129,8 @@ export type DemoMailbox = {
   tone: StatusTone;
   sentToday: number;
   limit: number;
+  /** Days of warm up done, while it is still getting ready. */
+  warmUpDay?: number;
 };
 
 export const DEMO_MAILBOXES: readonly DemoMailbox[] = [
@@ -142,6 +144,7 @@ export const DEMO_MAILBOXES: readonly DemoMailbox[] = [
     tone: 'waiting',
     sentToday: 19,
     limit: 27,
+    warmUpDay: 12,
   },
   {
     address: 'hello@getharbour.uk',
@@ -150,6 +153,7 @@ export const DEMO_MAILBOXES: readonly DemoMailbox[] = [
     tone: 'waiting',
     sentToday: 9,
     limit: 13,
+    warmUpDay: 5,
   },
   {
     address: 'events@harbour-events.com',

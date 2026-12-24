@@ -5,6 +5,8 @@ import { KiteTraffic } from './traffic';
 /** The SVG parts the scene draws into, rendered by <KiteSky>. */
 export type KiteParts = {
   svg: SVGSVGElement;
+  /** The line's colour change, from night sky to page. */
+  horizon: SVGLinearGradientElement;
   string: SVGPathElement;
   tail: SVGPathElement;
   progress: SVGPathElement;
@@ -34,6 +36,8 @@ const REGRAB_DELAY_MS = 1200;
 const SPRING = 0.05;
 const DAMPING = 0.84;
 const SWEEP_STEPS = 32;
+/** From this width the line has a margin of its own beside the page column, so it can sway between knots. */
+const ROOMY_WIDTH = 1280;
 
 /**
  * Draws the kite, its line, the scroll marker and the traffic, every frame.
@@ -134,6 +138,10 @@ export class KiteScene {
     const knots = Array.from(stage.querySelectorAll(`[${KITE_ATTR.knot}]`));
     const knotPoints = knots.map((element) => positionIn(stage, element));
 
+    const horizonY = positionIn(stage, stage.querySelector(`[${KITE_ATTR.horizon}]`) ?? hero, 0.5, 1).y;
+    parts.horizon.setAttribute('y1', String(horizonY - 1));
+    parts.horizon.setAttribute('y2', String(horizonY + 1));
+
     this.layout = {
       line: mobile ? knotPoints : this.lineThrough(vias, knotPoints, width),
       vias,
@@ -157,7 +165,7 @@ export class KiteScene {
     const lastVia = vias.at(-1);
     if (!firstKnot || !lastVia) return line;
 
-    const amplitude = width < MOBILE_MAX_WIDTH ? 4 : 16;
+    const amplitude = width < ROOMY_WIDTH ? 3 : 14;
 
     // The sweep leaves the hero straight down and arrives at the first knot straight from above, with no kink.
     const drop = Math.max(80, firstKnot.y - lastVia.y);
@@ -335,7 +343,7 @@ export class KiteScene {
       y: clamp(
         layout.kiteBase.y + this.offset.y + Math.cos(t * 0.8) * 7 * calm + this.lift,
         30,
-        layout.heroBottom + 160
+        layout.heroBottom - 40
       ),
     };
     this.kitePosition = kite;

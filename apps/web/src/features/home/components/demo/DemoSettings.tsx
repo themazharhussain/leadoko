@@ -11,7 +11,7 @@ export default function DemoSettings() {
   return (
     <>
       <section className="grid gap-4 rounded-xl border border-line bg-panel p-5">
-        <h4 className="font-bold font-heading text-lg">{DEMO_PLAN.name} plan</h4>
+        <h3 className="font-bold font-heading text-lg">{DEMO_PLAN.name} plan</h3>
         <p>
           <b>{DEMO_PLAN.price}</b>{' '}
           <span className="text-muted text-sm">

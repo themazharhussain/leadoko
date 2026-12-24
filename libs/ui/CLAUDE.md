@@ -70,6 +70,9 @@ libs/ui/src/styles/            globals.css (design tokens) and fonts.
 - **Tokens, not values.** Colours come from `libs/ui/src/styles/globals.css` (`bg-panel`,
   `text-muted`, `border-line`, `text-red`). No raw hex in components. Kite red is
   reserved for "Interested" and the brand.
+- **The website is one night.** `apps/web` pages use the sky backdrops in `apps/web/src/app/globals.css` (`bg-night`,
+  `bg-dusk`, `bg-dawn`…) and the `kite` / `paper` pill buttons; the dashboards keep `solid` / `ghost` / `dark`. A part
+  that is always night gets `data-mode="dark"`, and every token inside it follows.
 - **Every path from `ROUTES`**, every number/date/price from `utils/format.ts`.
 - **No em dashes in UI copy.** Plain English, written for people who aren't
   marketers.

@@ -1,28 +1,24 @@
+import Avatar from '@leadoko/ui/components/ui/Avatar';
 import ButtonLink from '@leadoko/ui/components/ui/ButtonLink';
+import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { ROUTES } from '@leadoko/ui/constants/routes';
-import { initials } from '@leadoko/ui/utils/format';
 import type { ExampleReply } from '../../hooks/useLaunchSimulation';
 
 /** The example "yes" that lands under the preview, styled like the app's Interested card. */
 export default function ReplyPreview({ reply }: { reply: ExampleReply }) {
   return (
-    <div className="mt-3 grid max-w-[640px] animate-drop gap-3 rounded-xl border border-line bg-panel px-5 py-[18px] shadow-[0_18px_40px_-28px_rgba(14,27,44,0.5)]">
-      <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3">
-        <span
-          aria-hidden
-          className="grid size-10 place-items-center rounded-full bg-red-soft font-bold font-heading text-[15px] text-red"
-        >
-          {initials(reply.name)}
-        </span>
+    <div className="mt-3 grid animate-drop content-start gap-3 rounded-2xl border border-line bg-panel p-5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+        <Avatar name={reply.name} tone="hot" />
         <div>
           <div className="font-bold">{reply.name}</div>
           <div className="text-muted text-sm">{reply.role}</div>
         </div>
-        <span className="rounded-md bg-red-soft px-[9px] py-[3px] font-bold text-[13px] text-red">Interested</span>
+        <StatusTag tone="hot">Interested</StatusTag>
       </div>
-      <p className="text-[17px] leading-normal">“{reply.message}”</p>
+      <p className="text-base leading-normal">“{reply.message}”</p>
       <div className="flex flex-wrap items-center gap-3.5">
-        <ButtonLink href={ROUTES.signUp} size="sm" className="px-4">
+        <ButtonLink href={ROUTES.signUp} variant="kite" size="sm" className="px-5">
           Reply
         </ButtonLink>
         <span className="text-[13px] text-muted">Example reply. Only interested people reach you.</span>

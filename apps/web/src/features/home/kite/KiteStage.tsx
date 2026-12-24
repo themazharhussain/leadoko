@@ -1,20 +1,22 @@
 'use client';
 
 import { KiteFacets } from '@leadoko/ui/components/icons';
-import { type ReactNode, type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, type RefObject, useEffect, useId, useMemo, useRef } from 'react';
 import { KiteContext, type KiteControls } from './KiteContext';
 import { type KiteParts, KiteScene } from './scene';
 
 /**
  * The home page "stage": an open sky with one kite flying top right. Its line
- * runs down the page and every section hangs off a knot on it.
+ * runs down the page's left edge, with a knot at every section.
  * Wraps the page content; sections mark anchor points with data-kite-* attributes.
  */
 export default function KiteStage({ children }: { children: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<KiteScene | null>(null);
+  const gradientId = useId();
   const parts: PartRefs = {
     svg: useRef<SVGSVGElement>(null),
+    horizon: useRef<SVGLinearGradientElement>(null),
     string: useRef<SVGPathElement>(null),
     tail: useRef<SVGPathElement>(null),
     progress: useRef<SVGPathElement>(null),
@@ -52,13 +54,28 @@ export default function KiteStage({ children }: { children: ReactNode }) {
 
   return (
     <KiteContext value={controls}>
-      {/* overflow-clip (not hidden) so the sticky header still sticks inside the stage. */}
-      <div ref={stageRef} className="relative overflow-clip">
-        <Stars />
-
+      {/*
+       * overflow-clip (not hidden) so the sticky header still sticks inside the stage. isolate: the night sky sits
+       * behind the line (-z-10) and positioned content, later in the page, paints over it.
+       */}
+      <div ref={stageRef} className="relative isolate overflow-clip">
         <svg ref={parts.svg} aria-hidden className="pointer-events-none absolute top-0 left-0 z-0">
-          <path ref={parts.string} fill="none" stroke="var(--string)" strokeWidth={1.25} />
-          <path ref={parts.tail} fill="none" stroke="var(--ink)" strokeWidth={1.2} strokeLinecap="round" />
+          {/* The line is pale over the night sky and dark below it; the scene moves the change to the foot of the sky. */}
+          <defs>
+            <linearGradient ref={parts.horizon} id={gradientId} gradientUnits="userSpaceOnUse" x1={0} x2={0}>
+              <stop data-mode="dark" offset={0} stopColor="var(--string)" />
+              <stop offset={1} stopColor="var(--string)" />
+            </linearGradient>
+          </defs>
+          <path ref={parts.string} fill="none" stroke={`url(#${gradientId})`} strokeWidth={1.25} />
+          <path
+            ref={parts.tail}
+            data-mode="dark"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth={1.2}
+            strokeLinecap="round"
+          />
           <path
             ref={parts.progress}
             fill="none"
@@ -67,7 +84,7 @@ export default function KiteStage({ children }: { children: ReactNode }) {
             strokeLinecap="butt"
             strokeDasharray="0 1e6"
           />
-          <g ref={parts.dots} />
+          <g ref={parts.dots} data-mode="dark" />
           <path ref={parts.heroStretch} fill="none" stroke="none" />
           <g ref={parts.marker} opacity={0}>
             <circle r={13} fill="var(--red)" opacity={0.18} />
@@ -80,7 +97,7 @@ export default function KiteStage({ children }: { children: ReactNode }) {
           </g>
         </svg>
 
-        <div className="relative z-10">{children}</div>
+        {children}
       </div>
     </KiteContext>
   );
@@ -90,12 +107,13 @@ type PartRefs = { [K in keyof KiteParts]: RefObject<KiteParts[K] | null> };
 
 /** Every SVG part once mounted, or null if any is missing. */
 function resolveParts(refs: PartRefs): KiteParts | null {
-  const { svg, string, tail, progress, marker, dots, heroStretch, kite } = refs;
-  if (!svg.current || !string.current || !tail.current || !progress.current) return null;
+  const { svg, horizon, string, tail, progress, marker, dots, heroStretch, kite } = refs;
+  if (!svg.current || !horizon.current || !string.current || !tail.current || !progress.current) return null;
   if (!marker.current || !dots.current || !heroStretch.current || !kite.current) return null;
 
   return {
     svg: svg.current,
+    horizon: horizon.current,
     string: string.current,
     tail: tail.current,
     progress: progress.current,
@@ -104,29 +122,4 @@ function resolveParts(refs: PartRefs): KiteParts | null {
     heroStretch: heroStretch.current,
     kite: kite.current,
   };
-}
-
-const STAR_FIELD = [
-  '1.2px 1.2px at 12% 14%',
-  '1px 1px at 28% 32%',
-  '1.4px 1.4px at 47% 9%',
-  '1px 1px at 63% 26%',
-  '1.2px 1.2px at 81% 12%',
-  '1px 1px at 92% 40%',
-  '1px 1px at 37% 55%',
-  '1.2px 1.2px at 6% 48%',
-  '1px 1px at 72% 60%',
-]
-  .map((star) => `radial-gradient(${star}, var(--ink) 50%, transparent 51%)`)
-  .join(',');
-
-/** Faint stars, visible in dark mode only (opacity follows the --stars token). */
-function Stars() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 h-[900px] opacity-(--stars) transition-opacity duration-600 [mask-image:linear-gradient(#000,transparent)]"
-      style={{ backgroundImage: STAR_FIELD }}
-    />
-  );
 }

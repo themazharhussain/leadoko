@@ -7,6 +7,8 @@ export const KITE_ATTR = {
   spot: 'data-kite-spot',
   /** The hero block; the kite can't be dragged far below it. */
   hero: 'data-kite-hero',
+  /** The night sky; the line changes colour where it ends. */
+  horizon: 'data-kite-horizon',
   /** Points the line passes through after the kite. Hidden ones (display:none) are skipped. */
   via: 'data-kite-via',
   /** A knot on the line for each section. Gets `data-on` once scrolled past. */

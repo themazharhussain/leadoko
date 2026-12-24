@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 export default function LegalArticle({ title, children }: { title: string; children: ReactNode }) {
   return (
     <article className="grid max-w-[68ch] gap-3.5 text-[17px] leading-[1.65] [&_li]:text-muted [&_p]:text-muted">
-      <h1 className="font-heading font-extrabold mb-1 text-[clamp(34px,5vw,56px)] leading-[1.05]">{title}</h1>
-      <p className="font-mono text-[13px]">Last updated: {SITE.legalUpdated}</p>
+      <h1 className="font-bold font-heading text-[clamp(36px,5vw,60px)] leading-[1.04] tracking-[-0.04em]">{title}</h1>
+      <p className="mb-3 border-line border-b pb-6 text-[15px]">Last updated: {SITE.legalUpdated}</p>
       {children}
     </article>
   );
@@ -14,12 +14,12 @@ export default function LegalArticle({ title, children }: { title: string; child
 
 /** A section heading inside a legal page. */
 export function LegalHeading({ children }: { children: ReactNode }) {
-  return <h2 className="mt-[22px] font-bold text-[19px] text-ink">{children}</h2>;
+  return <h2 className="mt-7 font-bold font-heading text-[23px] text-ink leading-tight">{children}</h2>;
 }
 
 export function LegalList({ items }: { items: readonly string[] }) {
   return (
-    <ul className="grid gap-1.5 pl-[22px]">
+    <ul className="grid list-disc gap-2 pl-[22px] marker:text-line-focus">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}

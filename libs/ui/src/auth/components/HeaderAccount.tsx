@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { HEADER_PILL } from '../../components/layout/siteHeaderStyles';
-import QueryProvider from '../../components/providers/QueryProvider';
+import { HEADER_PILL, MENU_ROW } from '../../components/layout/siteHeaderStyles';
 import ButtonLink from '../../components/ui/ButtonLink';
 import { ROUTES } from '../../constants/routes';
 import { cn } from '../../utils/cn';
@@ -11,14 +10,6 @@ import { useSignedInHome } from '../hooks/useSignedInHome';
 
 /** The right end of the site header: "Dashboard" for someone signed in, "Sign in" and "Start free" for everyone else. */
 export default function HeaderAccount() {
-  return (
-    <QueryProvider>
-      <AccountLinks />
-    </QueryProvider>
-  );
-}
-
-function AccountLinks() {
   const home = useSignedInHome();
   const hint = useSessionHint();
 
@@ -27,7 +18,7 @@ function AccountLinks() {
   const dashboard = home.state === 'signed-in' ? home.home : home.state === 'checking' ? hint : null;
   if (dashboard) {
     return (
-      <ButtonLink href={dashboard} size="sm" className="px-4">
+      <ButtonLink href={dashboard} variant="kite" size="sm" className="min-h-11 px-[18px]">
         Dashboard
       </ButtonLink>
     );
@@ -36,12 +27,25 @@ function AccountLinks() {
   // visitor never sees "Sign in" flash before "Dashboard", and the header never jumps.
   return (
     <span className={cn('flex items-center gap-1.5', home.state === 'checking' && 'invisible')}>
-      <Link href={ROUTES.signIn} className={HEADER_PILL}>
+      {/* On phones this one lives in the menu: see MenuSignIn. */}
+      <Link href={ROUTES.signIn} className={cn(HEADER_PILL, 'max-[860px]:hidden')}>
         Sign in
       </Link>
-      <ButtonLink href={ROUTES.signUp} size="sm" className="px-4">
+      <ButtonLink href={ROUTES.signUp} variant="kite" size="sm" className="min-h-11 px-[18px]">
         Start free
       </ButtonLink>
     </span>
+  );
+}
+
+/** "Sign in" inside the phone menu, gone for someone signed in: the bar has their "Dashboard" button. */
+export function MenuSignIn() {
+  const home = useSignedInHome();
+  if (home.state === 'signed-in') return null;
+
+  return (
+    <Link href={ROUTES.signIn} className={MENU_ROW}>
+      Sign in
+    </Link>
   );
 }

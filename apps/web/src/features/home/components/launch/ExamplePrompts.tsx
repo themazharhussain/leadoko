@@ -1,5 +1,7 @@
 'use client';
 
+import { ArrowRightIcon } from '@leadoko/ui/components/icons';
+import Button from '@leadoko/ui/components/ui/Button';
 import { EXAMPLE_PROMPTS } from '../../constants/content';
 import { LAUNCH_FORM_ID, useLaunch } from './LaunchProvider';
 
@@ -16,18 +18,21 @@ export default function ExamplePrompts() {
   };
 
   return (
-    <fieldset className="flex min-w-0 flex-wrap gap-2">
-      <legend className="sr-only">Example prompts</legend>
-      {EXAMPLE_PROMPTS.map((prompt) => (
-        <button
-          key={prompt}
-          type="button"
-          onClick={() => tryPrompt(prompt)}
-          className="rounded-[3px] border border-string border-dashed bg-transparent px-2.5 py-1.5 text-ink text-sm hover:border-solid"
-        >
-          {prompt}
-        </button>
-      ))}
+    <fieldset className="min-w-0">
+      <legend className="mb-3 w-full text-center text-[15px] text-white">Try one of these</legend>
+      <div className="grid justify-items-center gap-2.5">
+        {EXAMPLE_PROMPTS.map((prompt) => (
+          <Button
+            key={prompt}
+            variant="paper"
+            onClick={() => tryPrompt(prompt)}
+            className="border-transparent px-5 shadow-lift max-[360px]:text-[15px]"
+          >
+            {prompt}
+            <ArrowRightIcon />
+          </Button>
+        ))}
+      </div>
     </fieldset>
   );
 }

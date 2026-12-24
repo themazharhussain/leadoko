@@ -19,7 +19,7 @@ export default function CampaignPreview({ preview }: { preview: Preview }) {
   const flying = preview.state === 'Flying';
 
   return (
-    <div className="grid animate-rise gap-4 rounded-xl border border-line bg-panel px-5 py-[18px]">
+    <div className="grid animate-rise gap-4 rounded-2xl border border-line bg-panel p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <span className="block text-[13px] text-muted">Your campaign</span>
@@ -44,7 +44,7 @@ export default function CampaignPreview({ preview }: { preview: Preview }) {
         <PreviewStat label="emails a day" value={SAFE_DAILY_PER_MAILBOX} />
       </dl>
 
-      <ol className="grid gap-2 font-mono text-[13.5px] text-muted">
+      <ol className="grid gap-2 text-[15px] text-muted">
         {STEPS.map((step, index) => {
           const done = index < preview.stepsDone;
           return (
@@ -55,7 +55,7 @@ export default function CampaignPreview({ preview }: { preview: Preview }) {
               <TickIcon
                 className={cn(
                   'size-5 rounded-full border-[1.5px] border-line p-[3px] text-transparent transition-all duration-300 [stroke-linecap:round] [stroke-linejoin:round]',
-                  done && 'border-ink bg-ink text-sky'
+                  done && 'border-ok bg-ok text-panel'
                 )}
               />
               {step}
@@ -69,8 +69,8 @@ export default function CampaignPreview({ preview }: { preview: Preview }) {
 
 function PreviewStat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="grid min-w-0 border-line border-l px-3.5 py-2.5 first:border-l-0 max-[520px]:px-2.5 max-[520px]:py-2">
-      <dt className="order-last text-[13px] text-muted">{label}</dt>
+    <div className="grid min-w-0 content-start border-line border-l px-3 py-2.5 first:border-l-0 max-[520px]:px-2">
+      <dt className="order-last text-muted text-xs leading-snug">{label}</dt>
       <dd className="font-bold font-heading text-2xl tabular-nums tracking-[-0.02em] max-[520px]:text-xl">{value}</dd>
     </div>
   );

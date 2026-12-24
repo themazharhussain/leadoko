@@ -1,1 +1,13 @@
 @import "../../../../libs/ui/src/styles/globals.css";
+
+/*
+ * The website's skies. The page is one night, dusk to dawn: the hero is the brand's night sky and each step sits on
+ * the sky of its hour. They are pictures, not surfaces, so they look the same in day and night mode.
+ */
+@theme {
+  --background-image-dusk: linear-gradient(180deg, #1c2942 0%, #41496a 48%, #a2606a 84%, #d88a6c 100%);
+  --background-image-night: linear-gradient(180deg, #07080b 0%, #10141b 45%, #1f2d45 100%);
+  --background-image-small-hours: linear-gradient(180deg, #0b111c 0%, #182538 50%, #34506f 100%);
+  --background-image-first-light: linear-gradient(180deg, #16223a 0%, #33466a 55%, #8d7f98 100%);
+  --background-image-dawn: linear-gradient(180deg, #141d30 0%, #2c3858 42%, #8b5468 76%, #e08a6a 100%);
+}

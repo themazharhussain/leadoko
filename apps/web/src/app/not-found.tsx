@@ -9,12 +9,16 @@ export const metadata: Metadata = { title: 'Page not found', robots: { index: fa
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-sky px-4 py-16 text-center">
-      <div className="grid justify-items-center gap-4">
+    <main data-mode="dark" className="grid min-h-dvh place-items-center bg-night px-4 py-16 text-center text-ink">
+      <div className="grid justify-items-center gap-5">
         <KiteMark className="h-16 w-12" />
-        <h1 className="font-heading font-extrabold text-4xl">This kite flew off.</h1>
+        <h1 className="font-bold font-heading text-[clamp(40px,6vw,72px)] leading-none tracking-[-0.04em]">
+          This kite flew off.
+        </h1>
         <p className="text-muted">The page you’re looking for doesn’t exist or has moved.</p>
-        <ButtonLink href={ROUTES.home}>Back to Leadoko</ButtonLink>
+        <ButtonLink variant="kite" href={ROUTES.home}>
+          Back to Leadoko
+        </ButtonLink>
       </div>
     </main>
   );
