@@ -16,6 +16,9 @@ Open the customer dashboard, **Settings, API keys**, and paste your keys:
 | Anthropic       | console.anthropic.com | Turning a brief into searches, scoring companies, picking the right person, the campaign draft, "Write it for me", reply sorting, bounce causes |
 | MillionVerifier | millionverifier.com   | Checking that every email address really exists before it is used                                                                               |
 
+Every AI task uses Claude Haiku, the cheapest model, to keep each workspace's Anthropic bill low. `AI_MODEL_SMART`
+and `AI_MODEL_FAST` in `.env.local` can point either group of tasks at a stronger model.
+
 What works without each key:
 
 - **No keys at all:** you can still connect inboxes, import your own contacts by CSV, write campaigns yourself, send

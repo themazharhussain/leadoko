@@ -110,10 +110,10 @@ const configSchema = z
 
     // The provider keys (Hunter, Anthropic, MillionVerifier) are each workspace's own, stored sealed per workspace
     // (libs/application-generic/src/provider-keys); none is a setting here.
-    // Two Claude models for every AI feature. Smart: work that needs judgement (planning a brief, scoring companies,
-    // picking people). Fast: short, cheap answers (writing help, the campaign draft,
-    // naming a bounce's cause).
-    AI_MODEL_SMART: z.string().trim().min(1).default('claude-sonnet-5-5'),
+    // Both default to Haiku, the cheapest model, because each workspace pays for its own Anthropic key. Smart: work
+    // that needs judgement (planning a brief, scoring companies, picking people, the campaign draft). Fast: short
+    // answers (writing help, reply labels, naming a bounce's cause). Either can be set to a stronger model.
+    AI_MODEL_SMART: z.string().trim().min(1).default('claude-haiku-5-5'),
     AI_MODEL_FAST: z.string().trim().min(1).default('claude-haiku-5-5'),
     // A bounce the word lists cannot place is asked of Claude (docs/sending.md, Bounce cause). Off unless set: it
     // spends the workspace's own money. Also off with PAID_CALLS_DISABLED=true or when the workspace has no Anthropic
