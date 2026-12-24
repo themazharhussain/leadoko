@@ -29,24 +29,6 @@ describe('Workspaces', () => {
     expect(refused.json.code).toBe('VALIDATION_FAILED');
   });
 
-  it('stores the provider split warm-up pairs by, and refuses shares that do not add up', async () => {
-    const anna = await signIn(api, 'anna.ws@example.com');
-
-    expect((await anna.get('/workspaces/current')).json.providerSplit).toBeUndefined();
-    const set = await anna.put('/workspaces/current/provider-split', { google: 0.2, microsoft: 0.7, other: 0.1 });
-    expect(set.json.providerSplit).toEqual({ google: 0.2, microsoft: 0.7, other: 0.1 });
-    expect((await anna.get('/workspaces/current')).json.providerSplit).toEqual({
-      google: 0.2,
-      microsoft: 0.7,
-      other: 0.1,
-    });
-    const refused = await anna.put('/workspaces/current/provider-split', { google: 0.5, microsoft: 0.5, other: 0.1 });
-    expect(refused.json.code).toBe('VALIDATION_FAILED');
-    expect(
-      (await anna.put('/workspaces/current/provider-split', { google: 1.5, microsoft: -0.5, other: 0 })).status
-    ).toBe(400);
-  });
-
   it("answers 404 for another workspace's id, exactly like one that does not exist", async () => {
     const anna = await signIn(api, 'anna.ws@example.com');
     const ben = await signIn(api, 'ben.ws@example.com');

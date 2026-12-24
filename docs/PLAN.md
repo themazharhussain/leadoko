@@ -1,7 +1,7 @@
 # Leadoko Backend Build Plan
 
 The order the backend is built in, what each module contains and when it counts as done. Business rules come from
-`../docs/warmup.md` and `../docs/outreach.md`; collections and architecture from `../leadoko-schema.html`; how code
+`../docs/sending.md` and `../docs/outreach.md`; collections and architecture from `../leadoko-schema.html`; how code
 is written from `CLAUDE.md`.
 
 ## How we work
@@ -14,21 +14,18 @@ is written from `CLAUDE.md`.
 
 ## Module order
 
-| #   | Module                        | Why it comes here                                         |
-| --- | ----------------------------- | --------------------------------------------------------- |
-| 0   | Foundation                    | Everything else is built on it                            |
-| 1   | Accounts and sign-in          | Every other record belongs to a workspace                 |
-| 2   | Mailbox connection            | Nothing can be warmed or sent without a mailbox           |
-| 3   | Mail transport                | One way to send, read and move mail for every provider    |
-| 4   | Warm-up engine                | Inboxes need about 3 weeks of warm-up before any campaign |
-| 5   | Health and placement          | Pauses unhealthy inboxes before they do damage            |
-| 6   | Lead finding                  | Needs ready inboxes to know how many leads to prepare     |
-| 7   | Campaigns and sending         | Needs mailboxes, warm-up readiness and leads              |
-| 8   | Replies, bounces and tracking | Closes the loop on what was sent                          |
-| 9   | Billing and limits            | Plans, allowances and add-on packs                        |
-| 10  | Operations                    | Admin views, alerts, kill switches in the database        |
-
-Modules 4 and 5 can start running on our seed inboxes while 6 to 8 are built, which matches the rollout timeline.
+| #   | Module                        | Why it comes here                                      |
+| --- | ----------------------------- | ------------------------------------------------------ |
+| 0   | Foundation                    | Everything else is built on it                         |
+| 1   | Accounts and sign-in          | Every other record belongs to a workspace              |
+| 2   | Mailbox connection            | Nothing can be sent without a mailbox                  |
+| 3   | Mail transport                | One way to send, read and move mail for every provider |
+| 4   | Health                        | Pauses unhealthy inboxes before they do damage         |
+| 5   | Lead finding                  | Needs ready inboxes to know how many leads to prepare  |
+| 6   | Campaigns and sending         | Needs mailboxes and leads                              |
+| 7   | Replies, bounces and tracking | Closes the loop on what was sent                       |
+| 8   | Billing and limits            | Plans, allowances and add-on packs                     |
+| 9   | Operations                    | Admin views, alerts, kill switches in the database     |
 
 ## 0. Foundation
 
@@ -75,7 +72,7 @@ workspace's ids.
 
 Done with a real account: thedevdigi@gmail.com by app password. Still to do with real accounts: one Outlook.com
 sign-in, one Zoho or Namecheap inbox, and the two whole-company flows (example.com Workspace admin; a Microsoft 365
-trial tenant). Later: refuse Microsoft sign-ins for addresses not hosted by Microsoft (e.g. a Gmail-named Microsoft account), mailbox_errors and mailbox_reputation (with Module 3 and 5).
+trial tenant). Later: refuse Microsoft sign-ins for addresses not hosted by Microsoft (e.g. a Gmail-named Microsoft account), mailbox_errors and mailbox_reputation (with Module 3 and 4).
 
 ## 3. Mail transport
 
@@ -87,27 +84,13 @@ trial tenant). Later: refuse Microsoft sign-ins for addresses not hosted by Micr
 
 Done when: the same test suite passes against one mailbox of each kind.
 
-## 4. Warm-up engine
+## 4. Health
 
-- `warmup_conversations`: the conversation library, generated once with Claude and filtered.
-- Daily plan per mailbox (`mailbox_plans`): ramp 3, +2 a day, up to 40; slow-downs; one email per seed per day.
-- `warmup.plan` and `warmup.send` jobs spread 08:00–20:00 with random gaps.
-- Seed side: `seed.act` finds the email by token, records placement, rescues from spam, opens, replies ~35%.
-- `warmup_messages`, `mailbox_days` with placement by provider.
-- Readiness: day 21 and 85%+ inbox → `ready`.
-
-Done when: our seed inboxes and hand-warmed inboxes run a full day on their own and the numbers in `mailbox_days`
-match what happened in the mailboxes.
-
-## 5. Health and placement
-
-- Nightly check: inbox rate under 70%, bounces over 3%, blocklists, DNS; pause, slow or recover with
-  `health_events` and a message to the customer.
-- 3-day placement test for existing inboxes (`placement_tests`): skip ahead or recovery mode.
+- Daily check: bounces and DNS; pause, slow or recover with `health_events` and a message to the customer.
 
 Done when: a simulated bad week pauses a mailbox and a good week recovers it, with the reason shown.
 
-## 6. Lead finding
+## 5. Lead finding
 
 - `briefs` and the AI search plan; `slices` with bookmarks; `waitlist` filled from Companies House and Hunter
   Discover (free), scored once by AI.
@@ -120,7 +103,7 @@ Done when: a simulated bad week pauses a mailbox and a good week recovers it, wi
 Done when: a test brief fills its waiting list, a morning run prepares exactly the leads the ready inboxes can
 send, and nothing is paid twice.
 
-## 7. Campaigns and sending
+## 6. Campaigns and sending
 
 - `campaigns` with steps (days 0, 3, 5, 7) and variants, `enrolments`, `sends`.
 - Reserve then send, resolve exactly once, the reclaimer, early-fire protection.
@@ -131,7 +114,7 @@ send, and nothing is paid twice.
 Done when: a test campaign sends through two mailboxes for several days with no duplicate, no early follow-up and
 no send outside the window, including after the engine is killed mid-send.
 
-## 8. Replies, bounces and tracking
+## 7. Replies, bounces and tracking
 
 - `mailbox.poll` every 15 minutes; replies matched by `In-Reply-To`, sorted cheapest first: headers, keywords, AI.
 - Human reply → stop and hand over; no thanks or hard bounce → suppress; out of office → resend the intro when back.
@@ -141,12 +124,12 @@ no send outside the window, including after the engine is killed mid-send.
 
 Done when: each reply type from a test inbox produces the right outcome.
 
-## 9. Billing and limits
+## 8. Billing and limits
 
 - Stripe plans (300 / 1,000 / 3,000 companies a month), add-on packs, no rollover, daily safety cap.
 - Limit reached → briefs pause, follow-ups continue.
 
-## 10. Operations
+## 9. Operations
 
 - Admin views per mailbox and per brief (plans, run logs, errors, health).
 - Alerts: new error type, stuck engine, morning preparation late, low provider balances, high bounces.

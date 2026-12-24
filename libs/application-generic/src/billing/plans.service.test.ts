@@ -5,7 +5,7 @@ const price = {
   id: 'price_1',
   lookup_key: 'lo_emails_1000_monthly',
   unit_amount: 7900,
-  currency: 'gbp',
+  currency: 'usd',
   recurring: { interval: 'month' },
   metadata: { emails_per_month: '1000' },
 };
@@ -17,7 +17,7 @@ describe('toPlan', () => {
       priceId: 'price_1',
       emailsPerMonth: 1000,
       amountMinor: 7900,
-      currency: 'gbp',
+      currency: 'usd',
     });
   });
 

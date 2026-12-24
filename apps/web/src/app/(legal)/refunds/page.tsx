@@ -1,6 +1,6 @@
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { pageMetadata } from '@leadoko/ui/utils/seo';
-import RefundsContent from '@/features/legal/content/RefundsContent';
+import RefundsContent from '@/components/legal/content/RefundsContent';
 
 export const metadata = pageMetadata({
   title: 'Refund and cancellation policy',

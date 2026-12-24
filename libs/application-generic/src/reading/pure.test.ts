@@ -15,9 +15,9 @@ describe('headers', () => {
   it('keeps the first value of a repeated header', () => {
     expect(
       headerLookup([
-        { name: 'X-Ref-Code', value: 'one' },
-        { name: 'x-ref-code', value: 'two' },
-      ])('X-Ref-Code')
+        { name: 'X-Autoreply', value: 'one' },
+        { name: 'x-autoreply', value: 'two' },
+      ])('X-Autoreply')
     ).toBe('one');
   });
 

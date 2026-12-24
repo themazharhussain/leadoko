@@ -51,7 +51,7 @@ export function holdsDailySlotFilter(): RecordWhere {
   };
 }
 
-/** Whether an email with a deadline missed it: a warm-up email sent hours late would show the engine was down. */
+/** Whether an email with a deadline missed it: an email sent hours late would show the engine was down. */
 export function missedItsWindow(record: { sendBy?: Date | null }, now: Date): boolean {
   return Boolean(record.sendBy && now > record.sendBy);
 }

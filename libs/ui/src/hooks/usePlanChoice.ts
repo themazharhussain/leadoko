@@ -1,15 +1,15 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { type CurrencyCode, PLAN_TIERS, PRICING } from '../constants/pricing';
+import { PLAN_TIERS, PRICING } from '../constants/pricing';
 
-type PlanState = { currency: CurrencyCode; tierIndex: number };
+type PlanState = { tierIndex: number };
 
-/** Every visit starts here: pounds, 1,000 emails (£79). */
-const DEFAULT_PLAN: PlanState = { currency: 'GBP', tierIndex: 0 };
+/** Every visit starts here: 1,000 emails ($99). */
+const DEFAULT_PLAN: PlanState = { tierIndex: 0 };
 
 // Shared in memory for this page view only, so the pricing section and the FAQ's
-// "from £79" stay in step. Deliberately NOT saved in the browser: a reload starts
+// "from $99" stay in step. Deliberately NOT saved in the browser: a reload starts
 // at the default again.
 let plan = DEFAULT_PLAN;
 const listeners = new Set<() => void>();
@@ -26,16 +26,14 @@ function setPlan(next: Partial<PlanState>): void {
 
 /** The plan a visitor picked on the pricing slider. Display only: the server decides the real plan and price. */
 export function usePlanChoice() {
-  const { currency, tierIndex } = useSyncExternalStore(
+  const { tierIndex } = useSyncExternalStore(
     subscribe,
     () => plan,
     () => DEFAULT_PLAN
   );
-  const pricing = PRICING[currency];
+  const pricing = PRICING;
 
   return {
-    currency,
-    setCurrency: (next: CurrencyCode) => setPlan({ currency: next }),
     tierIndex,
     setTierIndex: (index: number) => setPlan({ tierIndex: index }),
     emails: PLAN_TIERS[tierIndex],

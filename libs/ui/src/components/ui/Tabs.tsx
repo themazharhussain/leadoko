@@ -58,8 +58,8 @@ function TabRow({ items, label, pathname }: TabsProps & { pathname: string | nul
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex h-[46px] items-center gap-2 whitespace-nowrap border-b-2 px-3.5 font-bold text-[15px] no-underline',
-              current ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
+              'inline-flex h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 font-medium text-[15px] no-underline',
+              current ? 'border-brand text-brand-strong' : 'border-transparent text-muted hover:text-ink'
             )}
           >
             {item.label}

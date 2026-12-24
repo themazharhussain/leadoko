@@ -5,8 +5,8 @@ import Button from './Button';
 import Input from './Input';
 
 const ASK = {
-  link: { label: 'Link address', placeholder: 'https://yourcompany.co.uk', button: 'Add link' },
-  picture: { label: 'Picture address', placeholder: 'https://yourcompany.co.uk/logo.png', button: 'Add picture' },
+  link: { label: 'Link address', placeholder: 'https://yourcompany.com', button: 'Add link' },
+  picture: { label: 'Picture address', placeholder: 'https://yourcompany.com/logo.png', button: 'Add picture' },
 } as const;
 
 /** One line asking for a web address, under the toolbar, instead of a browser pop-up. */

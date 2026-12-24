@@ -72,9 +72,6 @@ export type AdminWorkspaceDetail = {
   domains: number;
 };
 
-// A workspace is a customer unless it is flagged as Leadoko's own; a missing flag counts as a customer.
-const CUSTOMERS: Prisma.WorkspaceWhereInput = { OR: [{ system: null }, { system: false }] };
-
 /** Admin views of workspaces across every customer (docs/admin.md), and pausing one. */
 @Injectable()
 export class AdminWorkspacesService {
@@ -93,8 +90,7 @@ export class AdminWorkspacesService {
       'admin overview counts',
       () =>
         Promise.all([
-          // The seed-network workspace is Leadoko's own, not a customer, so it is left out of the headline count.
-          this.db.workspace.count({ where: CUSTOMERS }),
+          this.db.workspace.count(),
           this.db.mailbox.count({ where: { kind: 'client' } }),
           this.db.mailbox.count({ where: { kind: 'client', status: { in: NEEDS_ATTENTION } } }),
           this.db.domain.count(),
@@ -117,11 +113,7 @@ export class AdminWorkspacesService {
     query: PageQuery & { search?: string; status?: WorkspaceFilter }
   ): Promise<Page<AdminWorkspaceRow> & { counts: Record<string, number> }> {
     const { where, orderBy, take } = pageQuery(query);
-    // Leadoko's own seed-network workspace is not a customer, so it never shows in this list or its counts.
-    const search: Prisma.WorkspaceWhereInput = {
-      ...CUSTOMERS,
-      ...(query.search ? { name: containsText(query.search) } : {}),
-    };
+    const search: Prisma.WorkspaceWhereInput = query.search ? { name: containsText(query.search) } : {};
     // The pill filter and the cursor both narrow the id, so they are combined rather than one replacing the other.
     const rows = await this.db.workspace.findMany({
       where: { AND: [search, await this.facts.filterFor(query.status), where] },
@@ -245,7 +237,7 @@ export class AdminWorkspacesService {
   }
 
   /**
-   * Stops everything the workspace sends: campaigns, warm-up, answers and lead finding (docs/admin.md, Pausing a
+   * Stops everything the workspace sends: campaigns, answers and lead finding (docs/admin.md, Pausing a
    * customer). One conditional update, so two staff pressing at once pause it once.
    */
   async pause(workspaceId: string, reason: string, staff: { userId: string; email: string }): Promise<void> {
@@ -263,7 +255,7 @@ export class AdminWorkspacesService {
     });
   }
 
-  /** Starts it again: the planners pick its campaigns, warm-up and lead finding up on their next round. */
+  /** Starts it again: the planners pick its campaigns and lead finding up on their next round. */
   async resume(workspaceId: string, staff: { userId: string }): Promise<void> {
     const resumed = await this.db.workspace.updateMany({
       where: { id: workspaceId, NOT: { pause: { equals: Prisma.AnyNull } } },

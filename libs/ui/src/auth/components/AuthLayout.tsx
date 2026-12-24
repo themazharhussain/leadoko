@@ -3,10 +3,10 @@ import Container from '../../components/layout/Container';
 import Brand from '../../components/ui/Brand';
 import ModeToggle from '../../components/ui/ModeToggle';
 
-/** Sign up and sign in: the logo, the day/night switch, and one short column. Nothing else. */
+/** Sign up and sign in: the logo, the light and dark switch, and one short column. Nothing else. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-sky pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div className="flex min-h-dvh flex-col bg-canvas pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <header>
         <Container className="flex min-h-[76px] items-center justify-between gap-4">
           <Brand />

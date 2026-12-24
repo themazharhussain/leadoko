@@ -1,6 +1,6 @@
 # Leadoko
 
-Leadoko finds the right people for a business, emails them every working day from the business's own email accounts, and only bothers the owner when someone replies with interest. It warms up new email accounts, runs campaigns with follow-ups, reads replies and bounces, and has an admin dashboard for staff.
+Leadoko finds the right people for a business, emails them every working day from the business's own email accounts, and only bothers the owner when someone replies with interest. It runs campaigns with follow-ups, reads replies and bounces, and has an admin dashboard for staff.
 
 ## Layout
 
@@ -17,7 +17,7 @@ A pnpm workspace run with [Nx](https://nx.dev): deployable apps in `apps/`, shar
 | `libs/dal`                 | `@leadoko/dal`                 | PostgreSQL schema and migrations, the Prisma client and the tenancy guard                     |      |
 | `libs/ui`                  | `@leadoko/ui`                  | UI kit, sign-in, hooks, helpers and design tokens, shared by the three web apps               |      |
 | `libs/testing`             | `@leadoko/testing`             | Fake mail readers and senders for tests                                                       |      |
-| `docs/`                    |                                | How each part works: sending, reading, warm-up, billing, deploys                              |      |
+| `docs/`                    |                                | How each part works: sending, reading, campaigns, billing, deploys                            |      |
 
 Stack: Next.js 16, React 19, Tailwind CSS 4, TanStack Query · NestJS on Fastify, PostgreSQL 18 (Prisma), Valkey with BullMQ, Better Auth · Biome, Vitest, TypeScript.
 

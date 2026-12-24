@@ -20,6 +20,8 @@ import { CurrentViewer, CurrentWorkspace, RequestId, type Viewer } from '../auth
 import type { AppConfig } from '../config/config.js';
 import { APP_CONFIG } from '../config/config.module.js';
 import { AppError } from '../errors/error-codes.js';
+import { HEALTH_BANDS } from '../health/brakes.js';
+import { HEALTH_REASONS } from '../health/health-event.schema.js';
 import { ApiErrors, ApiQueryFrom, apiSchema } from '../http/api-docs.js';
 import { pageQuerySchema, pageReply, searchParam } from '../http/paging.js';
 import { idParam, parseBody } from '../http/parse-body.js';
@@ -73,17 +75,20 @@ export const mailboxSummary = z.object({
   auth: z.enum(['app_password', 'oauth', 'delegation', 'password']),
   status: z.enum(MAILBOX_STATUSES),
   grantId: z.string().optional(),
-  score: z
-    .number()
+  health: z
+    .enum(HEALTH_BANDS)
+    .optional()
+    .meta({ description: 'How sending from this inbox is going: healthy, throttled, quarantined or blocked' }),
+  healthReason: z
+    .enum(HEALTH_REASONS)
     .nullable()
     .optional()
-    .meta({ description: 'Warm-up mail reaching the inbox over 7 days, out of 100' }),
-  warmupDay: z.number().optional().meta({ description: 'Day of warm-up, while warming' }),
-  health: z.enum(['normal', 'slow', 'paused']).optional(),
-  healthReason: z.string().optional().meta({ description: 'Why it was slowed or paused' }),
-  sentToday: z.number().optional().meta({ description: 'Emails sent today, warm-up and cold together' }),
-  dailyLimit: z.number().optional().meta({ description: "Today's warm-up target plus, once ready, its cold limit" }),
-  fullVolumeOn: z.string().optional().meta({ description: 'Expected day of full volume (YYYY-MM-DD), while warming' }),
+    .meta({ description: 'Why it was slowed or stopped; null when healthy' }),
+  sentToday: z.number().optional().meta({ description: 'Campaign emails sent today' }),
+  dailyLimit: z.number().optional().meta({ description: 'Campaign emails it may send today' }),
+  sent7d: z.number().optional().meta({ description: 'Campaign emails sent over the last 7 days' }),
+  bounces7d: z.number().optional().meta({ description: 'Emails that bounced over the last 7 days' }),
+  replies7d: z.number().optional().meta({ description: 'Replies received over the last 7 days' }),
 });
 const urlReply = z.object({ url: z.string() });
 
@@ -247,22 +252,6 @@ export class MailboxesController {
     const app = microsoftApp(this.config);
     if (!app) throw new AppError('CONNECT_METHOD_OFF');
     return { url: adminApprovalUrl(app, 'admin-approval') };
-  }
-
-  @Post(':id/placement-test')
-  @RequireRole('owner', 'admin')
-  @ApiOperation({
-    summary: 'Start the 3-day placement test on a connected inbox already in use; warm-up then starts from its result',
-  })
-  @ApiOkResponse({ schema: apiSchema(mailboxSummary) })
-  @ApiErrors(401, 403, 404, 409)
-  startPlacementTest(
-    @CurrentWorkspace() workspace: ActiveWorkspace,
-    @CurrentViewer() viewer: Viewer,
-    @Param('id') id: string,
-    @RequestId() requestId: string
-  ) {
-    return this.mailboxes.startPlacementTest(workspace, viewer.userId, idParam(id), requestId);
   }
 
   @Delete(':id')

@@ -36,11 +36,11 @@ Every model with a `workspaceId` (list in `src/tenancy.ts`) refuses a query whos
 - Absent values are `null`, never `undefined`. `x ?? fallback` works for both; `x === undefined` does not. Where a
   reply used to leave a field out, map `null` to `undefined` (`value ?? undefined`) so the API answers the same.
 - Nested objects the code reads and writes whole are `jsonb`, typed via `src/json-types.ts`. Dates inside them come
-  back as `Date` (`src/json-dates.ts`). Writing a jsonb column replaces the whole value: `{ warmup: { ...mailbox.warmup,
-  day: 4 } }`.
+  back as `Date` (`src/json-dates.ts`). Writing a jsonb column replaces the whole value: `{ sync: { ...mailbox.sync,
+  imapUidNext: 4 } }`.
 - To change some keys of a jsonb column atomically (two writers, or a condition on the same row), use
-  `mergeJson(db, { table: 'mailboxes', column: 'warmup', set: { plannedDay }, unset: ['test'], where: Prisma.sql`...` })`,
-  with `jsonText('warmup', 'plannedDay')` for a condition on one key. It returns the number of rows changed.
+  `mergeJson(db, { table: 'mailboxes', column: 'sync', set: { gmailHistoryId }, unset: ['imapUidNext'], where: Prisma.sql`...` })`,
+  with `jsonText('sync', 'gmailHistoryId')` for a condition on one key. It returns the number of rows changed.
 - To clear a nullable jsonb column write `Prisma.DbNull`. Filter "is set" with `NOT: { col: { equals: Prisma.AnyNull } }`
   and "is empty" with `{ col: { equals: Prisma.AnyNull } }`. One key: `{ col: { path: ['key'], equals: value } }`.
 - A mailbox's `secretSealed` is omitted from every query unless it asks: `omit: { secretSealed: false }`.

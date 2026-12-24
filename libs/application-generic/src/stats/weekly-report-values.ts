@@ -60,7 +60,7 @@ export function weeklyReportValues(facts: WeeklyFacts, person: WeeklyReportPerso
   };
 }
 
-const count = (value: number) => value.toLocaleString('en-GB');
+const count = (value: number) => value.toLocaleString('en-US');
 
 /** "4.5": one decimal place, and 0 when there is nothing to divide by. */
 function percent(part: number, whole: number): string {

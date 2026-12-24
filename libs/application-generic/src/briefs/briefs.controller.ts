@@ -33,7 +33,7 @@ const newBriefBody = z.object({
     .trim()
     .min(10)
     .max(BRIEF_TEXT_MAX)
-    .meta({ example: 'UK B Corps with 20 to 200 staff and field teams. Reach the operations or people lead.' }),
+    .meta({ example: 'B Corps in Canada with 20 to 200 staff and field teams. Reach the operations or people lead.' }),
   campaignId: idSchema.meta({ description: 'The campaign new leads join' }),
   // Every brief runs automatically while review-first is off (libs/application-generic/src/briefs/limits.ts REVIEW_FIRST_ON), so no mode here.
   allowRisky: z.boolean().optional().meta({ description: 'Use catch-all addresses too' }),

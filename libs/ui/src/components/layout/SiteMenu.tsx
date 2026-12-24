@@ -19,7 +19,7 @@ export default function SiteMenu({ children }: { children: ReactNode }) {
         type="button"
         popoverTarget={id}
         aria-label="Menu"
-        className="grid size-11 place-items-center rounded-full bg-hover text-ink"
+        className="grid size-11 place-items-center rounded-full bg-mute text-ink"
       >
         <MenuIcon className="size-[22px] stroke-[1.8]" />
       </button>
@@ -29,7 +29,7 @@ export default function SiteMenu({ children }: { children: ReactNode }) {
         id={id}
         popover="auto"
         onClick={closeOnLink}
-        className="fixed inset-x-3 top-[calc(84px+env(safe-area-inset-top))] bottom-auto m-0 w-auto rounded-3xl border border-line bg-panel p-2 text-ink shadow-lift"
+        className="fixed inset-x-3 top-[calc(78px+env(safe-area-inset-top))] bottom-auto m-0 w-auto rounded-3xl border border-line bg-panel p-2 text-ink shadow-lift backdrop:bg-night/30"
       >
         <nav aria-label="Menu" className="grid">
           {children}

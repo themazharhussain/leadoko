@@ -4,6 +4,7 @@ import { CampaignsCoreModule } from '@leadoko/application-generic/campaigns/camp
 import { CleanupModule } from '@leadoko/application-generic/cleanup/cleanup.module';
 import { ConfigModule } from '@leadoko/application-generic/config/config.module';
 import { DbModule } from '@leadoko/application-generic/db/db.module';
+import { HealthModule } from '@leadoko/application-generic/health/health.module';
 import { createLoggerModule } from '@leadoko/application-generic/logger/logger.module';
 import { MailboxesCoreModule } from '@leadoko/application-generic/mailboxes/mailboxes-core.module';
 import { EmailOutboxModule } from '@leadoko/application-generic/notify/email-outbox.module';
@@ -16,7 +17,6 @@ import { CampaignSendingModule } from '@leadoko/application-generic/sending/camp
 import { SendingModule } from '@leadoko/application-generic/sending/sending.module';
 import { StatsModule } from '@leadoko/application-generic/stats/stats.module';
 import { UsageModule } from '@leadoko/application-generic/usage/usage.module';
-import { SeedActionsModule } from '@leadoko/application-generic/warmup/seed-actions.module';
 import { Module } from '@nestjs/common';
 import { BillingJobs } from './billing-jobs.js';
 import { CampaignJobs } from './campaign-jobs.js';
@@ -27,10 +27,8 @@ import { EngineWorkers } from './engine-workers.js';
 import { LeadJobs } from './lead-jobs.js';
 import { MailboxJobs } from './mailbox-jobs.js';
 import { PollJobs } from './poll-jobs.js';
-import { SeedJobs } from './seed-jobs.js';
 import { SendJobs } from './send-jobs.js';
 import { SummaryJobs } from './summary-jobs.js';
-import { WarmupJobs } from './warmup-jobs.js';
 
 @Module({
   imports: [
@@ -42,6 +40,7 @@ import { WarmupJobs } from './warmup-jobs.js';
     EmailOutboxModule,
     UsageModule,
     MailboxesCoreModule,
+    HealthModule,
     SendingModule,
     // PollJobs stops a lead's sequence on a reply or bounce (CampaignStopsService).
     CampaignsCoreModule,
@@ -49,7 +48,6 @@ import { WarmupJobs } from './warmup-jobs.js';
     ReadingModule,
     // PollJobs labels each reply to a campaign email (docs/replies.md, Labels).
     ReplyLabelsModule,
-    SeedActionsModule,
     StatsModule,
     BriefsCoreModule,
     BillingCoreModule,
@@ -61,8 +59,6 @@ import { WarmupJobs } from './warmup-jobs.js';
     MailboxJobs,
     SendJobs,
     PollJobs,
-    SeedJobs,
-    WarmupJobs,
     SummaryJobs,
     CampaignJobs,
     LeadJobs,

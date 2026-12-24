@@ -16,7 +16,7 @@ export type MailboxBulkTarget = { ids: string[] } | { filter: { status?: Mailbox
 export const BULK_MAX = 1000;
 
 // An inbox that already stopped (paused, or waiting to be signed in again) has nothing to pause.
-const PAUSABLE: MailboxStatus[] = ['connected', 'ageing', 'testing', 'warming', 'ready'];
+const PAUSABLE: MailboxStatus[] = ['ready'];
 
 type Owned = Pick<Mailbox, 'id' | 'address' | 'status' | 'customerPause'>;
 
@@ -70,7 +70,7 @@ export class MailboxBulkService {
       await inBatches(found, (mailbox) =>
         this.db.mailbox.updateMany({
           where: { id: mailbox.id, workspaceId: workspace.id, status: 'paused' },
-          data: { status: mailbox.customerPause?.status ?? 'connected', customerPause: Prisma.DbNull },
+          data: { status: mailbox.customerPause?.status ?? 'ready', customerPause: Prisma.DbNull },
         })
       );
     }

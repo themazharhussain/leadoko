@@ -6,7 +6,6 @@ import { PollPlanner } from '@leadoko/application-generic/reading/poll-planner.s
 import { ReadService } from '@leadoko/application-generic/reading/read.service';
 import { parseInboundJob } from '@leadoko/application-generic/reading/read-jobs';
 import { ReplyLabelsService } from '@leadoko/application-generic/replies/reply-labels.service';
-import { SeedPlannerService } from '@leadoko/application-generic/warmup/seed/seed-planner.service';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import type { Job, Queue } from 'bullmq';
@@ -14,7 +13,7 @@ import { EngineWorkers } from './engine-workers.js';
 
 /**
  * Reading new mail (docs/reading.md): the scheduler plans one mailbox.poll per mailbox each slot, the sender role
- * reads (the only code that talks to a mail provider), and inbound.received plans the seed actions for a warm-up email (the worker role).
+ * reads (the only code that talks to a mail provider), and inbound.received stops a lead's sequence on a reply or bounce and labels the reply (the worker role).
  * bounce.classify asks Claude the cause of a bounce the word lists could not place (worker role, one at a time).
  * reply.classify asks Claude what a reply to a campaign email wants (docs/replies.md, Labels; worker role, one at a time).
  */
@@ -25,7 +24,6 @@ export class PollJobs implements OnApplicationBootstrap {
   constructor(
     private readonly reads: ReadService,
     private readonly planner: PollPlanner,
-    private readonly seedPlanner: SeedPlannerService,
     private readonly bounceAi: BounceAiService,
     private readonly stops: CampaignStopsService,
     private readonly replyLabels: ReplyLabelsService,
@@ -55,11 +53,9 @@ export class PollJobs implements OnApplicationBootstrap {
     this.logger.log({ planned }, 'Mailbox checks planned');
   }
 
-  // A warm-up email reaching a seed plans its seed actions; a reply or bounce to a campaign email stops that lead,
-  // and a reply is then labelled. The sequence stops first, so a slow or failed label never delays it.
+  // A reply or bounce to a campaign email stops that lead, and a reply is then labelled. The sequence stops first,
+  // so a slow or failed label never delays it.
   private async received(job: Job): Promise<void> {
-    const outcome = await this.seedPlanner.received(job.data, job.id);
-    if (outcome !== 'not_warmup') return;
     const stop = await this.stops.received(job.data, job.id);
     const label = await this.replyLabels.received(job.data);
     this.logger.debug({ jobId: job.id, ...parseInboundJob(job.data), stop, label }, 'Inbound message received');

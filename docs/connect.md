@@ -1,7 +1,7 @@
 # Connecting Mailboxes
 
 How a customer connects the inboxes Leadoko sends from. Written so any developer or AI can build and change it.
-Code: `libs/application-generic/src/mailboxes/`. Rules for what happens after connecting (warm-up, sending) are in `../../docs/warmup.md`.
+Code: `libs/application-generic/src/mailboxes/`. What happens after connecting (campaign sending and its safety rules) is in `sending.md` and `campaigns.md`.
 
 ## Scope at launch
 
@@ -14,7 +14,7 @@ Code: `libs/application-generic/src/mailboxes/`. Rules for what happens after co
 | **Other providers**         | One inbox anywhere else, over IMAP and SMTP (Zoho, Namecheap, Yahoo, custom servers)   | Server settings; encrypted password |
 | **Bulk import**             | Up to 500 inboxes from a CSV file                                                      | Same as the method each row uses    |
 
-Not at launch: inbox vendor APIs (Zapmail), send-only SMTP services (SendGrid, Mailgun, Brevo: they have no inbox to
+Not at launch: inbox vendor APIs, send-only SMTP services (SendGrid, Mailgun, Brevo: they have no inbox to
 read replies from), imports above 50, self-signed certificates, unencrypted connections. Microsoft has no app
 passwords for mail any more, so Microsoft inboxes always use sign-in or a grant.
 
@@ -25,17 +25,15 @@ passwords for mail any more, so Microsoft inboxes always use sign-in or a grant.
    asked for by name. They never appear in a reply, a log or an error.
 3. **One address, one workspace.** An address already connected to another workspace is refused.
 4. **Same address on reconnect.** Reconnecting must sign in as the same address; a different one is refused, so the
-   wrong mailbox can never quietly replace the right one. Reconnecting keeps history and warm-up progress.
+   wrong mailbox can never quietly replace the right one. Reconnecting keeps history and the cold ramp.
 5. **Errors in plain words**, naming what to do: wrong app password, normal password used instead of an app
    password, wrong password, unknown server settings, bad certificate, permissions not all approved, admin
    approval needed.
 6. **Disconnect deletes the login** in the same write that marks the mailbox disconnected.
 7. **Every change is audited** (`mailbox.connected`, `mailbox.reconnected`, `mailbox.disconnected`, `grant.*`).
 
-New mailboxes are saved with status `connected`: verified and waiting for warm-up, which a later module starts. An
-inbox already in use can run the 3-day placement test first: `POST /mailboxes/{id}/placement-test` (owner or admin)
-moves a `connected` inbox to `testing`; warm-up then starts from its result (`docs/warmup-patterns.md`, Placement
-test). A second start, or any other status, answers `MAILBOX_NOT_TESTABLE`.
+New mailboxes are saved with status `ready` the moment the live check succeeds, with `readyAt` stamped. A new inbox
+starts slow (the cold ramp, `sending.md`) and can send campaigns straight away.
 
 ## Google app password
 
@@ -183,9 +181,9 @@ reused). Code: `libs/application-generic/src/mailboxes/domains/dns-auth.ts`.
 - A DNS timeout or server failure makes the domain `unknown`, never `failing`.
 - Each problem comes with a plain-words fix. `failingSince` starts when a domain first fails and clears when it
   passes; `unknown` leaves it as it was.
-- **DNS gate:** a domain failing for 72 hours (`BRAKE_DNS_GRACE_HOURS`) stops warm-up for every mailbox on it at its
-  next daily plan, until a check finds the records passing; cold sending will read the same gate. The owners are
-  emailed when it stops and when it resumes (docs/warmup-patterns.md, Health).
+- **DNS gate:** a domain failing for 72 hours (`BRAKE_DNS_GRACE_HOURS`) stops sending for every mailbox on it at its
+  next daily plan, until a check finds the records passing. The owners are
+  emailed when it stops and when it resumes (docs/sending.md, Health).
 
 ### Blocklists
 
@@ -197,7 +195,7 @@ non-commercial use, and a paid feed is not worth it for what it adds. We do this
   named, "blocklist", "blacklist", RBL/DNSBL, "poor reputation", Microsoft's S3150 block list, Gmail's "unsolicited
   mail" or unauthenticated sender, Yahoo's TSS04/TSS09 deferrals, "policy reasons".
 - **The brakes act on the numbers.** Reputation bounces count toward the bounce quarantine like any other bounce, and
-  a listed domain's mail drifts to spam, which the spam-rate bands slow down. There is no separate pause for them.
+  there is no separate pause for them.
 - **The owner checks by hand.** When any bounce in the mailbox's last 30 days was a `reputation_block`, the health
   email adds: look the domain up at mxtoolbox.com/blacklists.aspx and check.spamhaus.org, and follow the list's
   removal steps if it is listed.
@@ -221,12 +219,12 @@ Microsoft sign-in). Grant inboxes are left to the hourly grant check. Code: `lib
 
 ## Data
 
-| Collection        | Holds                                                                                                                                                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mailboxes`       | address, provider (google / microsoft / imap), auth (app_password / oauth / delegation / password), grantId, server settings (imap), send-from name, status, sealed secret, `authFailingSince`, warm-up state (`warmup.test`, `readyAt`, `recoveryUntil`) |
-| `mailbox_grants`  | workspace, provider, domain (unique across workspaces), Google admin email or Microsoft tenant id, status (pending / active / invalid), last error, proof time, last check                                                                                |
-| `domains`         | workspace, name (one workspace per domain), provider, records state (passing / failing / unknown), SPF, DKIM, DMARC policy, problems, checked at, failing since                                                                                           |
-| `mailbox_imports` | workspace, status, counts, and up to 500 rows: address, method, result, reason, mailbox id, sealed password until processed                                                                                                                               |
+| Collection        | Holds                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mailboxes`       | address, provider (google / microsoft / imap), auth (app_password / oauth / delegation / password), grantId, server settings (imap), send-from name, status, sealed secret, `authFailingSince`, `readyAt` |
+| `mailbox_grants`  | workspace, provider, domain (unique across workspaces), Google admin email or Microsoft tenant id, status (pending / active / invalid), last error, proof time, last check                                |
+| `domains`         | workspace, name (one workspace per domain), provider, records state (passing / failing / unknown), SPF, DKIM, DMARC policy, problems, checked at, failing since                                           |
+| `mailbox_imports` | workspace, status, counts, and up to 500 rows: address, method, result, reason, mailbox id, sealed password until processed                                                                               |
 
 OAuth state lives in Valkey for 10 minutes and is deleted on first use.
 

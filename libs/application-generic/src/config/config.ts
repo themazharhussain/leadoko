@@ -101,12 +101,9 @@ const configSchema = z
     GOOGLE_SIGNIN_CLIENT_SECRET: optionalText,
     GOOGLE_SIGNIN_REDIRECT_URI: optionalText,
 
-    // The warm-up library tops itself up with Claude (docs/warmup-patterns.md, Conversation library). Off unless set:
-    // it spends money. PAID_CALLS_DISABLED=true stops it too.
-    WARMUP_LIBRARY_TOP_UP: flag.default(false),
     ANTHROPIC_API_KEY: optionalText,
     // Two Claude models for every AI feature. Smart: work that needs judgement (planning a brief, scoring companies,
-    // picking people, writing the warm-up library). Fast: short, cheap answers (writing help, the campaign draft,
+    // picking people). Fast: short, cheap answers (writing help, the campaign draft,
     // naming a bounce's cause).
     AI_MODEL_SMART: z.string().trim().min(1).default('claude-sonnet-5-5'),
     AI_MODEL_FAST: z.string().trim().min(1).default('claude-haiku-5-5'),
@@ -123,13 +120,7 @@ const configSchema = z
     HUNTER_CREDITS_DISABLED: flag.default(false),
     MILLIONVERIFIER_API_KEY: optionalText,
 
-    // The seed-inbox supplier (libs/application-generic/src/providers/zapmail): our own warm-up network's domains and mailboxes. Off without the key.
-    ZAPMAIL_API_KEY: optionalText,
-    // Their real API; pointed at a local fake only in tests, never a proxy (the auth header rides on every call).
-    ZAPMAIL_BASE_URL: z.url().default('https://api.zapmail.ai/api'),
-
-    // The local mail sandbox (docs/sandbox.md): reach mail servers on this machine, accept their self-made
-    // certificate. Ignored in production (libs/application-generic/src/mailboxes/imap/mail-host-rules.ts).
+    // Local development only: reach mail servers on this machine, accept their self-made certificate. Ignored in production (libs/application-generic/src/mailboxes/imap/mail-host-rules.ts).
     MAIL_ALLOW_PRIVATE_HOSTS: flag.default(false),
     MAIL_TLS_INSECURE: flag.default(false),
 
@@ -147,13 +138,6 @@ const configSchema = z
     // Half a method is a typo waiting to surface on a customer's first connect, so refuse it at boot.
     requireAllOrNone(context, config, ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'MICROSOFT_REDIRECT_URI']);
     requireAllOrNone(context, config, ['GOOGLE_DELEGATION_CLIENT_ID', 'GOOGLE_DELEGATION_KEY_FILE']);
-    if (config.WARMUP_LIBRARY_TOP_UP && !config.ANTHROPIC_API_KEY) {
-      context.addIssue({
-        code: 'custom',
-        path: ['ANTHROPIC_API_KEY'],
-        message: 'is required when WARMUP_LIBRARY_TOP_UP is true',
-      });
-    }
     requireAllOrNone(context, config, ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PUBLIC_KEY']);
     requireAllOrNone(context, config, [
       'GOOGLE_SIGNIN_CLIENT_ID',

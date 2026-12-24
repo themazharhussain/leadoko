@@ -12,14 +12,10 @@ import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import { INBOX_STATS_DAYS_DEFAULT, INBOX_STATS_DAYS_MAX, StatsService } from './stats.service.js';
 import { inboxStatsCsv } from './stats-export.js';
 
-const sentSplit = z.object({
-  warmup: z.number().meta({ description: 'Warm-up emails to our seed inboxes' }),
-  cold: z.number().meta({ description: 'Campaign emails to leads' }),
-});
 const overviewReply = z.object({
-  today: sentSplit,
-  thisWeek: sentSplit.meta({ description: 'Monday to today' }),
-  thisMonth: sentSplit,
+  today: z.number().meta({ description: 'Campaign emails sent today' }),
+  thisWeek: z.number().meta({ description: 'Campaign emails sent Monday to today' }),
+  thisMonth: z.number().meta({ description: 'Campaign emails sent this month' }),
   periods: z.object({ today: z.string(), weekStart: z.string(), monthStart: z.string() }),
 });
 
@@ -29,7 +25,6 @@ const inboxStatsQuery = z.object({
   mailboxId: idSchema.optional(),
 });
 const inboxCounts = z.object({
-  warmup: z.object({ sent: z.number(), received: z.number() }),
   cold: z.object({
     sent: z.number().meta({ description: 'First campaign emails to leads' }),
     followUps: z.number().meta({ description: 'Campaign follow-up emails' }),
@@ -70,7 +65,7 @@ export class StatsController {
 
   @Get('stats/overview')
   @ApiOperation({
-    summary: "Emails sent today, this week and this month in the workspace's timezone, warm-up and cold",
+    summary: "Campaign emails sent today, this week and this month in the workspace's timezone",
   })
   @ApiOkResponse({ schema: apiSchema(overviewReply) })
   @ApiErrors(401, 404)
@@ -80,7 +75,7 @@ export class StatsController {
 
   @Get('stats/inboxes')
   @ApiOperation({
-    summary: 'Every inbox with its sent, follow-ups, received, replies, bounces and opt-outs over the last days',
+    summary: 'Every inbox with its sent, follow-ups, replies, bounces and opt-outs over the last days',
   })
   @ApiQueryFrom(inboxStatsQuery)
   @ApiOkResponse({ schema: apiSchema(inboxStatsReply) })

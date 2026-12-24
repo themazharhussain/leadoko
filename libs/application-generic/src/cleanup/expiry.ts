@@ -1,5 +1,4 @@
 import { MAILBOX_ERROR_KEEP_DAYS } from '../sending/limits.js';
-import { WARMUP_MESSAGE_KEEP_DAYS } from '../warmup/warmup-retention.js';
 
 const DAY_MS = 86_400_000;
 
@@ -15,6 +14,5 @@ export function expiryCutoffs(now: Date) {
     inboundExpiredBefore: now,
     supportSessionsExpiredBefore: daysAgo(SUPPORT_SESSION_KEEP_DAYS),
     mailboxErrorsBefore: daysAgo(MAILBOX_ERROR_KEEP_DAYS),
-    warmupMessagesSentBefore: daysAgo(WARMUP_MESSAGE_KEEP_DAYS),
   };
 }

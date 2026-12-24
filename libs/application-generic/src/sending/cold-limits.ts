@@ -1,5 +1,5 @@
+import { dnsGateClosed, type HealthBand } from '../health/brakes.js';
 import type { MailboxStatus } from '../mailboxes/mailbox.schema.js';
-import { dnsGateClosed, type HealthBand } from '../warmup/plan/brakes.js';
 import {
   COLD_DAILY_LIMIT,
   COLD_DAILY_LIMIT_MATURE,
@@ -8,7 +8,7 @@ import {
   COLD_RAMP_STEP,
 } from './limits.js';
 
-// What a mailbox may do for campaigns (warmup.md §6; docs/warmup-patterns.md, Readiness and cold sending): whether it
+// What a mailbox may do for campaigns (docs/campaigns.md, Sending limits): whether it
 // may send cold email at all, how many a day, and how many new people it may start on. Pure rules for the campaign
 // sender once built; ColdLimitsService reads the mailbox and answers them.
 
@@ -21,9 +21,8 @@ export type ColdSender = {
 
 export type ColdRefusal = 'not_ready' | 'health_band' | 'dns_broken';
 
-// Bands that still send cold email, at the band's coldFactor (watch 70%, throttled 50%). A throttled mailbox is
-// also no longer ready (readiness.ts), so in practice only healthy and watch reach the sender.
-const BANDS_THAT_SEND: readonly HealthBand[] = ['healthy', 'watch', 'throttled'];
+// Bands that still send cold email, at the band's coldFactor (throttled 50%).
+const BANDS_THAT_SEND: readonly HealthBand[] = ['healthy', 'throttled'];
 
 const DAY_MS = 86_400_000;
 
@@ -36,7 +35,7 @@ export function canSendCold(mailbox: ColdSender, now: Date): { ok: true } | { ok
 }
 
 export type MaturityInput = {
-  // When the mailbox last became ready (warmup.readyAt); undefined while it never was.
+  // When the mailbox last became ready (mailboxes.readyAt); undefined while it never was.
   readyAt?: Date;
   // Health events since readyAt whose band was throttled, quarantined or blocked.
   badBandEvents: number;
@@ -51,8 +50,8 @@ export function isMature(input: MaturityInput): boolean {
 }
 
 /**
- * Cold emails a day: 5 on the first ready day, 5 more each day after, up to 30 (40 once mature). A mailbox that dips
- * back to warming starts the climb again when it is ready again, because readyAt moves.
+ * Cold emails a day: 5 on the first ready day, 5 more each day after, up to 30 (40 once mature). A mailbox that is
+ * paused and started again keeps its readyAt, so the climb carries on where it was.
  */
 export function coldDailyLimit(input: MaturityInput): number {
   const ceiling = isMature(input) ? COLD_DAILY_LIMIT_MATURE : COLD_DAILY_LIMIT;
@@ -63,7 +62,7 @@ export function coldDailyLimit(input: MaturityInput): number {
 export type SendLimitInput = {
   // The cold limit for this mailbox (coldDailyLimit).
   coldLimit: number;
-  // The health brakes' cut on cold sending: 1, 0.7, 0.5 or 0 (mailboxes.health.coldFactor).
+  // The health brakes' cut on cold sending: 1, 0.5 or 0 (mailboxes.health.coldFactor).
   coldFactor: number;
   // The mailbox's own safe daily limit (mailboxes.dailyLimit); 0 means none was set.
   mailboxDailyLimit: number;

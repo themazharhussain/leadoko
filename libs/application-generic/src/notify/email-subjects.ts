@@ -1,11 +1,11 @@
 // Every email we send our own users: its subject, the preview line inboxes show beside it, and the values its
 // template (emails/<name>.hbs) fills in. Subjects and previews use the same {{values}} as the template.
-// Every value is plain text, already written for people ("£94.80", "4 November 2026"); the template escapes it.
+// Every value is plain text, already written for people ("$94.80", "4 November 2026"); the template escapes it.
 
 export const EMAIL_SUBJECTS = {
   'account/welcome': {
-    subject: "Welcome to Leadoko. Let's get your kite up.",
-    preview: 'Four quick steps and your first campaign is flying.',
+    subject: "Welcome to Leadoko. Let's set up your first campaign.",
+    preview: 'Four quick steps and your first campaign is sending.',
   },
   // Also sent when someone tries to sign up with an address that already has an account (existing_account).
   'account/sign-in-link': {
@@ -17,13 +17,9 @@ export const EMAIL_SUBJECTS = {
     subject: '{{invited_by}} added you to {{workspace_name}} on Leadoko',
     preview: '{{invited_by}} added you to {{workspace_name}}. Open the link to get started.',
   },
-  'mailbox/warming': {
-    subject: '{{mailbox_email}} is warming up',
-    preview: "We're building its reputation so your emails land in inboxes.",
-  },
   'mailbox/ready': {
-    subject: '{{mailbox_email}} is ready to fly',
-    preview: 'Warm up done. It can now send about 20 campaign emails a day.',
+    subject: '{{mailbox_email}} is ready to send',
+    preview: 'It starts with a few campaign emails a day and builds up.',
   },
   'mailbox/health': {
     subject: '{{title}}',
@@ -39,7 +35,7 @@ export const EMAIL_SUBJECTS = {
   },
   'payment/failed': {
     subject: "Action needed: your Leadoko payment didn't go through",
-    preview: 'Pay by {{suspend_date}} to keep your campaigns flying.',
+    preview: 'Pay by {{suspend_date}} to keep your campaigns sending.',
   },
   // A few days before each renewal (Stripe's invoice.upcoming), once per renewal; never for a cancelled plan.
   'payment/upcoming': {
@@ -73,8 +69,7 @@ export type EmailValues = {
     url: string;
     minutes: number;
   };
-  'mailbox/warming': { mailbox_email: string; warmup_start_date: string; warmup_ready_date: string };
-  'mailbox/ready': { mailbox_email: string; health_score: string; inbox_rate: string };
+  'mailbox/ready': { mailbox_email: string };
   'mailbox/health': Reason & { title: string; inbox: string; change: string; advice?: string };
   'updates/widen-brief': Reason & { brief_text: string; companies_left: string; brief_url: string };
   'updates/weekly-report': WeeklyReportValues;
@@ -92,7 +87,7 @@ export type EmailValues = {
     first_name: string;
     // "10,000 emails a month": the plan the payment is for, a smaller one if it starts that day.
     plan_name: string;
-    // With VAT when there is any: "£94.80".
+    // With tax when there is any: "$94.80".
     amount: string;
     vat_included: boolean;
     // "Visa ending 4242", or "saved card".
@@ -112,7 +107,7 @@ export type EmailValues = {
     billing_vat_number: string;
     line_items: { description: string; detail: string; amount: string }[];
     subtotal: string;
-    // False while Leadoko is not VAT registered (Stripe charged none): the VAT row is left out.
+    // False when Stripe charged no tax: the tax row is left out.
     vat_charged: boolean;
     vat_rate: string;
     vat_amount: string;

@@ -1,7 +1,7 @@
 import type { AppConfig } from '../../config/config.js';
 
 // Mailbox connections refuse servers on our own machine or network and always check the certificate
-// (public-host.ts). The local sandbox (docs/sandbox.md) runs its mail servers on this machine with a self-made
+// (public-host.ts). A local development mail server runs on this machine with a self-made
 // certificate, so outside production two settings may loosen that. Production ignores both, whatever they say.
 
 export type MailHostRules = { allowPrivateHosts: boolean; checkCertificates: boolean };

@@ -4,13 +4,13 @@ import { parseSendJob, sendJobOptions } from './send-job.js';
 
 describe('parseSendJob', () => {
   it('accepts the current shape', () => {
-    const job = { key: 'warmup:abc', workspaceId: newId(), mailboxId: newId() };
+    const job = { key: 'campaign:abc', workspaceId: newId(), mailboxId: newId() };
 
     expect(parseSendJob(job)).toEqual(job);
   });
 
   it('accepts an older job with only the key, and ignores fields it does not know', () => {
-    expect(parseSendJob({ key: 'warmup:abc', addedLater: true })).toEqual({ key: 'warmup:abc' });
+    expect(parseSendJob({ key: 'campaign:abc', addedLater: true })).toEqual({ key: 'campaign:abc' });
   });
 
   it.each([[null], [{}], [{ key: '' }], [{ key: 'k', workspaceId: 'not-an-id' }]])('drops %o', (payload) => {

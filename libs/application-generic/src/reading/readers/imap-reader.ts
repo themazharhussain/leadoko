@@ -132,7 +132,7 @@ export function toFetched(message: ImapHeaderFetch, folder: Folder, uidValidity:
   const headers = toInboundHeaders((name) => fromEnvelope[name.toLowerCase()] ?? raw(name));
   const received = message.internalDate ? new Date(message.internalDate) : new Date();
   return {
-    // The id that survives a move between folders, so a rescued warm-up email is not stored twice.
+    // The id that survives a move between folders, so a message moved between folders is not stored twice.
     providerMessageId: message.emailId
       ? `imap:${message.emailId}`
       : headers.messageId

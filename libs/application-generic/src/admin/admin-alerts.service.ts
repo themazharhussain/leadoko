@@ -77,7 +77,8 @@ export class AdminAlertsService {
   private async heldInboxes(): Promise<AdminAlert[]> {
     const ids = await this.db.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "mailboxes"
-      WHERE "kind" = 'client' AND "warmup"->>'health' IN ('slow', 'paused')
+      WHERE "kind" = 'client' AND ("health"->>'band' IN ('throttled', 'quarantined', 'blocked')
+        OR ("health"->>'coldFactor')::float = 0)
       ORDER BY "health"->>'checkedAt' DESC NULLS LAST
       LIMIT ${MAX_PER_SOURCE}`;
     if (ids.length === 0) return [];

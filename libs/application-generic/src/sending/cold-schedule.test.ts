@@ -15,10 +15,9 @@ const LONDON = 'Europe/London';
 const at = (iso: string) => new Date(iso);
 
 describe('working days and the window', () => {
-  it('knows weekends and UK bank holidays', () => {
+  it('knows weekends', () => {
     expect(isWorkingDay('2026-11-03', LONDON)).toBe(true);
     expect(isWorkingDay('2026-11-07', LONDON)).toBe(false);
-    expect(isWorkingDay('2026-12-25', LONDON)).toBe(false);
   });
 
   it('opens at 08:00 and closes at 18:00 local, through a clock change', () => {
@@ -62,24 +61,6 @@ describe('planSlots', () => {
       random: () => 0,
     });
     expect(after[0]?.getTime()).toBe(at('2026-11-03T08:58:00Z').getTime() + COLD_GAP_MIN_MS);
-  });
-
-  it('keeps every campaign email at least ten minutes from the mailbox warm-up emails', () => {
-    const slots = planSlots({
-      now: at('2026-11-03T09:00:00Z'),
-      timeZone: LONDON,
-      busy: [at('2026-11-03T09:03:00Z'), at('2026-11-03T09:14:00Z')],
-      count: 2,
-      random: () => 0,
-    });
-    // 09:00 is 3 minutes before a warm-up email, so it moves to 09:13; that is 1 minute before the next, so 09:24.
-    expect(slots[0]).toEqual(at('2026-11-03T09:24:00Z'));
-    expect(slots[1]).toEqual(at('2026-11-03T09:34:00Z'));
-    const warmup = [at('2026-11-03T09:03:00Z'), at('2026-11-03T09:14:00Z')];
-    for (const slot of slots) {
-      for (const taken of warmup)
-        expect(Math.abs(slot.getTime() - taken.getTime())).toBeGreaterThanOrEqual(COLD_GAP_MIN_MS);
-    }
   });
 
   it('plans nothing on a weekend, before the window opens nothing before 08:00, and stops when the window closes', () => {

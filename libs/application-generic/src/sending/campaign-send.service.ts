@@ -2,7 +2,7 @@ import { DB, type Db } from '@leadoko/dal/db';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { SENDING_STATUSES } from '../leads/lead-rules.js';
 import { SuppressionsService } from '../leads/suppressions.service.js';
-import { DEFAULT_TIMEZONE } from '../warmup/plan/warmup-facts.service.js';
+import { DEFAULT_TIMEZONE } from '../shared/local-time.js';
 import { type CampaignSendJob, parseCampaignSendJob } from './campaign-send-job.js';
 import { CampaignSendsService, type StoredSend } from './campaign-sends.service.js';
 import { followUpDueAt, type SendWindow, safeWindow } from './cold-schedule.js';

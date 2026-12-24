@@ -1,6 +1,6 @@
 import type { Domain, HealthEvent, Mailbox } from '@leadoko/dal/db';
+import { type HealthReason, stateOf } from '../health/brakes.js';
 import { healthChangeWords } from '../health/health-transition.js';
-import type { HealthReason } from '../warmup/plan/brakes.js';
 
 // What staff need to look at across every customer (docs/admin.md, Alerts), each with the plain sentence the
 // customer was given. Pure: the service gathers the records, this turns them into alerts.
@@ -33,9 +33,9 @@ export function mailboxHealthAlert(
   mailbox: Omit<Mailbox, 'secretSealed'>,
   latestEvent?: HealthEventRow
 ): AdminAlert | null {
-  const state = mailbox.warmup?.health;
-  if (state !== 'slow' && state !== 'paused') return null;
   const band = mailbox.health?.band ?? 'healthy';
+  const state = stateOf(mailbox.health);
+  if (state === 'normal') return null;
   const reason = mailbox.health?.reason ?? (latestEvent?.reason as HealthReason | null | undefined) ?? undefined;
   return {
     kind: state === 'paused' ? 'mailbox_paused' : 'mailbox_slowed',

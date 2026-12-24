@@ -12,12 +12,15 @@ type PageTitleProps = {
 /** Every app page opens with this: a big plain heading and one line saying what the page is for. */
 export default function PageTitle({ title, children, step, action }: PageTitleProps) {
   const heading = (
-    <div className="grid gap-3">
-      {step ? <span className="font-bold text-muted">{step}</span> : null}
-      <h1 tabIndex={-1} className="font-bold font-heading text-[clamp(26px,3.4vw,32px)] leading-[1.1] outline-none">
+    <div className="grid gap-1.5">
+      {step ? <span className="font-mono font-medium text-brand-strong text-sm">{step}</span> : null}
+      <h1
+        tabIndex={-1}
+        className="font-heading font-semibold text-[clamp(24px,2.8vw,30px)] leading-[1.15] outline-none"
+      >
         {title}
       </h1>
-      {children ? <p className="text-[17px] text-muted">{children}</p> : null}
+      {children ? <p className="max-w-[64ch] text-base text-muted">{children}</p> : null}
     </div>
   );
 

@@ -115,7 +115,7 @@ function setup(replies: (Response | Error)[]) {
 const failureOf = (promise: Promise<unknown>) => promise.then(() => undefined).catch((error: unknown) => error);
 
 describe('Microsoft mailbox tokens', () => {
-  it('renews once when a send, a read and a seed action ask at the same moment, and all get the token', async () => {
+  it('renews once when a send and two reads ask at the same moment, and all get the token', async () => {
     const { tokens, forms } = setup([granted('access-1', 'refresh-2')]);
     const { record, job } = storedMailbox('refresh-1');
 

@@ -41,8 +41,11 @@ export class UsageService {
       where: { at: { gte: since }, cached: false },
       _sum: { costMicroUsd: true },
     });
-    const spend: Record<UsageProvider, number> = { hunter: 0, millionverifier: 0, claude: 0, zapmail: 0 };
-    for (const row of rows) spend[row.provider as UsageProvider] = row._sum.costMicroUsd ?? 0;
+    const spend: Record<UsageProvider, number> = { hunter: 0, millionverifier: 0, claude: 0 };
+    // Rows left by a provider we no longer use are not part of the balance view.
+    for (const row of rows) {
+      if (row.provider in spend) spend[row.provider as UsageProvider] = row._sum.costMicroUsd ?? 0;
+    }
     return spend;
   }
 }

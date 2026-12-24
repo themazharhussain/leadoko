@@ -25,7 +25,7 @@ import { classifyFetchError, classifyTokenReply, SendFailure } from '../send-err
 import type { SendContext } from './adapter.js';
 import type { Fetch } from './http-call.js';
 
-// The one place a Microsoft Graph token comes from, for sending, reading and seed actions alike
+// The one place a Microsoft Graph token comes from, for sending and reading alike
 // (docs/sending.md, Microsoft tokens). Access tokens are cached sealed in Valkey until shortly before they expire, a
 // mailbox's sign-in is renewed by one job at a time across every engine, and a rotated refresh token is stored
 // before the access token that came with it is used.

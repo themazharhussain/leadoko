@@ -18,7 +18,7 @@ export default function PagedTable<T>({ list, empty, pagerLead, ...table }: Page
   return (
     <PagedList list={list} empty={empty} pagerLead={pagerLead}>
       {(rows) => (
-        <Panel className="overflow-hidden">
+        <Panel>
           <Table {...table} rows={rows} />
         </Panel>
       )}

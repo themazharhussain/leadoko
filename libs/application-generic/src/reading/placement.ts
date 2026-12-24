@@ -1,4 +1,4 @@
-// Where a message landed: inbox, a tab, or spam (warmup.md §4 "Record where it landed"). Pure mappings from what
+// Where a message landed: inbox, a tab, or spam (docs/reading.md). Pure mappings from what
 // each provider tells us, so every provider's answer is in the test table.
 
 export const INBOUND_PLACEMENTS = ['inbox', 'tab', 'spam'] as const;

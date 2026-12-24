@@ -1,8 +1,7 @@
 # Reading New Mail
 
 How a connected mailbox is checked for new mail, and why almost all of it is never stored. Code: `libs/application-generic/src/reading/`.
-Sending is `sending.md`. What a seed does with a warm-up email is under Seed actions below; reply handling comes
-later and also listens on `inbound.received`.
+Sending is `sending.md`; reply handling is `replies.md` and listens on `inbound.received`.
 
 ## Flow
 
@@ -14,20 +13,18 @@ sender role (the only code that talks to providers)
   → reader for how it was connected: IMAP, Gmail API or Graph
   → page by page: headers only → is it ours? → store ours → move the marker (only while the lease is ours)
   → at most 200 messages or 2 minutes per run; the rest is read next slot
-inbound.received { workspaceId, inboundId } per stored message (worker role): a warm-up email plans its seed actions,
-  other kinds are only acknowledged until reply handling exists
+inbound.received { workspaceId, inboundId } per stored message (worker role): reply handling picks it up
 ```
 
 ## What is ours
 
 Decided by `relevance.ts` (pure). A message is stored only when it is:
 
-| Kind              | Proof                                                                                  |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `warmup_received` | `X-Ref-Code` names a `warmup_messages.token` sent to this very seed                    |
-| `bounce`          | a delivery report whose headers or first 64 KB quote a Message-ID this workspace sent  |
-| `auto_reply`      | answers our email (as a reply does) and carries an automatic-answer header or subject  |
-| `reply`           | `In-Reply-To` or `References` names a Message-ID in this workspace's `outbound_emails` |
+| Kind         | Proof                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `bounce`     | a delivery report whose headers or first 64 KB quote a Message-ID this workspace sent  |
+| `auto_reply` | answers our email (as a reply does) and carries an automatic-answer header or subject  |
+| `reply`      | `In-Reply-To` or `References` names a Message-ID in this workspace's `outbound_emails` |
 
 A delivery report is `multipart/report; report-type=delivery-status`, or mail from mailer-daemon, postmaster or
 Exchange's `MicrosoftExchange…` sender. An automatic answer has `Auto-Submitted` (anything but `no`), `X-Autoreply`,
@@ -65,8 +62,7 @@ reading never waits or fails for it.
 
 `inbound_messages` (workspace of the receiving mailbox) is unique on mailbox + provider message id, so reading the
 same message again stores nothing new. It keeps the ids a later reply needs to thread (`replyToFor`: Graph id, Gmail
-`threadId`, Message-ID and References). Warm-up records expire after 90 days. A warm-up landing also sets
-`warmup_messages.placement` on the client's record, found by token across workspaces; only the first landing counts.
+`threadId`, Message-ID and References).
 
 ## Providers
 
@@ -76,15 +72,11 @@ same message again stores nothing new. It keeps the ids a later reply needs to t
 | Google whole company            | `history.list` (messageAdded) from the stored id, then `messages.get` format=metadata                                     | `gmailHistoryId`                                    |
 | Microsoft (one or company)      | delta query on Inbox and JunkEmail, immutable ids; then each new message's `internetMessageHeaders`                       | `graphInboxLink`, `graphJunkLink`                   |
 
-Placement: Gmail `SPAM` is spam, `INBOX` with a Promotions/Updates/Social/Forums label is a tab, else inbox. Graph
-JunkEmail is spam, Inbox with `inferenceClassification` "other" is a tab, else inbox. IMAP: the junk folder is spam,
-INBOX is inbox (Gmail's tabs are not visible over IMAP).
-
 ## Markers
 
 - A folder's first read (no marker yet) reads mail that arrived since the mailbox was connected (its `createdAt`),
-  never more than 48 hours back (`FIRST_READ_LOOK_BACK_MS`, the delivery check's look-back), so a warm-up email that
-  landed before the first check is still found, rescued and answered. It is an ordinary read: the same relevance
+  never more than 48 hours back (`FIRST_READ_LOOK_BACK_MS`, the delivery check's look-back) so a reply that
+  landed before the first check is still found. It is an ordinary read: the same relevance
   filter, the same 200 messages or 2 minutes per run, and storing is idempotent.
   - IMAP: `UID SEARCH SINCE` the day before (SINCE is a whole day in the server's timezone; imapflow sends
     `YOUNGER` instead to a server that advertises WITHIN), messages older than the connect time dropped by internal
@@ -92,7 +84,7 @@ INBOX is inbox (Gmail's tabs are not visible over IMAP).
     server that refuses the search, or finds nothing, starts from UIDNEXT.
   - Gmail: the current `historyId` is taken first, then `messages.list` `after:<connect time> {in:inbox in:spam}`
     reads the newest messages up to the run's limit and the marker is that `historyId`. One run's worth only: a
-    Gmail search cannot be resumed, and the newest mail is what warm-up and replies still need.
+    Gmail search cannot be resumed, and the newest mail is what replies still need.
   - Graph: a delta filtered to `receivedDateTime ge <connect time>`, read page by page like any delta round, its
     nextLink stored after each page.
 - Gmail 404 on the stored history, Graph 410 or `syncStateNotFound`, or a changed IMAP UIDVALIDITY (or junk folder)
@@ -106,54 +98,6 @@ The same classification as sending (`send-errors.ts`). A refused login marks the
 inbox `paused`) with `MAILBOX_AUTH_FAILED`. Anything else is `MAILBOX_READ_FAILED`, retried (3 attempts, then the
 next slot), with the provider's words in `mailbox_errors` (operation `read`). One message that cannot be read (Gmail
 or Graph 4xx for that message, an IMAP FETCH that fails for one UID) is skipped; an outage fails the run instead.
-
-## Seed actions
-
-What a seed does with a warm-up email it received (`../../docs/warmup.md` §4), in `libs/application-generic/src/warmup/` (plan, jobs,
-records) and `libs/application-generic/src/reading/actions/` (one interface, one file per provider). Replying is not built yet.
-
-A seed handles each warm-up email in two legs, as in `warmup.md` §4.
-
-```
-inbound.received, kind warmup_received (worker role)
-  → planSeedActions (pure), with the seed mailbox's fixed persona (hashed from its id; biases each chance and the wait):
-      straight away: rescue if it landed in spam (85%, 95% for a client inbox in recovery), then file into "Warm-up"
-        (always; 1 minute after a rescue, else now)
-      ~7% neglected: nothing more. Otherwise, after a wait of 45 s to 1 hour (mostly short): read 95%,
-        important 30% (60% in recovery), star 20%, each a few seconds after the last;
-        any of these falling in 22:30–07:30 (seed workspace timezone) waits for a random moment in the hour from 07:30
-  → plan stored once on inbound_messages.seedPlan, so a repeat queues the same actions
-  → seed.act { workspaceId, inboundId, action } delayed, job id seed-act-{inboundId}-{action}
-sender role → seed mailbox lease → the action → seedActions.{action} = { result, at } on the inbound record
-```
-
-| Connected by       | Rescue                                                          | Read                | File                                                    | Important               | Star                                                                  |
-| ------------------ | --------------------------------------------------------------- | ------------------- | ------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------- |
-| Gmail API          | `messages.modify` +INBOX −SPAM                                  | −UNREAD             | +"Warm-up" label (created once) −INBOX                  | +IMPORTANT              | +STARRED                                                              |
-| Graph              | `POST messages/{id}/move` to `inbox`, only from Junk Email      | `PATCH isRead=true` | move to the top-level "Warm-up" folder, only from Inbox | `PATCH importance=high` | `PATCH flag.flagStatus=flagged`                                       |
-| IMAP (incl. Gmail) | junk → INBOX: UID MOVE; else UID COPY + UID EXPUNGE of that UID | `+FLAGS \Seen`      | INBOX → "Warm-up" (CREATE once), same move rules        | `+FLAGS \Flagged`       | none: recorded `skipped`, so the one flag IMAP has is never set twice |
-- Rescue first, then file: filing an email still in spam would find it not in the inbox, so a file job that finds a
-  planned rescue not yet recorded tries again after its backoff (on its last attempt it runs anyway).
-- A plan stored by an older release (rescue, read, file, and an `ignored` flag) still runs as it was planned, and
-  seed.act accepts every action name an older release queued.
-- Only the message reading stored is touched, and only after checking it still carries our `X-Ref-Code`: Gmail and
-  Graph read the header with the message's labels or folder; IMAP checks the stored UID, then searches the folder
-  by Message-ID (else by the token) and checks each hit. A message naming another token is never changed.
-- IMAP without UIDPLUS: the original is flagged `\Deleted` and left, because a plain EXPUNGE would also remove the
-  person's own deleted mail. After a move the new UID comes from COPYUID, else a Message-ID search; the new folder
-  and UID are stored for the next action.
-- Each action reads the state first: already out of spam, already read, already filed, already important or already
-  starred (in Outlook: flagged, or flagged and completed) is `already_done`; deleted, binned, or moved somewhere else
-  by the person is `not_found`. Neither is an error, and neither changes anything.
-- Results: a `done` rescue or read sets `warmup_messages.rescued` + `rescuedAt` or `openedAt` on the client's record
-  (by token, `acrossWorkspaces`); filing, important and star are recorded on the seed's inbound record only. The first
-  result of each action is kept; a job run again returns without calling the provider.
-- Errors use the same classification: a refused login marks the seed `reconnect` (`paused` for a company grant) with
-  `MAILBOX_AUTH_FAILED`; anything else is `WARMUP_ACTION_FAILED`, retried (4 attempts, 2 minute backoff doubling),
-  then recorded as `failed`. The provider's words go to `mailbox_errors` with operation `warmup_action`.
-- A seed that is paused or needs reconnecting skips the action (`skipped`).
-
-Numbers for seed actions are in `libs/application-generic/src/warmup/shared/limits.ts`.
 
 ## Numbers
 

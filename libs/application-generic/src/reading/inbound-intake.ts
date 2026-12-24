@@ -5,7 +5,6 @@ import { maskedBounceReport } from './bounce-ai-prompt.js';
 import { bounceReportText, classifyBounce } from './bounce-cause.js';
 import { idsInBounce, makeExcerpt } from './excerpt.js';
 import { InboundMessagesService, type NewInbound, type OurEmail } from './inbound-messages.service.js';
-import { WARMUP_INBOUND_KEEP_DAYS } from './limits.js';
 import type { BounceCauseJob, InboundReceivedJob } from './read-jobs.js';
 import type { FetchedMessage, ReadPage } from './readers/reader.js';
 import { decideRelevance, isAutoReplyText, type Relevance, type Screening, screenMessage } from './relevance.js';
@@ -28,13 +27,10 @@ export type IntakeCounts = { seen: number; relevant: number; stored: number };
 
 type Candidate = { message: FetchedMessage; screening: Screening };
 type Evidence = {
-  tokens: Set<string>;
   ours: Map<string, OurEmail>;
   bounceIds: Map<FetchedMessage, string[]>;
   bounceTexts: Map<FetchedMessage, string>;
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class InboundIntake {
@@ -52,7 +48,6 @@ export class InboundIntake {
     const evidence = await this.gatherEvidence(mailbox, page, candidates);
     for (const { message, screening } of candidates) {
       const relevance = decideRelevance(message.headers, screening, {
-        knownTokens: evidence.tokens,
         ourMessageIds: new Set(evidence.ours.keys()),
         bounceIds: evidence.bounceIds.get(message) ?? [],
       });
@@ -80,8 +75,6 @@ export class InboundIntake {
   }
 
   private async gatherEvidence(mailbox: IntakeMailbox, page: ReadPage, candidates: Candidate[]): Promise<Evidence> {
-    const refCodes = candidates.flatMap((candidate) => candidate.screening.refCode ?? []);
-    const tokens = await this.store.warmupTokensFor(mailbox.id, refCodes);
     const threadIds = candidates.flatMap((candidate) => candidate.screening.threadIds);
     const ours = await this.store.ourEmails(mailbox.workspaceId, threadIds);
 
@@ -96,7 +89,7 @@ export class InboundIntake {
     }
     const quoted = [...bounceIds.values()].flat().filter((id) => !ours.has(id));
     for (const [id, email] of await this.store.ourEmails(mailbox.workspaceId, quoted)) ours.set(id, email);
-    return { tokens, ours, bounceIds, bounceTexts };
+    return { ours, bounceIds, bounceTexts };
   }
 
   private async keep(
@@ -126,7 +119,6 @@ export class InboundIntake {
     }
     const inboundId = await this.store.store(record);
     if (bounceText && record.bounceCause === 'other') await this.askBounceCause(mailbox, inboundId, bounceText);
-    if (relevance.kind === 'warmup_received') await this.store.recordWarmupPlacement(relevance.token, record.placement);
     await this.events.announce({ workspaceId: mailbox.workspaceId, inboundId });
     await this.store.markAnnounced(mailbox.workspaceId, inboundId);
   }
@@ -144,7 +136,7 @@ export class InboundIntake {
   }
 }
 
-/** The record for one relevant message: ids, placement, sender address, and the link to our email or token. */
+/** The record for one relevant message: ids, placement, sender address, and the link to our email. */
 export function inboundRecord(
   mailbox: IntakeMailbox,
   message: FetchedMessage,
@@ -152,7 +144,7 @@ export function inboundRecord(
   ours: Map<string, OurEmail>
 ): NewInbound {
   const { headers } = message;
-  const matched = relevance.kind === 'warmup_received' ? undefined : ours.get(relevance.matchedMessageId);
+  const matched = ours.get(relevance.matchedMessageId);
   return {
     workspaceId: mailbox.workspaceId,
     mailboxId: mailbox.id,
@@ -166,13 +158,8 @@ export function inboundRecord(
     fromAddress: headers.from,
     outboundId: matched?.id,
     outboundKey: matched?.key,
-    matchedMessageId: relevance.kind === 'warmup_received' ? undefined : relevance.matchedMessageId,
-    warmupToken: relevance.kind === 'warmup_received' ? relevance.token : undefined,
+    matchedMessageId: relevance.matchedMessageId,
     imapFolder: message.imap?.folder,
     imapUid: message.imap?.uid,
-    expiresAt:
-      relevance.kind === 'warmup_received'
-        ? new Date(message.receivedAt.getTime() + WARMUP_INBOUND_KEEP_DAYS * DAY_MS)
-        : undefined,
   };
 }

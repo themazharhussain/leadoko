@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import FromParams from '@/features/admin/shared/FromParams';
-import CustomerTabBody from '@/features/admin/workspaces/customer/CustomerTabBody';
-import { isCustomerTab } from '@/features/admin/workspaces/customer/customerTabs';
+import FromParams from '@/components/FromParams';
+import CustomerTabBody from '@/components/workspaces/customer/CustomerTabBody';
+import { isCustomerTab } from '@/components/workspaces/customer/customerTabs';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

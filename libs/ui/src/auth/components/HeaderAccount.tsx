@@ -8,7 +8,7 @@ import { cn } from '../../utils/cn';
 import { useSessionHint } from '../hooks/useSessionHint';
 import { useSignedInHome } from '../hooks/useSignedInHome';
 
-/** The right end of the site header: "Dashboard" for someone signed in, "Sign in" and "Start free" for everyone else. */
+/** The right end of the site header: "Dashboard" for someone signed in, "Log in" and "Start free trial" for everyone else. */
 export default function HeaderAccount() {
   const home = useSignedInHome();
   const hint = useSessionHint();
@@ -18,7 +18,7 @@ export default function HeaderAccount() {
   const dashboard = home.state === 'signed-in' ? home.home : home.state === 'checking' ? hint : null;
   if (dashboard) {
     return (
-      <ButtonLink href={dashboard} variant="kite" size="sm" className="min-h-11 px-[18px]">
+      <ButtonLink href={dashboard} variant="primary" size="sm" className="min-h-11 px-[18px]">
         Dashboard
       </ButtonLink>
     );
@@ -29,23 +29,23 @@ export default function HeaderAccount() {
     <span className={cn('flex items-center gap-1.5', home.state === 'checking' && 'invisible')}>
       {/* On phones this one lives in the menu: see MenuSignIn. */}
       <Link href={ROUTES.signIn} className={cn(HEADER_PILL, 'max-[860px]:hidden')}>
-        Sign in
+        Log in
       </Link>
-      <ButtonLink href={ROUTES.signUp} variant="kite" size="sm" className="min-h-11 px-[18px]">
-        Start free
+      <ButtonLink href={ROUTES.signUp} variant="primary" size="sm" className="min-h-11 px-[18px]">
+        Start free trial
       </ButtonLink>
     </span>
   );
 }
 
-/** "Sign in" inside the phone menu, gone for someone signed in: the bar has their "Dashboard" button. */
+/** "Log in" inside the phone menu, gone for someone signed in: the bar has their "Dashboard" button. */
 export function MenuSignIn() {
   const home = useSignedInHome();
   if (home.state === 'signed-in') return null;
 
   return (
     <Link href={ROUTES.signIn} className={MENU_ROW}>
-      Sign in
+      Log in
     </Link>
   );
 }

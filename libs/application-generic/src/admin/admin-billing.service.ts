@@ -39,7 +39,7 @@ export function adminBillingOf(account: BillingAccount | null): AdminBilling | n
   const periodEnd = account.periodEnd ?? null;
   return {
     amountMinor: account.amountMinor,
-    currency: account.currency ?? 'gbp',
+    currency: account.currency ?? 'usd',
     renewsAt: account.cancelAtPeriodEnd ? null : periodEnd,
     endsAt: account.cancelAtPeriodEnd ? periodEnd : null,
     owing: (OWING as readonly string[]).includes(account.status),

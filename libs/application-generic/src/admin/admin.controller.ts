@@ -173,7 +173,7 @@ export class AdminController {
 
   @Post('workspaces/:id/pause')
   @ApiOperation({
-    summary: 'Pause a customer: nothing is sent, warmed up or looked up until started again (super_admin)',
+    summary: 'Pause a customer: nothing is sent or looked up until started again (super_admin)',
   })
   @ApiBody({ schema: apiSchema(pauseBody) })
   @ApiOkResponse({ schema: apiSchema(okReply) })
@@ -195,7 +195,7 @@ export class AdminController {
   }
 
   @Get('mailboxes')
-  @ApiOperation({ summary: 'Every inbox, seeds and clients, across every workspace, newest first (super_admin)' })
+  @ApiOperation({ summary: 'Every inbox, across every workspace, newest first (super_admin)' })
   @ApiQueryFrom(adminMailboxQuery)
   @ApiOkResponse({ schema: apiSchema(pageReply(adminMailboxRow)) })
   @ApiErrors(400, 401, 404)

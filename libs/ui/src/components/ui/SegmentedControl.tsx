@@ -24,7 +24,7 @@ const VARIANTS = {
   compact: {
     group: 'gap-0.5 rounded-full border border-line p-[3px]',
     option: 'rounded-full px-3 py-1.5 font-mono text-[13px]',
-    on: 'bg-ink text-sky',
+    on: 'bg-ink text-canvas',
     off: 'text-muted hover:text-ink',
   },
   pills: {

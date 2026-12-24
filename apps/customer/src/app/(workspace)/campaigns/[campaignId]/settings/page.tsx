@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import CampaignSettingsPage from '@/features/workspace/campaigns/detail/CampaignSettingsPage';
-import FromParams from '@/features/workspace/shared/FromParams';
+import CampaignSettingsPage from '@/components/campaigns/detail/CampaignSettingsPage';
+import FromParams from '@/components/FromParams';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

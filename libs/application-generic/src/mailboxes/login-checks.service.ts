@@ -9,10 +9,9 @@ import { microsoftApp } from './connect-methods.js';
 import { verifyGmailAppPassword } from './google/app-password.js';
 import { fromMailServer } from './imap/server-input.js';
 import { verifyMailLogin } from './imap/verify-login.js';
-import type { MAILBOX_KINDS } from './mailbox.schema.js';
+import { RESTORED_STATUS } from './mailbox.schema.js';
 import { openMailboxSecret, sealMailboxSecret } from './mailbox-secret.js';
 import { ReconnectNeededError, refreshAccessToken } from './microsoft/microsoft-signin.js';
-import { restoredStatus } from './restored-status.js';
 
 // Inboxes are logged in to a few at a time, so no provider sees a burst from us.
 const CONCURRENCY = 8;
@@ -64,14 +63,10 @@ export class LoginChecksService {
 
     if (outcome === 'works') {
       if (!mailbox.authFailingSince && mailbox.status !== 'reconnect') return;
-      // A returning inbox lands where its kind belongs: a seed is ready again, a client waits for warm-up.
       await this.db.mailbox.updateMany({
         where,
         data: {
-          status:
-            mailbox.status === 'reconnect'
-              ? restoredStatus(mailbox.kind as (typeof MAILBOX_KINDS)[number])
-              : mailbox.status,
+          status: mailbox.status === 'reconnect' ? RESTORED_STATUS : mailbox.status,
           authFailingSince: null,
         },
       });

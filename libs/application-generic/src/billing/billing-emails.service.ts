@@ -79,7 +79,7 @@ export class BillingEmailsService {
         {
           first_name: owner.firstName,
           plan_name: account.emailsPerMonth
-            ? `${account.emailsPerMonth.toLocaleString('en-GB')} emails a month`
+            ? `${account.emailsPerMonth.toLocaleString('en-US')} emails a month`
             : 'Leadoko',
           amount_due: money(invoice.amount_due, invoice.currency),
           card_brand: account.card?.brand ?? 'card',
@@ -95,7 +95,7 @@ export class BillingEmailsService {
 
   /**
    * "Your next payment is on 4 December", a few days before a renewal. `preview` is the next invoice as Stripe would make
-   * it now (a waiting smaller plan and VAT included). Once per renewal and owner, however often Stripe says so.
+   * it now (a waiting smaller plan and tax included). Once per renewal and owner, however often Stripe says so.
    */
   async upcomingPayment(preview: Stripe.Invoice, account: BillingAccountDoc, subscriptionId: string): Promise<void> {
     if (!account.periodEnd) return;
@@ -110,7 +110,7 @@ export class BillingEmailsService {
         owner.email,
         {
           first_name: owner.firstName,
-          plan_name: emails ? `${emails.toLocaleString('en-GB')} emails a month` : 'Leadoko',
+          plan_name: emails ? `${emails.toLocaleString('en-US')} emails a month` : 'Leadoko',
           amount: money(preview.amount_due, preview.currency),
           vat_included: tax > 0,
           card: account.card ? `${account.card.brand} ending ${account.card.last4}` : 'saved card',
@@ -141,11 +141,11 @@ export class BillingEmailsService {
 }
 
 function dateWords(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleDateString('en-GB', DATE_WORDS);
+  return new Date(seconds * 1000).toLocaleDateString('en-US', DATE_WORDS);
 }
 
 function money(minor: number, currency: string): string {
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency.toUpperCase() }).format(minor / 100);
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(minor / 100);
 }
 
 // The next bill at the same tax as this one: the plan's price plus this invoice's share of tax.

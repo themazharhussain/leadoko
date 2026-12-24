@@ -6,18 +6,18 @@ describe('reviveJsonDates', () => {
   it('turns ISO strings inside json columns back into Dates, and leaves the rest', () => {
     const row = {
       day: '2026-12-01T09:30:00.000Z',
-      warmup: {
-        day: 3,
-        readyAt: '2026-12-01T09:30:00.000Z',
-        plannedDay: '2026-12-01',
-        test: { startedAt: '2026-11-01T00:00:00Z' },
+      sync: {
+        gmailHistoryId: '100',
+        lastSyncedAt: '2026-12-01T09:30:00.000Z',
+        imapInbox: { path: 'INBOX', uidValidity: '2026-12-01', uidNext: 3 },
       },
+      health: { checkedAt: '2026-11-01T00:00:00Z' },
     };
     reviveJsonDates('Mailbox', [row]);
     expect(row.day).toBe('2026-12-01T09:30:00.000Z');
-    expect(row.warmup.readyAt).toBeInstanceOf(Date);
-    expect(row.warmup.test.startedAt).toBeInstanceOf(Date);
-    expect(row.warmup.plannedDay).toBe('2026-12-01');
+    expect(row.sync.lastSyncedAt).toBeInstanceOf(Date);
+    expect(row.health.checkedAt).toBeInstanceOf(Date);
+    expect(row.sync.imapInbox.uidValidity).toBe('2026-12-01');
   });
 
   it('lists exactly the json columns of schema.prisma', () => {

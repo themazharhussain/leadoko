@@ -1,25 +1,13 @@
 # Signatures
 
 How a mailbox's signature is stored, where it comes from, and which emails carry it.
-Code: `libs/application-generic/src/mailboxes/signatures/`, `libs/application-generic/src/warmup/shared/sign-off.ts`.
+Code: `libs/application-generic/src/mailboxes/signatures/`.
 
 ## The rule
 
-> **Warm-up emails are signed with the sender's name only. Campaign emails carry the mailbox's full signature.**
+> **Campaign emails carry the mailbox's full signature.**
 
-Why: warm-up emails are everyday chat between colleagues, where people rarely paste a full signature block, and the
-name under the text is what makes it read like a person. Campaign emails go to strangers, who expect the full
-signature with title, company and phone.
-
-## Warm-up emails
-
-- The library text never signs itself: no name, signature or "Sent from my iPhone" at the end. The generator is told
-  so, and `checkConversation` rejects it (`signsItself`). A bare "Thanks," or "Cheers" is fine.
-- When sending (first email and every reply), the mailbox's display name goes under the text, or its address if it
-  has no name (`signWarmupTurn`):
-  - text ends with a comma ("Thanks,"): name on the next line
-  - otherwise: a blank line, then the name
-- Replies are matched by our `X-Ref-Code` token, never by their text, so nothing is stripped when reading.
+Campaign emails go to strangers, who expect the full signature with title, company and phone.
 
 ## Campaign emails
 
@@ -51,7 +39,7 @@ Each mailbox may store `signature`:
 | Other IMAP/SMTP                        | Typed or pasted                                                |
 | Bulk import                            | Optional `signature` column, plain text, `\n` for a new line   |
 
-We never read the Sent folder to find a signature: we read only warm-up mail and replies to what we sent.
+We never read the Sent folder to find a signature: we read only replies to what we sent.
 
 ### Importing from Gmail
 
@@ -90,5 +78,5 @@ We never read the Sent folder to find a signature: we read only warm-up mail and
   stylesheets, `javascript:` links, `data:` pictures and any `url(...)` in a style.
 - The preview renders in an `<iframe sandbox>` without scripts. Its pictures follow the dashboard's image rules, so a
   logo hosted elsewhere may not show in the preview even though it shows in the email.
-- Keep HTML signatures light. Large images and heavy markup hurt inbox placement.
+- Keep HTML signatures light. Large images and heavy markup hurt delivery.
 - Dev check: `pnpm --filter @leadoko/api script test-send <from> <to> --signed` sends one email with the campaign signature.

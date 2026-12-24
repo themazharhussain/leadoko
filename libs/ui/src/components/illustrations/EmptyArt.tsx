@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // The small drawings above an empty list (EmptyState `art`). One style for all of them: a soft round backdrop, line
-// art in the theme's line colour on panel-white shapes, and one touch of kite red. Theme colour classes only, so they
+// art in the theme's line colour on panel-white shapes, and one touch of brand violet. Theme colour classes only, so they
 // follow light and dark mode. Decorative, so hidden from screen readers; the title says what the page means.
 
 export type EmptyArtName =
@@ -18,7 +18,7 @@ export type EmptyArtName =
 
 const SHAPE = 'fill-panel stroke-line-focus';
 const LINE = 'fill-none stroke-line-focus';
-const ACCENT = 'fill-red';
+const ACCENT = 'fill-brand';
 
 const ART: Record<EmptyArtName, ReactNode> = {
   campaigns: (

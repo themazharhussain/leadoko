@@ -13,7 +13,6 @@ import {
 import { ApiErrors, apiSchema } from '../http/api-docs.js';
 import { parseBody } from '../http/parse-body.js';
 import { cleanDisplayName } from '../text/display-name.js';
-import { isWholeSplit } from '../warmup/plan/provider-split.js';
 import { MEMBER_ROLES } from './member.schema.js';
 import { type SupportSessionSummary, SupportSessionsService } from './support-sessions.service.js';
 import { RequireRole, WorkspaceGuard } from './workspace.guard.js';
@@ -36,22 +35,10 @@ const businessBody = z.object({
   sell: z.string().trim().max(SELL_MAX).meta({ example: 'We help football clubs find sponsors.' }),
 });
 
-const share = z.number().min(0).max(1);
-const providerSplitBody = z
-  .object({
-    google: share.meta({ example: 0.35 }),
-    microsoft: share.meta({ example: 0.55 }),
-    other: share.meta({ example: 0.1 }),
-  })
-  .refine(isWholeSplit, { message: 'The three shares must add up to 1' });
-
 const workspaceSummary = z.object({
   id: z.string().meta({ example: '6ae0bd27000e2bc86823a95b' }),
   name: z.string().meta({ example: 'Acme Ltd' }),
   role: z.enum(MEMBER_ROLES),
-  providerSplit: providerSplitBody
-    .optional()
-    .meta({ description: 'Share of warm-up seeds at each provider; absent means the default mix' }),
   paused: z.boolean().optional().meta({ description: 'Paused by Leadoko staff: nothing is sent' }),
 });
 
@@ -188,22 +175,5 @@ export class WorkspacesController {
     const input = parseBody(businessBody, body);
     const business = { name: cleanDisplayName(input.name, 'workspace'), sell: input.sell };
     return this.workspaces.saveBusiness(workspace, business, viewer.userId, requestId);
-  }
-
-  @Put('workspaces/current/provider-split')
-  @UseGuards(WorkspaceGuard)
-  @RequireRole('owner', 'admin')
-  @ApiSecurity('workspace')
-  @ApiOperation({ summary: 'Set the share of warm-up seeds at Google, Microsoft and other providers (owner or admin)' })
-  @ApiBody({ schema: apiSchema(providerSplitBody) })
-  @ApiOkResponse({ schema: apiSchema(workspaceSummary) })
-  @ApiErrors(400, 401, 403, 404)
-  setProviderSplit(
-    @CurrentWorkspace() workspace: ActiveWorkspace,
-    @CurrentViewer() viewer: Viewer,
-    @Body() body: unknown,
-    @RequestId() requestId: string
-  ): Promise<WorkspaceSummary> {
-    return this.workspaces.setProviderSplit(workspace, parseBody(providerSplitBody, body), viewer.userId, requestId);
   }
 }

@@ -12,9 +12,9 @@ const facts: WeeklyFacts = {
   outOfOffice: 2,
   waitingPeople: [],
   campaigns: [],
-  usage: { used: 642, allowance: 1000, resetDate: '1 December 2026' },
+  usage: { used: 642, allowance: 1000, resetDate: 'December 1, 2026' },
 };
-const person = { firstName: 'Anna', weekStart: '26 Oct 2026', weekEnd: '1 Nov 2026', preferencesUrl: 'https://x' };
+const person = { firstName: 'Anna', weekStart: 'Oct 26, 2026', weekEnd: 'Nov 1, 2026', preferencesUrl: 'https://x' };
 
 describe('weeklyReportValues', () => {
   it('works delivered and every rate out from the counts', () => {

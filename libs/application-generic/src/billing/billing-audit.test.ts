@@ -6,7 +6,7 @@ const paying = {
   status: 'active' as const,
   emailsPerMonth: 1000,
   amountMinor: 7900,
-  currency: 'gbp',
+  currency: 'usd',
   cancelAtPeriodEnd: false,
   periodEnd: new Date('2026-12-04T00:00:00Z'),
   card,
@@ -34,7 +34,7 @@ describe('billingChanges', () => {
         details: {
           from: { emails: 1000, amountMinor: 7900 },
           to: { emails: 2500, amountMinor: 17900 },
-          currency: 'gbp',
+          currency: 'usd',
         },
       },
     ]);

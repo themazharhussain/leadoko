@@ -10,8 +10,7 @@ import { WaitlistService } from '@leadoko/application-generic/briefs/waitlist.se
 import { needsFilling } from '@leadoko/application-generic/briefs/waitlist-rules';
 import { acrossWorkspaces } from '@leadoko/application-generic/db/tenancy';
 import { QUEUES } from '@leadoko/application-generic/queues/queue-names';
-import { isBankHoliday } from '@leadoko/application-generic/warmup/shared/bank-holidays';
-import { localDay } from '@leadoko/application-generic/warmup/shared/local-time';
+import { localDay } from '@leadoko/application-generic/shared/local-time';
 import { DB, type Db } from '@leadoko/dal/db';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
@@ -114,7 +113,7 @@ export function morningDue(
   timeZone: string
 ): boolean {
   if (lastRunDay === day.key) return false;
-  if (day.weekday === SATURDAY || day.weekday === SUNDAY || isBankHoliday(day.key, timeZone)) return false;
+  if (day.weekday === SATURDAY || day.weekday === SUNDAY) return false;
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone }).format(now));
   return hour >= MORNING_HOUR;
 }

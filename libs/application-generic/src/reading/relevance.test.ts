@@ -10,7 +10,6 @@ const OWN_ADDRESS = 'jane@acme-mail.com';
 
 const headersOf = (raw: string): InboundHeaders => toInboundHeaders(parseHeaderBlock(raw));
 const evidence = (overrides: Partial<Evidence> = {}): Evidence => ({
-  knownTokens: new Set(),
   ourMessageIds: new Set([OURS]),
   bounceIds: [],
   ...overrides,
@@ -71,10 +70,6 @@ List-Unsubscribe: <mailto:unsub@shop.example>`,
   strangerThread: `From: friend@elsewhere.example
 Subject: Re: lunch
 In-Reply-To: <not-ours@elsewhere.example>`,
-  warmup: `From: Client Inbox <sam@client-warm.com>
-Subject: Did you see the match?
-Message-ID: <lk.w1@client-warm.com>
-X-Ref-Code: tok-123`,
 };
 
 describe('decideRelevance', () => {
@@ -109,17 +104,6 @@ describe('decideRelevance', () => {
 
   it('drops a bounce of an email we did not send', () => {
     expect(decide(SAMPLES.postfixBounce, { bounceIds: ['<someone-else@prospect.de>'] })).toBeNull();
-  });
-
-  it('stores a warm-up email whose token this seed expects', () => {
-    expect(decide(SAMPLES.warmup, { knownTokens: new Set(['tok-123']) })).toEqual({
-      kind: 'warmup_received',
-      token: 'tok-123',
-    });
-  });
-
-  it('drops an X-Ref-Code nobody sent to this seed', () => {
-    expect(decide(SAMPLES.warmup)).toBeNull();
   });
 
   it('drops a reply to an email that is not ours', () => {

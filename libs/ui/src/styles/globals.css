@@ -9,107 +9,97 @@
  * Every colour on screen comes from here. Components use the Tailwind names
  * (`bg-panel`, `text-muted`, `border-line`), never a raw hex. The theme is the
  * `data-mode` attribute on <html>, set by next-themes before first paint.
+ * `data-mode="light"` or `"dark"` on any element re-themes just that part of the page.
  *
- * Built on four brand colours: navy #0d1a63, two blues #1a2ca3 and #2845d6, and orange #f68048.
+ * One violet brand colour (#5B3DF5) on near-white pages and deep indigo inks.
  */
 
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
-:root {
-  /* Marketing sky */
-  --sky-top: #fafbff;
-  --sky: #fafbff;
-  --string: rgba(13, 26, 99, 0.55);
-  --stars: 0;
-
+:root,
+[data-mode="light"] {
   /* Surfaces */
-  --canvas: #f6f7fc;
+  --canvas: #f8f7fc;
   --panel: #ffffff;
-  /* The soft blue of explainer boxes (the design's wm-box). */
-  --info: #e8ecfd;
-  --side: #fafbff;
+  /* The soft violet of explainer boxes */
+  --info: #eeeafe;
+  --side: #ffffff;
   --paper: #ffffff;
-  --field: #f4f6fd;
+  --field: #f3f1fa;
 
   /* Text and lines */
-  --ink: #0b1440;
-  --muted: #4a547d;
-  --line: #dce1f1;
-  --line-focus: #8590b8;
-  --hover: #eef1fb;
-  --mute: rgba(13, 26, 99, 0.06);
+  --ink: #0e0b24;
+  --muted: #5e5a78;
+  --line: #e8e6f1;
+  --line-focus: #a9a3c7;
+  --hover: #f1effa;
+  --mute: rgba(14, 11, 36, 0.06);
 
-  /* Meaning */
-  /* Brand blue: the main action, links and what is selected. White text goes on `brand`. */
-  --brand: #2845d6;
-  --brand-ink: #1a2ca3;
-  --brand-soft: #e8ecfd;
-  /* Kite orange: people who want to talk. Text on `accent` is `on-accent`, never white. */
-  --accent: #f68048;
-  --accent-ink: #a23c0a;
-  --accent-soft: #fdeae0;
+  /* Brand violet: the main action, links and what is selected. White text goes on `brand`. */
+  --brand: #5b3df5;
+  --brand-strong: #4527d9;
+  --brand-soft: #eeeafe;
+  /* Pink: a light touch beside the brand, never a main action. */
+  --accent: #c026d3;
+  --accent-ink: #a21caf;
+  --accent-soft: #fae8ff;
   /* Errors, and actions that delete */
-  --danger: #c7253a;
-  --danger-ink: #ad1a2f;
-  --danger-soft: #fde7ea;
-  --ok: #14744a;
-  --ok-soft: #e0f4ea;
-  --warn: #755800;
-  --warn-soft: #fdf3cc;
-  --welcome: #e8ecfd;
-  --focus: #2845d6;
-  --focus-soft: rgba(40, 69, 214, 0.18);
+  --danger: #d63a40;
+  --danger-ink: #c4272d;
+  --danger-soft: #fdeaeb;
+  /* Positive: done, verified, connected */
+  --ok: #0b8579;
+  --ok-ink: #0f766e;
+  --ok-soft: #dcf6f2;
+  /* Warning: needs a look */
+  --warn: #a8650a;
+  --warn-ink: #8a5a00;
+  --warn-soft: #fdf1d6;
+  --welcome: #eeeafe;
+  --focus: #5b3df5;
+  --focus-soft: rgba(91, 61, 245, 0.18);
 
   color-scheme: light;
 }
 
 [data-mode="dark"] {
-  --sky-top: #060b2c;
-  --sky: #0a1248;
-  --string: rgba(232, 236, 253, 0.55);
-  --stars: 1;
+  --canvas: #0d0b1c;
+  --panel: #16132b;
+  --info: #201a45;
+  --side: #110e24;
+  --paper: #120f26;
+  --field: #1c1836;
 
-  --canvas: #070c2e;
-  --panel: #0f1746;
-  --info: #16205a;
-  --side: #0a1039;
-  --paper: #0b1240;
-  --field: #141d52;
+  --ink: #edebfa;
+  --muted: #a9a4c9;
+  --line: #2a2645;
+  --line-focus: #6d6699;
+  --hover: #201c3a;
+  --mute: rgba(237, 235, 250, 0.08);
 
-  --ink: #eef1fd;
-  --muted: #b1badf;
-  --line: #2a3573;
-  --line-focus: #6b78b8;
-  --hover: #18225c;
-  --mute: rgba(238, 241, 253, 0.08);
-
-  /* Brand blue: the main action, links and what is selected. White text goes on `brand`. */
-  --brand: #4660f0;
-  --brand-ink: #a3b3ff;
-  --brand-soft: #1b2768;
-  /* Kite orange: people who want to talk. Text on `accent` is `on-accent`, never white. */
-  --accent: #f68048;
-  --accent-ink: #ffa477;
-  --accent-soft: #3b2350;
-  /* Errors, and actions that delete */
-  --danger: #d63a52;
-  --danger-ink: #ff93a2;
-  --danger-soft: #3a1a49;
-  --ok: #5fd3a0;
-  --ok-soft: #0d3340;
-  --warn: #f0cf5b;
-  --warn-soft: #332f36;
-  --welcome: #16205a;
-  --focus: #a3b3ff;
-  --focus-soft: rgba(163, 179, 255, 0.24);
+  --brand: #6d52f7;
+  --brand-strong: #b4a6ff;
+  --brand-soft: #251d58;
+  --accent: #d946ef;
+  --accent-ink: #f0abfc;
+  --accent-soft: #3a1b48;
+  --danger: #ef5a5f;
+  --danger-ink: #ff9a9e;
+  --danger-soft: #3b1a28;
+  --ok: #2dd4bf;
+  --ok-ink: #5eead4;
+  --ok-soft: #0f3338;
+  --warn: #fbbf24;
+  --warn-ink: #fcd34d;
+  --warn-soft: #382c14;
+  --welcome: #201a45;
+  --focus: #b4a6ff;
+  --focus-soft: rgba(180, 166, 255, 0.24);
 
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-sky-top: var(--sky-top);
-  --color-sky: var(--sky);
-  --color-string: var(--string);
   --color-canvas: var(--canvas);
   --color-info: var(--info);
   --color-panel: var(--panel);
@@ -123,37 +113,43 @@
   --color-hover: var(--hover);
   --color-mute: var(--mute);
   --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
-  --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-ink: var(--danger-ink);
-  /* Old names for the brand colour, for the dashboards until they move to the roles above. */
-  --color-red: var(--brand);
-  --color-red-soft: var(--brand-soft);
-  --color-red-ink: var(--brand-ink);
   --color-welcome: var(--welcome);
   --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
   --color-warn-soft: var(--warn-soft);
   --color-focus: var(--focus);
   --color-focus-soft: var(--focus-soft);
 
-  --font-display: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
-  --font-body: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-geist), system-ui, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
 /* Fixed colours that never follow the theme. */
 @theme {
-  /* The kite's two oranges, and the navy that goes on them */
-  --color-kite-light: #ffb68f;
-  --color-kite: #f68048;
-  --color-on-accent: #0d1a63;
+  /* The deep indigo the hero and closing band sit on */
+  --color-night: #0d0a26;
+  --color-night-mid: #24145f;
+
+  /* The hero and closing band: deep indigo rising to a violet glow, with a faint pink light on one side */
+  --background-image-hero:
+    radial-gradient(60% 55% at 85% 0%, rgb(217 70 239 / 0.2), transparent 70%),
+    radial-gradient(90% 70% at 50% 118%, rgb(91 61 245 / 0.9), transparent 70%),
+    linear-gradient(180deg, #0d0a26 0%, #24145f 64%, #3a20a8 100%);
+  --color-mint: #14b8a6;
+  --color-amber: #f59e0b;
+  --color-pink: #d946ef;
 
   /* Email previews always look like a real inbox: white, whatever the app theme */
   --color-mail: #ffffff;
@@ -165,10 +161,12 @@
   /* …and a standard email font */
   --font-mail: Arial, Helvetica, sans-serif;
 
-  --color-scrim: rgba(6, 11, 44, 0.5);
+  --color-scrim: rgba(13, 10, 38, 0.55);
 
+  /* Panels and cards in the dashboards */
+  --shadow-card: 0 1px 2px rgb(14 11 36 / 0.05), 0 1px 3px rgb(14 11 36 / 0.04);
   /* Floating things: windows, side panels, the tick bar */
-  --shadow-lift: 0 18px 40px -18px rgba(13, 26, 99, 0.35);
+  --shadow-lift: 0 18px 40px -18px rgba(36, 20, 95, 0.28);
 
   /* Sign-in providers' own brand colours */
   --color-google: #1a73e8;
@@ -180,6 +178,24 @@
   --animate-toast-in: toast-in 0.2s ease;
   --animate-page-in: page-in 0.18s ease both;
   --animate-arrive: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-aurora-slow: aurora 26s ease-in-out infinite alternate-reverse;
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes aurora {
+    from {
+      transform: translate3d(-4%, -3%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(5%, 4%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
 
   @keyframes mic-pulse {
     from {
@@ -265,10 +281,17 @@
   }
 }
 
-/* Figtree for headings, big numbers and the logo. Weight is set per use (700 in the app, 800 on the site). */
+/* Geist for headings in the dashboards and small headings on the site. */
 @utility font-heading {
+  font-family: var(--font-geist), system-ui, "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Fraunces for the website's big headlines. Wrap one word in <em> for the italic accent. */
+@utility font-serif-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
 }
 
 /* A loader that stays hidden for its first 300 ms: a fast load shows nothing at all, only a slow one shows it. */
@@ -287,9 +310,9 @@
 
 /* Small uppercase label above a section or in a footer column. */
 @utility eyebrow {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 13px;
+  font-family: var(--font-geist), system-ui, "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

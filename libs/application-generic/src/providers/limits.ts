@@ -23,10 +23,6 @@ export const HUNTER_RATE = { perSecond: 5, perMinute: 50 } as const;
 export const MILLIONVERIFIER_RATE = { perSecond: 5, perMinute: 200 } as const;
 // Anthropic's limits are by tokens per minute; a request cap well under ours keeps a scoring burst polite.
 export const CLAUDE_RATE = { perSecond: 5, perMinute: 100 } as const;
-// Zapmail's documented limits (docs/rate-limiting.md): 5/s and 200/min overall; ours is half, shared by every engine.
-export const ZAPMAIL_RATE = { perSecond: 2, perMinute: 100 } as const;
-// Zapmail re-serves a mailbox's sign-in details at most 3 times a week, so they are read once and sealed.
-export const ZAPMAIL_CREDENTIAL_READS_PER_WEEK = 3;
 // A call that finds the bucket full waits up to this long for a slot before giving up to the job's retry.
 export const RATE_WAIT_MAX_MS = 3 * SECOND_MS;
 export const RATE_WAIT_STEP_MS = 200;

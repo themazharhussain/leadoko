@@ -6,7 +6,7 @@ describe('outbound key', () => {
   it('round-trips and refuses other keys', () => {
     const key = { campaignId: newId(), leadId: newId(), step: 2 };
     expect(parseOutboundKey(outboundKey(key))).toEqual(key);
-    expect(parseOutboundKey('warmup:abc')).toBeNull();
+    expect(parseOutboundKey('test:abc')).toBeNull();
     expect(parseOutboundKey('campaign:x:y:z')).toBeNull();
   });
 

@@ -37,7 +37,7 @@ describe('Graph reader', () => {
   it('reads each folder from when the mailbox was connected on the first read, storing the delta round', async () => {
     const { reader: graph, requests } = reader([
       json(200, { value: [item('a')], '@odata.nextLink': 'https://graph/inbox-next' }),
-      headers({ 'X-Ref-Code': 'tok-1' }),
+      headers({ 'Auto-Submitted': 'auto-replied' }),
       json(200, { value: [], '@odata.deltaLink': 'https://graph/inbox-delta-1' }),
       json(200, { value: [], '@odata.deltaLink': 'https://graph/junk-delta-1' }),
     ]);
@@ -49,7 +49,7 @@ describe('Graph reader', () => {
       [{ graphInboxLink: 'https://graph/inbox-delta-1' }, 0, undefined],
       [{ graphJunkLink: 'https://graph/junk-delta-1' }, 0, undefined],
     ]);
-    expect(pages[0]?.messages[0]).toMatchObject({ providerMessageId: 'a', headers: { refCode: 'tok-1' } });
+    expect(pages[0]?.messages[0]).toMatchObject({ providerMessageId: 'a', headers: { autoSubmitted: 'auto-replied' } });
     const first = new URL(requests[0]?.url ?? '');
     expect(first.pathname).toBe('/v1.0/me/mailFolders/inbox/messages/delta');
     expect(first.searchParams.get('$filter')).toBe(`receivedDateTime ge ${FIRST_READ_SINCE.toISOString()}`);
@@ -83,7 +83,7 @@ describe('Graph reader', () => {
       }),
       headers({ 'In-Reply-To': '<ours@acme.com>', 'Auto-Submitted': 'auto-replied' }),
       json(200, { value: [item('s')], '@odata.deltaLink': 'https://graph/junk-delta-2' }),
-      headers({ 'X-Ref-Code': 'tok-1' }),
+      headers({ 'Auto-Submitted': 'auto-replied' }),
     ]);
     const sync = { graphInboxLink: 'https://graph/inbox-delta-1', graphJunkLink: 'https://graph/junk-delta-1' };
 
@@ -106,7 +106,7 @@ describe('Graph reader', () => {
         }),
       }),
     ]);
-    expect(pages[1]?.messages[0]).toMatchObject({ placement: 'spam', headers: { refCode: 'tok-1' } });
+    expect(pages[1]?.messages[0]).toMatchObject({ placement: 'spam', headers: { autoSubmitted: 'auto-replied' } });
     expect(requests[1]?.url).toBe(`${GRAPH}/me/messages/a?$select=internetMessageHeaders`);
   });
 

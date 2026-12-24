@@ -1,6 +1,6 @@
 import { type Db, isUniqueViolation } from '@leadoko/dal/db';
 
-type DayCounter = 'warmupSent' | 'campaignSent' | 'bounces';
+type DayCounter = 'campaignSent' | 'bounces';
 
 /** Adds one to a counter of the mailbox's day row, making the row when it is the day's first count. */
 export async function countOnMailboxDay(

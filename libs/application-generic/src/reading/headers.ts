@@ -1,9 +1,5 @@
-import { EXTRA_HEADER_NAMES } from '../sending/outbound-email.js';
-
 // The few headers that decide whether a message is ours (docs/reading.md, What is ours). Every reader asks the
 // provider for exactly these and nothing else, so the rest of a customer's message never reaches us.
-
-export const REF_CODE_HEADER = EXTRA_HEADER_NAMES[0];
 
 export const READ_HEADER_NAMES = [
   'Message-ID',
@@ -20,7 +16,6 @@ export const READ_HEADER_NAMES = [
   'X-Autoreply-From',
   'X-Mail-Autoreply',
   'Precedence',
-  REF_CODE_HEADER,
 ] as const;
 
 // A bounce or a long thread quotes a handful of ids; anything beyond this is not a header we can trust.
@@ -43,7 +38,6 @@ export type InboundHeaders = {
   xAutoreplyFrom?: string;
   xMailAutoreply?: string;
   precedence?: string;
-  refCode?: string;
 };
 
 /** Builds InboundHeaders from any lookup by header name (case-insensitive on the caller's side). */
@@ -63,7 +57,6 @@ export function toInboundHeaders(get: (name: string) => string | undefined): Inb
     xAutoreplyFrom: value('X-Autoreply-From'),
     xMailAutoreply: value('X-Mail-Autoreply'),
     precedence: value('Precedence')?.toLowerCase(),
-    refCode: value(REF_CODE_HEADER),
   };
 }
 

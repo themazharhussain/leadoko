@@ -2,8 +2,8 @@ import JsonLd from '@leadoko/ui/components/seo/JsonLd';
 import { SITE } from '@leadoko/ui/constants/site';
 import { pageMetadata } from '@leadoko/ui/utils/seo';
 import type { Metadata } from 'next';
-import HomePage from '@/features/home/components/HomePage';
-import { homeStructuredData } from '@/features/home/structuredData';
+import HomePage from '@/components/home/HomePage';
+import { homeStructuredData } from '@/utils/structuredData';
 
 // Brand first on the home page ("Leadoko | …"); every other page is "Page | Leadoko".
 const HOME_TITLE = `${SITE.name} | ${SITE.homeTitle}`;

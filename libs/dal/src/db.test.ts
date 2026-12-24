@@ -36,16 +36,16 @@ describe.skipIf(!url)('createDb against Postgres', () => {
         provider: 'imap',
         auth: 'password',
         secretSealed: 'sealed-value',
-        warmup: { day: 3, target: 7, mode: 'normal', readyAt, plannedDay: '2026-12-01' },
+        sync: { lastSyncedAt: readyAt, gmailHistoryId: '100' },
       },
     });
-    expect(created.warmup.readyAt).toBeInstanceOf(Date);
-    expect(created.warmup.readyAt?.toISOString()).toBe(readyAt.toISOString());
-    expect(created.warmup.plannedDay).toBe('2026-12-01');
+    expect(created.sync.lastSyncedAt).toBeInstanceOf(Date);
+    expect(created.sync.lastSyncedAt?.toISOString()).toBe(readyAt.toISOString());
+    expect(created.sync.gmailHistoryId).toBe('100');
     expect(idTime(created.id).getTime()).toBeLessThanOrEqual(Date.now());
 
     const found = await db.mailbox.findFirst({ where: { id: created.id, workspaceId } });
-    expect(found?.warmup.readyAt).toBeInstanceOf(Date);
+    expect(found?.sync.lastSyncedAt).toBeInstanceOf(Date);
     expect(found && 'secretSealed' in found).toBe(false);
 
     const withSecret = await db.mailbox.findFirst({
@@ -55,7 +55,7 @@ describe.skipIf(!url)('createDb against Postgres', () => {
     expect(withSecret?.secretSealed).toBe('sealed-value');
 
     const byPath = await db.mailbox.findMany({
-      where: { workspaceId, warmup: { path: ['plannedDay'], equals: '2026-12-01' } },
+      where: { workspaceId, sync: { path: ['gmailHistoryId'], equals: '100' } },
     });
     expect(byPath.map((mailbox) => mailbox.id)).toEqual([created.id]);
   });
@@ -66,16 +66,16 @@ describe.skipIf(!url)('createDb against Postgres', () => {
       data: { workspaceId, address, kind: 'client', provider: 'imap', auth: 'password' },
     });
     const where = Prisma.sql`"id" = ${mailbox.id}::uuid AND "workspaceId" = ${workspaceId}::uuid`;
-    const startedAt = new Date('2026-12-02T08:00:00.000Z');
-    const set = { plannedDay: '2026-12-02', startedAt };
-    const notToday = Prisma.sql`${where} AND ${jsonText('warmup', 'plannedDay')} IS DISTINCT FROM '2026-12-02'`;
+    const lastSyncedAt = new Date('2026-12-02T08:00:00.000Z');
+    const set = { gmailHistoryId: '200', lastSyncedAt };
+    const notToday = Prisma.sql`${where} AND ${jsonText('sync', 'gmailHistoryId')} IS DISTINCT FROM '200'`;
 
-    expect(await mergeJson(db, { table: 'mailboxes', column: 'warmup', set, where: notToday })).toBe(1);
-    expect(await mergeJson(db, { table: 'mailboxes', column: 'warmup', set, where: notToday })).toBe(0);
-    await mergeJson(db, { table: 'mailboxes', column: 'warmup', unset: ['mode'], where });
+    expect(await mergeJson(db, { table: 'mailboxes', column: 'sync', set, where: notToday })).toBe(1);
+    expect(await mergeJson(db, { table: 'mailboxes', column: 'sync', set, where: notToday })).toBe(0);
+    await mergeJson(db, { table: 'mailboxes', column: 'sync', unset: ['imapUidNext'], where });
 
     const found = await db.mailbox.findFirstOrThrow({ where: { id: mailbox.id, workspaceId } });
-    expect(found.warmup).toEqual({ day: 0, target: 0, plannedDay: '2026-12-02', startedAt });
+    expect(found.sync).toEqual({ gmailHistoryId: '200', lastSyncedAt });
 
     const clash = db.mailbox.create({
       data: { workspaceId, address, kind: 'client', provider: 'imap', auth: 'password' },

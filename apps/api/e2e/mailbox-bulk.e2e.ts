@@ -39,7 +39,7 @@ async function seedMailbox(
       kind: 'client',
       provider: 'google',
       auth: 'app_password',
-      status: 'warming',
+      status: 'ready',
       ...extra,
     },
   });
@@ -51,24 +51,24 @@ const statusOf = async (id: string, workspaceId = annaWorkspace) => (await store
 
 describe('POST /mailboxes/bulk', () => {
   it('pauses the ticked inboxes, keeps where they were, and starts them again from there', async () => {
-    const warming = await seedMailbox(annaWorkspace, 'warming.bulk@hf-test.co.uk');
+    const first = await seedMailbox(annaWorkspace, 'first.bulk@hf-test.co.uk');
     const ready = await seedMailbox(annaWorkspace, 'ready.bulk@hf-test.co.uk', { status: 'ready' });
     const reconnect = await seedMailbox(annaWorkspace, 'reconnect.bulk@hf-test.co.uk', { status: 'reconnect' });
 
-    const paused = await anna.post('/mailboxes/bulk', { action: 'pause', ids: [warming, ready, reconnect] });
+    const paused = await anna.post('/mailboxes/bulk', { action: 'pause', ids: [first, ready, reconnect] });
     expect(paused.json).toEqual({ count: 2 });
-    expect(await statusOf(warming)).toBe('paused');
+    expect(await statusOf(first)).toBe('paused');
     expect(await statusOf(ready)).toBe('paused');
     expect(await statusOf(reconnect)).toBe('reconnect');
 
     // Pausing again changes nothing: the ones already paused are not counted twice.
-    expect((await anna.post('/mailboxes/bulk', { action: 'pause', ids: [warming, ready] })).json).toEqual({ count: 0 });
+    expect((await anna.post('/mailboxes/bulk', { action: 'pause', ids: [first, ready] })).json).toEqual({ count: 0 });
 
-    const started = await anna.post('/mailboxes/bulk', { action: 'start', ids: [warming, ready, reconnect] });
+    const started = await anna.post('/mailboxes/bulk', { action: 'start', ids: [first, ready, reconnect] });
     expect(started.json).toEqual({ count: 2 });
-    expect(await statusOf(warming)).toBe('warming');
+    expect(await statusOf(first)).toBe('ready');
     expect(await statusOf(ready)).toBe('ready');
-    expect((await stored(annaWorkspace, warming))?.customerPause).toBeNull();
+    expect((await stored(annaWorkspace, first))?.customerPause).toBeNull();
 
     const audit = db().auditEntry;
     const workspaceId = annaWorkspace;
@@ -96,13 +96,13 @@ describe('POST /mailboxes/bulk', () => {
     await service.setGrantMailboxesPaused(annaWorkspace, grantId, true);
     expect(await statusOf(byGrant)).toBe('paused');
     await service.setGrantMailboxesPaused(annaWorkspace, grantId, false);
-    expect(await statusOf(byGrant)).toBe('connected');
+    expect(await statusOf(byGrant)).toBe('ready');
     expect(await statusOf(byCustomer)).toBe('paused');
   });
 
   it('acts on every inbox matching a filter, and removes through the single disconnect', async () => {
-    const one = await seedMailbox(annaWorkspace, 'filter.one@hf-test.co.uk', { status: 'connected' });
-    const two = await seedMailbox(annaWorkspace, 'filter.two@hf-test.co.uk', { status: 'connected' });
+    const one = await seedMailbox(annaWorkspace, 'filter.one@hf-test.co.uk', { status: 'ready' });
+    const two = await seedMailbox(annaWorkspace, 'filter.two@hf-test.co.uk', { status: 'ready' });
 
     const removed = await anna.post('/mailboxes/bulk', { action: 'remove', filter: { search: 'filter.' } });
     expect(removed.json).toEqual({ count: 2 });
@@ -122,7 +122,7 @@ describe('POST /mailboxes/bulk', () => {
     expect((await anna.post('/mailboxes/bulk', { action: 'remove', filter: { search: 'ben.only' } })).json).toEqual({
       count: 0,
     });
-    expect(await statusOf(bens, benWorkspace)).toBe('warming');
+    expect(await statusOf(bens, benWorkspace)).toBe('ready');
   });
 
   it('refuses a member who is not an owner or admin, too many ids, an unknown action and a bad id', async () => {

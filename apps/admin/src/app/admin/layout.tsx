@@ -1,7 +1,7 @@
 import QueryProvider from '@leadoko/ui/components/providers/QueryProvider';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import AdminShell from '@/features/admin/shell/AdminShell';
+import AdminShell from '@/components/layout/AdminShell';
 
 // The shell waits for the signed-in person before showing any page, so navigating into it is never instant.
 export const instant = false;

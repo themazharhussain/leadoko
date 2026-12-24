@@ -4,7 +4,7 @@ import { type AlertMailbox, buildAlerts } from './alerts.js';
 const healthy: AlertMailbox = {
   id: 'm1',
   address: 'anna@acme.com',
-  status: 'warming',
+  status: 'ready',
   band: 'healthy',
   state: 'normal',
 };
@@ -37,10 +37,10 @@ describe('buildAlerts', () => {
     expect(alert?.nextStep).toContain('Check the addresses this inbox has been sending to');
   });
 
-  it('tells the owner there is nothing to do for a spam slow-down, and to check blocklists after a reputation bounce', () => {
+  it('tells the owner there is nothing to do for a slow-down with no cause to fix, and to check blocklists after a reputation bounce', () => {
     const alerts = buildAlerts({
       mailboxes: [
-        { ...healthy, band: 'throttled', state: 'slow', reason: 'spam_landing' },
+        { ...healthy, band: 'throttled', state: 'slow' },
         { ...healthy, id: 'm2', address: 'ben@acme.com', band: 'blocked', state: 'paused', reason: 'blocklisted' },
       ],
       domains: [],
@@ -48,7 +48,7 @@ describe('buildAlerts', () => {
     });
 
     expect(alerts.map((alert) => alert.level)).toEqual(['red', 'amber']);
-    expect(alerts[1]).toMatchObject({ title: 'Inbox slowed: anna@acme.com, too much landing in spam' });
+    expect(alerts[1]).toMatchObject({ title: 'Inbox slowed: anna@acme.com' });
     expect(alerts[1]?.nextStep).toContain('Nothing to do');
     expect(alerts[0]?.nextStep).toContain('mxtoolbox.com');
   });
@@ -87,11 +87,11 @@ describe('buildAlerts', () => {
       events: [{ mailboxId: 'm1', type: 'recovered', at }],
     });
     expect(recovered).toEqual([
-      expect.objectContaining({ level: 'info', at, title: 'Warm-up back to normal for anna@acme.com' }),
+      expect.objectContaining({ level: 'info', at, title: 'Sending back to normal for anna@acme.com' }),
     ]);
 
     const slowedAgain = buildAlerts({
-      mailboxes: [{ ...healthy, band: 'throttled', state: 'slow', reason: 'spam_landing' }],
+      mailboxes: [{ ...healthy, band: 'throttled', state: 'slow', reason: 'bounces_high' }],
       domains: [],
       events: [{ mailboxId: 'm1', type: 'recovered', at }],
     });

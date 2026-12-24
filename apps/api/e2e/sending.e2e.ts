@@ -105,7 +105,7 @@ async function seedMailbox(fields: Partial<Prisma.MailboxUncheckedCreateInput> =
       kind: 'client',
       provider: 'microsoft',
       auth: 'oauth',
-      status: 'warming',
+      status: 'ready',
       ...fields,
     },
   });
@@ -118,7 +118,7 @@ async function reserve(mailboxId: string, message: OutboundEmail = email) {
     workspaceId,
     mailboxId,
     key,
-    purpose: 'warmup',
+    purpose: 'test',
     day: '2026-11-02',
     email: message,
   });
@@ -136,7 +136,7 @@ describe('reserve then send', () => {
 
     expect(result).toBe('reserved');
     expect(await sender.process(job(key))).toBe('sent');
-    expect(await outbound.reserve({ workspaceId, mailboxId, key, purpose: 'warmup', day: '2026-11-02', email })).toBe(
+    expect(await outbound.reserve({ workspaceId, mailboxId, key, purpose: 'test', day: '2026-11-02', email })).toBe(
       'duplicate'
     );
     expect(await sender.process(job(key))).toBe('already_resolved');
@@ -159,22 +159,6 @@ describe('reserve then send', () => {
 
     expect(await sender.process(job(key))).toBe('sent');
     expect(await recordFor(key)).toMatchObject({ state: 'sent', attempts: 2 });
-  });
-
-  it('counts a warm-up email in its mailbox day once, even after a retry', async () => {
-    const mailboxId = await seedMailbox();
-    const key = `warmup:${randomUUID()}`;
-    await outbound.reserve({ workspaceId, mailboxId, key, purpose: 'warmup', day: '2026-11-02', email });
-    const warmupSent = async () =>
-      (await db.mailboxDay.findFirst({ where: { workspaceId, mailboxId, day: '2026-11-02' } }))?.warmupSent;
-    scripted.script.push('not_sent');
-
-    await expect(sender.process(job(key))).rejects.toBeInstanceOf(RetryLaterError);
-    expect((await warmupSent()) ?? 0).toBe(0);
-    expect(await sender.process(job(key))).toBe('sent');
-    expect(await warmupSent()).toBe(1);
-    expect(await sender.process(job(key))).toBe('already_resolved');
-    expect(await warmupSent()).toBe(1);
   });
 
   it('never retries an ambiguous failure', async () => {

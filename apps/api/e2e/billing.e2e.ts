@@ -38,11 +38,11 @@ type FakeSubscription = {
   items: { data: { id: string; price: unknown; current_period_start: number; current_period_end: number }[] };
 };
 
-const price = (emails: number, pence: number) => ({
+const price = (emails: number, cents: number) => ({
   id: `price_${emails}`,
   lookup_key: `lo_emails_${emails}_monthly`,
-  unit_amount: pence,
-  currency: 'gbp',
+  unit_amount: cents,
+  currency: 'usd',
   recurring: { interval: 'month' },
   metadata: { emails_per_month: String(emails) },
 });
@@ -208,7 +208,7 @@ class FakeStripe {
       const amount = (item?.price as { unit_amount: number } | undefined)?.unit_amount ?? 0;
       return {
         amount_due: Math.round(amount * 1.2),
-        currency: 'gbp',
+        currency: 'usd',
         total_taxes: [{ amount: Math.round(amount * 0.2) }],
         next_payment_attempt: item?.current_period_end ?? null,
       };
@@ -318,7 +318,7 @@ describe('the free trial', () => {
     expect(plans.map((plan: { emailsPerMonth: number }) => plan.emailsPerMonth)).toEqual([
       1000, 2500, 5000, 10000, 25000,
     ]);
-    expect(plans[0]).toMatchObject({ lookupKey: 'lo_emails_1000_monthly', amountMinor: 7900, currency: 'gbp' });
+    expect(plans[0]).toMatchObject({ lookupKey: 'lo_emails_1000_monthly', amountMinor: 7900, currency: 'usd' });
   });
 });
 
@@ -417,7 +417,7 @@ describe('paying for a plan', () => {
       created: periodStart,
       period_start: periodStart,
       period_end: periodStart + 30 * DAY,
-      currency: 'gbp',
+      currency: 'usd',
       subtotal: 7900,
       total: 9480,
       total_taxes: [{ amount: 1580 }],
@@ -442,7 +442,7 @@ describe('paying for a plan', () => {
     const invoices = api.mailer.sentTo('anna.billing@example.com').filter((email) => email.subject.includes('invoice'));
     expect(invoices).toHaveLength(1);
     expect(invoices[0]?.subject).toBe('Your Leadoko invoice LK-0001');
-    expect(invoices[0]?.text).toContain('£94.80');
+    expect(invoices[0]?.text).toContain('$94.80');
     expect(paid.status).toBe(200);
     // The invoices page reads them from Stripe.
     const list = (await anna.get('/billing/invoices', annaHeaders())).json;
@@ -622,8 +622,8 @@ describe('card, failed payments and cancelling', () => {
     await deliverQueuedEmails(api.app, api.mailer);
     const sent = reminders();
     expect(sent).toHaveLength(1);
-    // The 5,000 plan: £299 plus 20% VAT.
-    expect(sent[0]?.subject).toMatch(/^Your next Leadoko payment: £358\.80 on \d{1,2} \w+ \d{4}$/);
+    // The 5,000 plan: $299 plus 20% VAT.
+    expect(sent[0]?.subject).toMatch(/^Your next Leadoko payment: $358\.80 on \d{1,2} \w+ \d{4}$/);
     expect(sent[0]?.text).toContain('5,000 emails a month');
     expect(sent[0]?.text).toContain('Mastercard ending 4444');
     // Only owners are told; Mia is a member.

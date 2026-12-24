@@ -48,7 +48,7 @@ describe('Gmail reader', () => {
           { id: 'a', threadId: 't-a' },
         ],
       }),
-      json(200, metadata('b', ['SPAM'], { 'X-Ref-Code': 'tok' })),
+      json(200, metadata('b', ['SPAM'], { 'Auto-Submitted': 'auto-replied' })),
       json(200, metadata('a', ['INBOX'], { From: 'sam@client.com' })),
     ]);
 
@@ -71,7 +71,13 @@ describe('Gmail reader', () => {
   it('reads only the headers of added messages, with their placement, then stores the newest historyId', async () => {
     const { reader: gmail, requests } = reader([
       json(200, { history: [added('5001', 'a'), added('5002', 'b', ['SENT'])], historyId: '5009' }),
-      json(200, metadata('a', ['INBOX', 'CATEGORY_PROMOTIONS'], { From: 'Sam <sam@client.com>', 'X-Ref-Code': 'tok' })),
+      json(
+        200,
+        metadata('a', ['INBOX', 'CATEGORY_PROMOTIONS'], {
+          From: 'Sam <sam@client.com>',
+          'Auto-Submitted': 'auto-replied',
+        })
+      ),
     ]);
 
     const pages = await readAll(gmail, readContext(mailbox, { gmailHistoryId: '5000' }));
@@ -82,7 +88,7 @@ describe('Gmail reader', () => {
         providerMessageId: 'a',
         placement: 'tab',
         threadId: 't-a',
-        headers: expect.objectContaining({ from: 'sam@client.com', refCode: 'tok' }),
+        headers: expect.objectContaining({ from: 'sam@client.com', autoSubmitted: 'auto-replied' }),
       }),
     ]);
     // Our own sent copy is never fetched; the one fetch asks for metadata and named headers only.

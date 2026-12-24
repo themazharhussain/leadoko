@@ -6,8 +6,8 @@ import { APP_CONFIG } from '../config/config.module.js';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import { appLink, emailContextFrom } from '../notify/email-links.js';
 import { EmailOutbox } from '../notify/email-outbox.js';
+import { addDays, localDay } from '../shared/local-time.js';
 import { displayNameOrFallback } from '../text/display-name.js';
-import { addDays, localDay } from '../warmup/shared/local-time.js';
 import { StatsService } from './stats.service.js';
 import { WeeklyFactsService } from './weekly-facts.service.js';
 import { weeklyReportValues } from './weekly-report-values.js';
@@ -101,11 +101,11 @@ export function lastFullWeek(now: Date, timeZone: string): { start: string; end:
   // The end of the week as a moment: the last second of its Sunday, read in UTC, which is close enough for counts.
   const endAt = new Date(`${end}T23:59:59Z`);
   const startDate = new Date(`${start}T12:00:00Z`);
-  const words = `${startDate.toLocaleDateString('en-GB', DATE_WORDS)} to ${new Date(`${end}T12:00:00Z`).toLocaleDateString('en-GB', { ...DATE_WORDS, year: 'numeric' })}`;
+  const words = `${startDate.toLocaleDateString('en-US', DATE_WORDS)} to ${new Date(`${end}T12:00:00Z`).toLocaleDateString('en-US', { ...DATE_WORDS, year: 'numeric' })}`;
   return { start, end, endAt, words };
 }
 
-/** "26 Oct 2026", from a YYYY-MM-DD local day. */
+/** "Oct 26, 2026", from a YYYY-MM-DD local day. */
 function shortDate(dayKey: string): string {
-  return new Date(`${dayKey}T12:00:00Z`).toLocaleDateString('en-GB', SHORT_DATE);
+  return new Date(`${dayKey}T12:00:00Z`).toLocaleDateString('en-US', SHORT_DATE);
 }

@@ -1,7 +1,7 @@
 import { type CampaignSend, DB, type Db, isUniqueViolation } from '@leadoko/dal/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { AllowanceService } from '../allowance/allowance.service.js';
-import { localDay } from '../warmup/shared/local-time.js';
+import { localDay } from '../shared/local-time.js';
 import { countOnMailboxDay } from './mailbox-day-count.js';
 
 // The `sends` rows (one per campaign step per lead) and the lead's sequence state around them. Every write is one

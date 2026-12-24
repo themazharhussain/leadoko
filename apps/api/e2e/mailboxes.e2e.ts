@@ -44,7 +44,7 @@ async function seedMailbox(address: string) {
       kind: 'client',
       provider: 'google',
       auth: 'app_password',
-      status: 'connected',
+      status: 'ready',
     },
   });
   return created.id;
@@ -89,13 +89,13 @@ describe('GET /mailboxes, PUT /mailboxes/:id/app-password, DELETE /mailboxes/:id
     expect(list.json).toEqual({
       items: [expect.objectContaining({ id, address: 'seed.mb@gmail.com' })],
       nextCursor: null,
-      counts: { all: 1, ready: 0, warming: 0, reconnect: 0, paused: 0 },
+      counts: { all: 1, ready: 1, reconnect: 0, paused: 0 },
     });
     expect(list.json.items[0]).not.toHaveProperty('secretSealed');
     expect((await ben.get('/mailboxes')).json).toEqual({
       items: [],
       nextCursor: null,
-      counts: { all: 0, ready: 0, warming: 0, reconnect: 0, paused: 0 },
+      counts: { all: 0, ready: 0, reconnect: 0, paused: 0 },
     });
 
     expect((await ben.put(`/mailboxes/${id}/app-password`, { appPassword: 'abcdabcdabcdabcd' })).status).toBe(404);
@@ -144,7 +144,7 @@ describe('GET /mailboxes paging', () => {
       items: [expect.objectContaining({ id: ids[0] })],
       nextCursor: null,
       // Other tests' leftovers also count, so only the shape is pinned here.
-      counts: expect.objectContaining({ ready: 0, warming: 0 }),
+      counts: expect.objectContaining({ ready: 0 }),
     });
 
     expect((await anna.get('/mailboxes?search=page&status=reconnect')).json.items).toEqual([]);
@@ -495,7 +495,7 @@ describe('Reconnect needed', () => {
         kind: 'client',
         provider: 'google',
         auth: 'app_password',
-        status: 'connected',
+        status: 'ready',
         secretSealed: sealMailboxSecret({ kind: 'app_password', password: 'abcdefghijklmnop' }, key),
       },
     });
@@ -507,7 +507,7 @@ describe('Reconnect needed', () => {
         kind: 'client',
         provider: 'imap',
         auth: 'password',
-        status: 'connected',
+        status: 'ready',
         server: {
           imapHost: 'imap.nowhere.example',
           imapPort: 993,
@@ -528,13 +528,13 @@ describe('Reconnect needed', () => {
 
     await api.app.get(LoginChecksService).checkAll();
     let now = await read();
-    expect(now.refused).toMatchObject({ status: 'connected', authFailingSince: expect.any(Date) });
+    expect(now.refused).toMatchObject({ status: 'ready', authFailingSince: expect.any(Date) });
     expect(now.unreachable?.authFailingSince).toBeNull();
 
     await api.app.get(LoginChecksService).checkAll();
     now = await read();
     expect(now.refused?.status).toBe('reconnect');
-    expect(now.unreachable?.status).toBe('connected');
+    expect(now.unreachable?.status).toBe('ready');
 
     await db.mailbox.deleteMany({ where: { id: { in: [refused.id, unreachable.id] }, workspaceId } });
   });
@@ -552,27 +552,5 @@ describe('Names from the company directory', () => {
     // A reconnect with a different directory name keeps the name already there.
     expect((await connect('dir.name@grant-test.co.uk', 'P Shah')).displayName).toBe('Priya Shah');
     expect((await connect('no.name@grant-test.co.uk')).displayName ?? undefined).toBeUndefined();
-  });
-});
-
-describe('POST /mailboxes/:id/placement-test', () => {
-  it('starts the 3-day test once on a connected inbox, never across workspaces, and refuses a second start', async () => {
-    const id = await seedMailbox('placement.mb@gmail.com');
-
-    expect((await ben.post(`/mailboxes/${id}/placement-test`)).status).toBe(404);
-    const started = await anna.post(`/mailboxes/${id}/placement-test`);
-    expect(started.json).toMatchObject({ id, status: 'testing' });
-    expect(started.json).not.toHaveProperty('secretSealed');
-    const stored = await testDb(api).mailbox.findFirst({ where: { id, workspaceId: annaWorkspace } });
-    expect(stored?.warmup.test).toMatchObject({ daysPlanned: 0 });
-    expect(stored?.warmup.test?.startedAt).toBeInstanceOf(Date);
-
-    expect((await anna.post(`/mailboxes/${id}/placement-test`)).json.code).toBe('MAILBOX_NOT_TESTABLE');
-    expect(
-      await testDb(api).auditEntry.count({
-        where: { workspaceId: annaWorkspace, action: 'mailbox.placement_test_started' },
-      })
-    ).toBe(1);
-    await anna.delete(`/mailboxes/${id}`);
   });
 });

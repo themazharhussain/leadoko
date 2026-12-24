@@ -13,7 +13,7 @@ type PageMessageProps = {
  */
 export default function PageMessage({ title, action, children }: PageMessageProps) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-sky px-4">
+    <div className="grid min-h-dvh place-items-center bg-canvas px-4">
       <div className="w-full max-w-[520px]">
         <EmptyState title={title} action={action}>
           {children}

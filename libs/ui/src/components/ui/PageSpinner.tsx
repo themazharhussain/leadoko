@@ -11,7 +11,7 @@ type PageSpinnerProps = {
  */
 export default function PageSpinner({ label }: PageSpinnerProps) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-sky text-muted">
+    <div className="grid min-h-dvh place-items-center bg-canvas text-muted">
       <Spinner label={label} className="size-8 border-[3px] motion-reduce:animate-[spin_1.6s_linear_infinite]" />
     </div>
   );

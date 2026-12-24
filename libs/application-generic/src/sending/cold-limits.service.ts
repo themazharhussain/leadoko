@@ -12,7 +12,7 @@ import {
 } from './cold-limits.js';
 import { COLD_MATURE_DAYS, COLD_NEW_FIRST_EMAILS_MAX, FOLLOW_UPS_PER_LEAD } from './limits.js';
 
-// What one mailbox may do for campaigns today (docs/warmup-patterns.md, Readiness and cold sending), read from its
+// What one mailbox may do for campaigns today (docs/campaigns.md, Sending limits), read from its
 // record, its sending domain and its health events, and answered by the pure rules in cold-limits.ts. For the
 // campaign sender once built; nothing calls it yet.
 
@@ -45,7 +45,7 @@ export class ColdLimitsService {
   ): Promise<ColdLimits | null> {
     const mailbox = await this.db.mailbox.findFirst({
       where: { id: mailboxId, workspaceId },
-      select: { status: true, health: true, warmup: true, dailyLimit: true, domainId: true },
+      select: { status: true, health: true, readyAt: true, dailyLimit: true, domainId: true },
     });
     if (!mailbox) return null;
     const domain = mailbox.domainId
@@ -59,7 +59,7 @@ export class ColdLimitsService {
       },
       now
     );
-    const readyAt = mailbox.warmup?.readyAt;
+    const readyAt = mailbox.readyAt ?? undefined;
     const maturity = {
       readyAt,
       badBandEvents: readyAt

@@ -1,7 +1,7 @@
 import { type Fetch, type ProviderCall, parseObject, requestProvider } from '../../sending/adapters/http-call.js';
 import { classifyHttpReply } from '../../sending/send-errors.js';
 
-// Calls to Gmail and Graph that send no email: the readers' GETs and the seed actions. None of them sends anything,
+// Calls to Gmail and Graph that send no email: the readers' GETs. None of them sends anything,
 // so every failure is classified as "before send": an auth failure stops the mailbox, anything else is retried.
 
 export type ReadReply = { status: number; ok: boolean; text: string; json: Record<string, unknown> };
@@ -12,7 +12,7 @@ export async function getJson(fetcher: Fetch, url: string, token: string, header
 }
 
 /**
- * Any call that sends no email (a read, or a seed action such as a move), with the reply whatever its status. Its
+ * Any call that sends no email (a read), with the reply whatever its status. Its
  * failures are classified "before send": nothing reaches a recipient, so a server error is safe to retry.
  */
 export async function callJson(fetcher: Fetch, call: ProviderCall): Promise<ReadReply> {

@@ -13,8 +13,8 @@ export default function Chip({ pressed, className, type = 'button', ...props }: 
       type={type}
       aria-pressed={pressed}
       className={cn(
-        'min-h-[38px] rounded-full border-[1.5px] border-line bg-transparent px-3.5 text-[15px] text-ink leading-none hover:border-ink',
-        pressed && 'border-ink font-bold',
+        'min-h-9 rounded-full border border-line bg-panel px-3.5 font-medium text-sm text-ink leading-none shadow-card hover:border-line-focus',
+        pressed && 'border-brand bg-brand-soft text-brand-strong',
         className
       )}
       {...props}

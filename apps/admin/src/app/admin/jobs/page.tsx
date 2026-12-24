@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import JobsPage from '@/features/admin/jobs/JobsPage';
+import JobsPage from '@/components/jobs/JobsPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

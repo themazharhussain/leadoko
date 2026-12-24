@@ -7,7 +7,7 @@ Code: `libs/application-generic/src/replies/` and `libs/application-generic/src/
 ## What counts as a reply
 
 A stored `inbound_messages` record with `kind: reply` and an `outboundKey` starting `campaign:` (`CAMPAIGN_REPLY_FILTER`).
-Automatic replies (`auto_reply`), bounces and anything answering a warm-up email are never listed. Reading already
+Automatic replies (`auto_reply`), and bounces are never listed. Reading already
 keeps only a short excerpt of the reply's own words; that excerpt is all the page ever shows.
 
 ## Labels

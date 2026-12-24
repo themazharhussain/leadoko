@@ -22,7 +22,7 @@ import { SenderMailboxesService } from './sender-mailboxes.service.js';
     SenderMailboxesService,
     SendService,
     ColdLimitsService,
-    // One token source for sending, reading and seed actions, so they share one cache and one renewal lock.
+    // One token source for sending and reading, so they share one cache and one renewal lock.
     {
       provide: GRAPH_TOKENS,
       inject: [APP_CONFIG, VALKEY],

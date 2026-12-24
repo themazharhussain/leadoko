@@ -77,7 +77,7 @@ beforeAll(async () => {
       provider: 'google',
       auth: 'app_password',
       status: 'ready',
-      warmup: { day: 0, target: 0, mode: 'normal', readyAt: new Date('2026-10-01') },
+      readyAt: new Date('2026-10-01'),
       health: { band: 'healthy', coldFactor: 1 },
     },
   });
@@ -250,7 +250,7 @@ describe('planner', () => {
   it('plans nothing on a weekend or from a mailbox that is not ready', async () => {
     const campaign = await seedCampaign([{ email: 'sat@acme.com', companyDomain: domain() }]);
     expect(await planner.planCampaign(campaign, new Date('2026-11-07T10:00:00Z'))).toBe(0);
-    await db.mailbox.updateMany({ where: { id: mailboxId, workspaceId }, data: { status: 'warming' } });
+    await db.mailbox.updateMany({ where: { id: mailboxId, workspaceId }, data: { status: 'paused' } });
     expect(await planner.planCampaign(campaign, MORNING)).toBe(0);
     await db.mailbox.updateMany({ where: { id: mailboxId, workspaceId }, data: { status: 'ready' } });
   });
@@ -381,7 +381,7 @@ describe('monthly emails', () => {
         provider: 'google',
         auth: 'app_password',
         status: 'ready',
-        warmup: { day: 0, target: 0, mode: 'normal', readyAt: new Date('2026-10-01') },
+        readyAt: new Date('2026-10-01'),
         health: { band: 'healthy', coldFactor: 1 },
       },
     });

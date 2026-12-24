@@ -121,10 +121,10 @@ describe('IMAP reader', () => {
         messages: [
           message(500, '', { internalDate: new Date('2026-11-01T22:00:00Z') }),
           message(501, '', at('07:59')),
-          message(502, 'X-Ref-Code: tok-1\r\n', at('08:03')),
+          message(502, 'Auto-Submitted: auto-replied\r\n', at('08:03')),
         ],
       },
-      Junk: { uidValidity: '9', uidNext: 41, messages: [message(40, 'X-Ref-Code: tok-2\r\n', at('08:01'))] },
+      Junk: { uidValidity: '9', uidNext: 41, messages: [message(40, 'Auto-Submitted: auto-replied\r\n', at('08:01'))] },
     });
 
     const pages = await readAll(server.reader, readContext(gmailMailbox, {}, { secret: appPassword }));
@@ -187,7 +187,11 @@ describe('IMAP reader', () => {
           message(502, 'From: news@shop.example\r\n'),
         ],
       },
-      Junk: { uidValidity: '9', uidNext: 41, messages: [message(40, 'X-Ref-Code: tok-1\r\n', { emailId: 'E40' })] },
+      Junk: {
+        uidValidity: '9',
+        uidNext: 41,
+        messages: [message(40, 'Auto-Submitted: auto-replied\r\n', { emailId: 'E40' })],
+      },
     });
     const sync = {
       imapInbox: { path: 'INBOX', uidValidity: '7', uidNext: 501 },

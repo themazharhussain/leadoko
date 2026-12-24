@@ -3,13 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import { expiryCutoffs } from './expiry.js';
 
-export type CleanupTally = Record<
-  'invites' | 'contactLocks' | 'inbound' | 'supportSessions' | 'mailboxErrors' | 'warmupMessages',
-  number
->;
+export type CleanupTally = Record<'invites' | 'contactLocks' | 'inbound' | 'supportSessions' | 'mailboxErrors', number>;
 
 /**
- * Deletes rows whose time is up: expired invites and contact locks, warm-up mail past its keep date, old mailbox
+ * Deletes rows whose time is up: expired invites and contact locks, old mailbox
  * errors and support sessions. Postgres has no expiring rows, so this job does what MongoDB's TTL indexes did.
  * Safe to run twice and from many engines: each delete only removes what is already past.
  */
@@ -26,18 +23,14 @@ export class CleanupService {
         this.db.inboundMessage.deleteMany({ where: { expiresAt: { lt: cutoffs.inboundExpiredBefore } } }),
         this.db.supportSession.deleteMany({ where: { expiresAt: { lt: cutoffs.supportSessionsExpiredBefore } } }),
         this.db.mailboxError.deleteMany({ where: { at: { lt: cutoffs.mailboxErrorsBefore } } }),
-        this.db.warmupMessage.deleteMany({ where: { sentAt: { lt: cutoffs.warmupMessagesSentBefore } } }),
       ]);
-      const [invites, contactLocks, inbound, supportSessions, mailboxErrors, warmupMessages] = deleted.map(
-        (result) => result.count
-      );
+      const [invites, contactLocks, inbound, supportSessions, mailboxErrors] = deleted.map((result) => result.count);
       return {
         invites: invites ?? 0,
         contactLocks: contactLocks ?? 0,
         inbound: inbound ?? 0,
         supportSessions: supportSessions ?? 0,
         mailboxErrors: mailboxErrors ?? 0,
-        warmupMessages: warmupMessages ?? 0,
       };
     });
   }

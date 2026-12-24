@@ -29,6 +29,7 @@ const admin = inApp('admin');
 export const ROUTES = {
   home: web('/'),
   howItWorks: web('/#how'),
+  features: web('/#features'),
   pricing: web('/#pricing'),
   faq: web('/#faq'),
   signIn: customer('/login'),
@@ -40,7 +41,7 @@ export const ROUTES = {
 
   // Customer dashboard
   interested: customer('/interested'),
-  /** Shown once, straight after sign up: the empty "send your first kite" state. */
+  /** Shown once, straight after sign up: the empty "send your first campaign" state. */
   welcome: customer('/interested?welcome=1'),
   campaigns: customer('/campaigns'),
   newCampaign: customer('/campaigns/new'),
@@ -55,7 +56,6 @@ export const ROUTES = {
   settings: customer('/settings'),
   emailAccounts: customer('/email-accounts'),
   websites: customer('/email-accounts/websites'),
-  emailAccountsPlan: customer('/email-accounts/plan'),
   invoices: customer('/settings/invoices'),
   team: customer('/settings/team'),
   business: customer('/settings/business'),
@@ -71,10 +71,9 @@ export const ROUTES = {
   /** Email accounts of one workspace. */
   adminMailboxesFor: (workspaceId: string) => admin(`/admin/mailboxes?workspace=${segment(workspaceId)}`),
   adminMailboxesNeedingHelp: admin('/admin/mailboxes?status=reconnect'),
-  /** One inbox, seed or client: its warm-up and last 30 days. */
+  /** One inbox: its status and last 30 days. */
   adminMailbox: (mailboxId: string) => admin(`/admin/mailboxes/${segment(mailboxId)}`),
   adminAlerts: admin('/admin/alerts'),
-  adminSeeds: admin('/admin/seeds'),
   adminDomains: admin('/admin/domains'),
   adminDomainsFailing: admin('/admin/domains?status=failing'),
   adminJobs: admin('/admin/jobs'),

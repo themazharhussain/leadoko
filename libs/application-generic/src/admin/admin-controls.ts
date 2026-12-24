@@ -8,7 +8,7 @@ export type AdminControl = { key: ControlKey; title: string; what: string; on: b
 const CONTROLS = {
   SENDING_DISABLED: {
     title: 'Stop all sending',
-    what: 'Stops every warm-up and campaign email for every customer. Reading replies carries on.',
+    what: 'Stops every campaign email for every customer. Reading replies carries on.',
   },
   PAID_CALLS_DISABLED: {
     title: 'Stop paid lookups',
@@ -17,10 +17,6 @@ const CONTROLS = {
   HUNTER_CREDITS_DISABLED: {
     title: 'Stop Hunter credits',
     what: 'No paid Hunter searches. Free business lookups and people we already have still work.',
-  },
-  WARMUP_LIBRARY_TOP_UP: {
-    title: 'Library top-up',
-    what: 'Claude keeps the warm-up conversation library topped up. Costs money while on.',
   },
 } as const;
 

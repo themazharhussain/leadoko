@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import InterestedPage from '@/features/workspace/interested/InterestedPage';
+import InterestedPage from '@/components/interested/InterestedPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

@@ -73,7 +73,7 @@ export function useSpeechInput(value: string, onChange: (next: string) => void) 
     }
 
     const instance = new Constructor();
-    instance.lang = 'en-GB';
+    instance.lang = 'en-US';
     instance.interimResults = true;
     instance.continuous = true;
     typedBefore.current = value.trim();

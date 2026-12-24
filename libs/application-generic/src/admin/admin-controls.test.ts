@@ -5,7 +5,6 @@ const config = {
   SENDING_DISABLED: true,
   PAID_CALLS_DISABLED: false,
   HUNTER_CREDITS_DISABLED: false,
-  WARMUP_LIBRARY_TOP_UP: false,
 };
 
 describe('listControls', () => {

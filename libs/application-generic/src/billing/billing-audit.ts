@@ -20,7 +20,7 @@ const NOT_PAYING = ['trial', 'incomplete', 'incomplete_expired', 'canceled'];
 export function billingChanges(before: BillingSnapshot, after: BillingSnapshot): BillingAuditEntry[] {
   const changes: BillingAuditEntry[] = [];
   const plan = (s: BillingSnapshot) => ({ emails: s.emailsPerMonth ?? 0, amountMinor: s.amountMinor ?? 0 });
-  const currency = after.currency ?? before.currency ?? 'gbp';
+  const currency = after.currency ?? before.currency ?? 'usd';
   const wasPaying = !NOT_PAYING.includes(before.status);
   const isPaying = !NOT_PAYING.includes(after.status);
 

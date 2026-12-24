@@ -16,11 +16,11 @@ const sender = (over: Partial<ColdSender> = {}): ColdSender => ({ status: 'ready
 describe('canSendCold', () => {
   it('lets a ready, healthy mailbox on a passing domain send', () => {
     expect(canSendCold(sender(), now)).toEqual({ ok: true });
-    expect(canSendCold(sender({ band: 'watch' }), now)).toEqual({ ok: true });
+    expect(canSendCold(sender({ band: 'throttled' }), now)).toEqual({ ok: true });
   });
 
   it('refuses every status but ready', () => {
-    for (const status of ['connected', 'ageing', 'testing', 'warming', 'paused', 'reconnect'] as const) {
+    for (const status of ['paused', 'reconnect'] as const) {
       expect(canSendCold(sender({ status }), now)).toEqual({ ok: false, reason: 'not_ready' });
     }
   });

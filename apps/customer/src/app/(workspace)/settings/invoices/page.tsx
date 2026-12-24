@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import InvoicesTab from '@/features/workspace/settings/InvoicesTab';
+import InvoicesTab from '@/components/settings/InvoicesTab';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

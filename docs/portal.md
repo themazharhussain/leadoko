@@ -4,8 +4,7 @@ What a customer sees about their own workspace: team, numbers, alerts and the we
 `libs/application-generic/src/workspaces/members.*`, `libs/application-generic/src/mailboxes/mailbox-usage.service.ts`, `libs/application-generic/src/mailboxes/domains/domain-health.ts`.
 
 Every route takes the workspace from the session (`WorkspaceGuard`, `x-workspace-id`) and reads only that
-workspace's `kind: 'client'` inboxes. Seeds live in their own workspace and are never `client`, so they cannot
-appear; another customer's data cannot either (`apps/api/e2e/portal-stats.e2e.ts` checks both).
+workspace's inboxes. Another customer's data cannot appear (`apps/api/e2e/portal-stats.e2e.ts` checks it).
 
 ## Team
 
@@ -35,24 +34,22 @@ Audit: `member.added`, `member.invited`, `member.made_owner`, `member.removed`, 
 
 | Route                     | What                                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
-| `GET /stats/overview`     | emails sent today, this week (from Monday), this month, warm-up and cold apart              |
+| `GET /stats/overview`     | emails sent today, this week (from Monday), this month                                      |
 | `GET /stats/inboxes?days` | every inbox with sent, received, replies, bounces over `days` (1 to 90, default 30), totals |
 | `GET /stats/export.csv`   | the same as a CSV file                                                                      |
 | `GET /alerts`             | what needs a look, in plain words with a next step                                          |
 
-Sent counts come from `mailbox_days` (`warmupSent`, `campaignSent`), which every confirmed send increments once:
-a warm-up email in `OutboundEmailsService.markSent`, a campaign step in `CampaignSendsService.markSent`. The admin
+Sent counts come from `mailbox_days` (`campaignSent`), which every confirmed send increments once, in
+`CampaignSendsService.markSent`. The admin
 inbox page reads the same rows, so the two never disagree; `test` sends never touch them. Cold emails are split by
 step from the campaign `sends` rows: `sent` is the first email, `followUps` every later step. Replies, bounces and
 opt-outs are leads stopped in the period (`status` replied / bounced / opted_out, by `stoppedAt`), one per person,
-under the inbox that emailed them. Warm-up mail received comes from `inbound_messages`: what seeds sent, plus
-replies to warm-up emails. Days are in the workspace's timezone.
+under the inbox that emailed them. Days are in the workspace's timezone.
 
 ## Daily limit and full volume
 
-`GET /mailboxes` also carries `sentToday`, `dailyLimit` (today's warm-up target plus, once ready, the cold limit
-from `libs/application-generic/src/sending/cold-limits.ts`) and `fullVolumeOn`: the later of day 21 of warm-up and the end of the inbox's
-own ramp, counted in working days (`libs/application-generic/src/stats/full-volume.ts`).
+`GET /mailboxes` also carries `sentToday`, `dailyLimit` (the cold limit from `libs/application-generic/src/sending/cold-limits.ts`) and `fullVolumeOn`: the end of the inbox's
+cold ramp, counted in working days (`libs/application-generic/src/stats/full-volume.ts`).
 
 ## Domain health
 
@@ -62,7 +59,7 @@ DMARC failing). Pure: `libs/application-generic/src/mailboxes/domains/domain-hea
 
 ## Alerts
 
-Built from the brakes' stored verdict on each inbox (`warmup.health`, `health.reason`), inboxes that need signing
+Built from the brakes' stored verdict on each inbox (`health`, `health.reason`), inboxes that need signing
 in again, domain health, and recoveries in the last 7 days. The words and next steps are the ones the health email
 uses (`libs/application-generic/src/health/health-transition.ts`). Pure: `libs/application-generic/src/stats/alerts.ts`.
 

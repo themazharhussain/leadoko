@@ -10,11 +10,11 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'How it flies', href: ROUTES.howItWorks },
+      { label: 'How it works', href: ROUTES.howItWorks },
+      { label: 'Features', href: ROUTES.features },
       { label: 'Pricing', href: ROUTES.pricing },
       { label: 'FAQ', href: ROUTES.faq },
-      { label: 'See the app', href: ROUTES.interested },
-      { label: 'Sign in', href: ROUTES.signIn },
+      { label: 'Log in', href: ROUTES.signIn },
     ],
   },
   { title: 'Follow', links: SOCIAL_LINKS },
@@ -31,19 +31,19 @@ const COLUMNS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="border-line border-t text-[15px] text-muted">
+    <footer className="border-line border-t bg-panel text-[15px] text-muted">
       <Container className="grid grid-cols-2 gap-x-8 gap-y-10 py-14 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] md:gap-10 md:py-20">
         <div className="col-span-2 grid max-w-[340px] content-start justify-items-start gap-4 md:col-span-1">
           <Brand />
           <p>{SITE.tagline}</p>
-          <ButtonLink href={ROUTES.signUp} variant="kite">
+          <ButtonLink href={ROUTES.signUp} variant="primary">
             Start free trial
           </ButtonLink>
         </div>
 
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title} className="grid content-start justify-items-start gap-1">
-            <b className="mb-1 font-bold font-heading text-base text-ink tracking-[-0.01em]">{column.title}</b>
+            <b className="mb-1 font-heading font-semibold text-base text-ink tracking-[-0.01em]">{column.title}</b>
             {column.links.map((link) => (
               <Link key={link.label} href={link.href} className="py-1.5 text-muted no-underline hover:text-ink">
                 {link.label}

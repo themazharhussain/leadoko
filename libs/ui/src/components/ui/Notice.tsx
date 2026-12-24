@@ -22,7 +22,7 @@ export default function Notice({ tone = 'attention', action, className, children
     <div
       role="status"
       className={cn(
-        'flex flex-wrap items-center gap-3.5 rounded-xl px-[18px] py-4 [&_b]:text-current',
+        'flex flex-wrap items-center gap-3.5 rounded-xl px-5 py-3.5 text-[15px] [&_b]:text-current',
         TONES[tone],
         className
       )}

@@ -6,7 +6,7 @@ import { SuppressionsService } from '../leads/suppressions.service.js';
 import { parseInboundJob } from '../reading/read-jobs.js';
 import type { InboundKind } from '../reading/relevance.js';
 import { countOnMailboxDay } from '../sending/mailbox-day-count.js';
-import { localDay } from '../warmup/shared/local-time.js';
+import { localDay } from '../shared/local-time.js';
 import { parseOutboundKey } from './outbound-key.js';
 
 // What a reply or bounce to a campaign email does (docs/followup-rules.md): the lead's sequence stops the moment

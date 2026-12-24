@@ -1,6 +1,6 @@
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { pageMetadata } from '@leadoko/ui/utils/seo';
-import TermsContent from '@/features/legal/content/TermsContent';
+import TermsContent from '@/components/legal/content/TermsContent';
 
 export const metadata = pageMetadata({
   title: 'Terms of use',

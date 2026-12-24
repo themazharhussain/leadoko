@@ -24,7 +24,7 @@ const inbox = (overrides: Partial<Mailbox>) =>
 
 describe('mailboxHealthAlert', () => {
   it('is nothing for an inbox running normally', () => {
-    expect(mailboxHealthAlert(inbox({ warmup: { health: 'normal' } as Mailbox['warmup'] }))).toBeNull();
+    expect(mailboxHealthAlert(inbox({ health: { band: 'healthy', coldFactor: 1 } }))).toBeNull();
     expect(mailboxHealthAlert(inbox({}))).toBeNull();
   });
 
@@ -32,7 +32,6 @@ describe('mailboxHealthAlert', () => {
     const at = new Date('2026-11-01T02:00:00Z');
     const alert = mailboxHealthAlert(
       inbox({
-        warmup: { health: 'paused' } as Mailbox['warmup'],
         health: { band: 'quarantined', reason: 'bounces_high', coldFactor: 0 },
       }),
       { type: 'paused', reason: 'bounces_high', at }
@@ -40,7 +39,7 @@ describe('mailboxHealthAlert', () => {
     expect(alert).toEqual({
       kind: 'mailbox_paused',
       at,
-      reason: 'Warm-up for this inbox is now paused for 7 days because too many of the emails it sent have bounced.',
+      reason: 'Sending from this inbox is now paused for 7 days because too many of the emails it sent have bounced.',
       workspaceId: workspaceId,
       mailboxId: mailboxId,
       address: 'jane@acme.example',
@@ -51,13 +50,12 @@ describe('mailboxHealthAlert', () => {
     const checkedAt = new Date('2026-11-02T02:00:00Z');
     const alert = mailboxHealthAlert(
       inbox({
-        warmup: { health: 'slow' } as Mailbox['warmup'],
-        health: { band: 'throttled', reason: 'spam_landing', coldFactor: 0.5, checkedAt },
+        health: { band: 'throttled', reason: 'bounces_high', coldFactor: 0.5, checkedAt },
       })
     );
     expect(alert).toMatchObject({ kind: 'mailbox_slowed', at: checkedAt });
     expect(alert?.reason).toContain('slowed to half volume');
-    expect(alert?.reason).toContain('landing in spam');
+    expect(alert?.reason).toContain('have bounced');
   });
 });
 

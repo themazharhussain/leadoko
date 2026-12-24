@@ -1,27 +1,24 @@
-import { Atkinson_Hyperlegible_Next, Figtree, JetBrains_Mono } from 'next/font/google';
+import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
 
-/** Headings, the logo and big numbers. */
-export const figtree = Figtree({
+/** Display headlines on the website. Its italic is the one accent word in a big headline. */
+export const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-figtree',
+  style: ['normal', 'italic'],
+  axes: ['opsz'],
+  variable: '--font-fraunces',
   display: 'swap',
 });
 
-/** Body face: chosen for legibility, the app is for people who aren't marketers. */
-export const atkinson = Atkinson_Hyperlegible_Next({
+/** Body text and interface. */
+export const geist = Geist({
   subsets: ['latin'],
-  variable: '--font-atkinson',
+  variable: '--font-geist',
   display: 'swap',
-  // Next.js has no size-matching data for this newer font, so it can't build an
-  // adjusted fallback (and warns on every compile). Use plain system fonts instead.
-  adjustFontFallback: false,
-  fallback: ['Segoe UI', 'system-ui', 'sans-serif'],
 });
 
 /** Numbers, labels and anything that lines up in columns. */
-export const jetbrainsMono = JetBrains_Mono({
+export const geistMono = Geist_Mono({
   subsets: ['latin'],
-  variable: '--font-jetbrains',
+  variable: '--font-geist-mono',
   display: 'swap',
 });

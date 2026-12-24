@@ -12,7 +12,7 @@ there is no kind of reply this does not cover, and a wrong guess by the AI can n
 
 - A reply whose own words are only a request to stop ("STOP", "Please remove me from your list", "Unsubscribe"), with
   at most a sign-off, a name and a phone's "Sent from" line, is an opt-out: the lead ends `opted_out` and the address
-  goes on the do-not-email list (reason `unsubscribe`) for good (UK PECR). Anything else in the reply makes it a
+  goes on the do-not-email list (reason `unsubscribe`) for good. Anything else in the reply makes it a
   conversation for a person, never this rule (`libs/application-generic/src/leads/opt-out-reply.ts`).
 - Any reply ends the same person in the workspace's other campaigns too, as `finished` with the reply's reason, and
   releases their reserved steps, so nobody gets a cold email after writing back.

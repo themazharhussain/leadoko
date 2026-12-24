@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 export const WORKSPACE_KEY = 'workspaceId';
 
-// Every model that belongs to a customer. Shared models (workspaces themselves, the warm-up library, contact locks,
+// Every model that belongs to a customer. Shared models (workspaces themselves, contact locks,
 // companies, people, the usage ledger, Stripe events and Better Auth's tables) are not here.
 export const WORKSPACE_SCOPED_MODELS = new Set([
   'Member',
@@ -13,7 +13,6 @@ export const WORKSPACE_SCOPED_MODELS = new Set([
   'Mailbox',
   'MailboxGrant',
   'MailboxImport',
-  'WarmupMessage',
   'MailboxDay',
   'HealthEvent',
   'OutboundEmailRecord',

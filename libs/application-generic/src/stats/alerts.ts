@@ -1,8 +1,8 @@
+import type { HealthBand, HealthReason } from '../health/brakes.js';
 import type { HealthEventType } from '../health/health-transition.js';
 import { healthAdvice, healthChangeWords } from '../health/health-transition.js';
 import type { DomainHealth } from '../mailboxes/domains/domain-health.js';
 import type { MailboxStatus } from '../mailboxes/mailbox.schema.js';
-import type { HealthBand, HealthReason } from '../warmup/plan/brakes.js';
 
 // What needs a look, in plain words with a next step (docs/portal.md, Alerts): stopped and slowed inboxes from the
 // brakes' stored verdict, broken domain records, and recoveries from the last week's health events. Pure, so every
@@ -41,14 +41,13 @@ export type AlertInput = { mailboxes: AlertMailbox[]; domains: AlertDomain[]; ev
 
 const LEVEL_ORDER: Record<AlertLevel, number> = { red: 0, amber: 1, info: 2 };
 
-// Reasons the customer can do nothing about: warm-up recovers on its own.
-const NOTHING_TO_DO =
-  'Nothing to do. We send fewer warm-up emails from it and our seed inboxes help it recover; it speeds up again on its own.';
+// Reasons the customer can do nothing about: sending speeds up again on its own.
+const NOTHING_TO_DO = 'Nothing to do. It sends fewer emails for now and speeds up again on its own.';
 const RECONNECT_STEP = 'Open Email accounts and sign in to it again. It carries on where it left off.';
 const DOMAIN_RED_STEP =
   'Open Email accounts, then Website addresses, and send the steps to whoever looks after your website. Sending starts again on its own once a daily check finds the records passing.';
 const DOMAIN_AMBER_STEP =
-  'Nothing is stopped. Check the notes on the Website addresses page; a missing DKIM key or a listing on a blocklist costs you inbox placement over time.';
+  'Nothing is stopped. Check the notes on the Website addresses page; a missing DKIM key or a listing on a blocklist costs you replies over time.';
 
 export function buildAlerts(input: AlertInput): Alert[] {
   const alerts = [
@@ -91,8 +90,6 @@ function mailboxAlerts(mailbox: AlertMailbox): Alert[] {
 function reasonWords(reason?: HealthReason): string {
   const words: Record<HealthReason, string> = {
     bounces_high: ', bounces too high',
-    spam_landing: ', too much landing in spam',
-    inbox_rate_low: ', too little reaching the inbox',
     blocklisted: ', domain on a blocklist',
     dns_broken: ', email records broken',
   };
@@ -133,8 +130,8 @@ function recoveryAlert(event: AlertEvent, mailboxes: AlertMailbox[]): Alert[] {
     {
       id: `mailbox:${mailbox.id}:recovered:${event.at.toISOString()}`,
       level: 'info',
-      title: `Warm-up back to normal for ${mailbox.address}`,
-      text: 'Its warm-up mail is reaching the inbox again, so it is back to full volume.',
+      title: `Sending back to normal for ${mailbox.address}`,
+      text: 'Its bounces are back under control, so it is sending at full volume again.',
       nextStep: 'Nothing to do.',
       mailboxId: mailbox.id,
       at: event.at,

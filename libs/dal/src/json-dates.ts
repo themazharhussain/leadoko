@@ -1,19 +1,15 @@
 // jsonb has no date type, so a Date inside a json column is written as an ISO string (JSON.stringify does that).
-// Every read turns those strings back into Date objects, so code reads `mailbox.warmup.readyAt` as a Date, exactly
+// Every read turns those strings back into Date objects, so code reads `mailbox.sync.lastSyncedAt` as a Date, exactly
 // as the json types (json-types.ts) say. Only the json columns listed here are walked; text columns never change.
 
 // The jsonb columns of each model. json-dates.test.ts checks this list against schema.prisma.
 export const JSON_FIELDS: Record<string, readonly string[]> = {
-  Workspace: ['providerSplit', 'pause'],
+  Workspace: ['pause'],
   AuditEntry: ['details'],
   Domain: ['dns'],
-  Mailbox: ['signature', 'server', 'warmup', 'inboxRate7dByProvider', 'health', 'seedProfile', 'sync', 'customerPause'],
+  Mailbox: ['signature', 'server', 'health', 'sync', 'customerPause'],
   MailboxImport: ['rows'],
-  WarmupConversation: ['turns', 'review'],
-  WarmupLibraryBatch: ['reasons'],
-  MailboxDay: ['byProvider'],
   OutboundEmailRecord: ['message'],
-  InboundMessage: ['seedPlan', 'seedActions'],
   Campaign: ['steps', 'sendWindow'],
   Template: ['emails'],
   Brief: ['plan'],

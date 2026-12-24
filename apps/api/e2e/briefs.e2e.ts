@@ -98,7 +98,7 @@ beforeAll(async () => {
       provider: 'google',
       auth: 'app_password',
       status: 'ready',
-      warmup: { readyAt: new Date(Date.now() - 86_400_000), day: 21, target: 40, mode: 'normal' },
+      readyAt: new Date(Date.now() - 86_400_000),
     },
   });
   const campaign = await db.campaign.create({

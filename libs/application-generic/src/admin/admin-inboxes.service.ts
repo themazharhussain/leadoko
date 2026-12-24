@@ -4,42 +4,35 @@ import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
 import { buildMailboxSeries, type DayRow, dayKeys, type MailboxSeriesPoint } from '../health/mailbox-series.js';
 import { type Page, type PageQuery, pageQuery, toPage } from '../http/paging.js';
-import type { MAILBOX_KINDS } from '../mailboxes/mailbox.schema.js';
 import { MailboxBulkService } from '../mailboxes/mailbox-bulk.service.js';
 import { type MailboxSummary, toMailboxSummary } from '../mailboxes/mailbox-summary.js';
 import { MailboxesService } from '../mailboxes/mailboxes.service.js';
 import { SignaturesService } from '../mailboxes/signatures/signatures.service.js';
+import { localDay } from '../shared/local-time.js';
 import { type InboxStatsReply, StatsService } from '../stats/stats.service.js';
-import { localDay } from '../warmup/shared/local-time.js';
 import { type AdminMailboxQuery, type AdminMailboxStatus, adminMailboxFilter, displayStatus } from './admin-inboxes.js';
 import { AdminLookups } from './admin-lookups.js';
 
 type InWorkspace = { workspaceId?: string };
 type MailboxRow = Omit<Mailbox, 'secretSealed'>;
 type MailboxHealth = NonNullable<Mailbox['health']>;
-type WarmupState = Mailbox['warmup'];
 
 export type AdminMailboxRow = MailboxSummary & {
   workspaceId: string;
   workspaceName: string;
-  kind: (typeof MAILBOX_KINDS)[number];
   displayStatus: AdminMailboxStatus;
   sentToday: number;
   dailyLimit: number;
-  warmupTarget: number;
 };
 
 export type AdminMailboxDetail = AdminMailboxRow & {
-  warmup: Pick<WarmupState, 'day' | 'target' | 'startedAt' | 'mode' | 'readyAt' | 'health' | 'healthReason'>;
-  // The brakes' stored verdict (libs/application-generic/src/warmup/plan/brakes.ts); `health` above is the one-word state the customer sees.
-  verdict?: Pick<
-    MailboxHealth,
-    'band' | 'reason' | 'coldFactor' | 'spamRate7d' | 'bounceRate30d' | 'heldUntil' | 'checkedAt'
-  >;
+  readyAt?: Date;
+  // The brakes' stored verdict (libs/application-generic/src/health/brakes.ts); `health` above is the band the customer sees.
+  verdict?: Pick<MailboxHealth, 'band' | 'reason' | 'coldFactor' | 'bounceRate30d' | 'heldUntil' | 'checkedAt'>;
   series: MailboxSeriesPoint[];
 };
 
-/** Admin views of every inbox, seeds included (docs/admin.md, Inboxes). Reads never return a secret; the one write is
+/** Admin views of every inbox (docs/admin.md, Inboxes). Reads never return a secret; the one write is
  * pause/start/remove on a customer inbox, which goes through the same path the customer's own dashboard uses. */
 @Injectable()
 export class AdminInboxesService {
@@ -92,8 +85,7 @@ export class AdminInboxesService {
 
   /**
    * Pause, start or remove one customer inbox from the admin CRM. It runs through the customer's own bulk path, scoped
-   * to the inbox's workspace and audited there, so it behaves exactly as the customer doing it. Seeds are Leadoko's
-   * own and go through the seed routes instead (admin-seeds), so this only touches `kind: 'client'`.
+   * to the inbox's workspace and audited there, so it behaves exactly as the customer doing it.
    */
   async control(
     mailboxId: string,
@@ -134,7 +126,7 @@ export class AdminInboxesService {
     };
   }
 
-  /** One inbox with its warm-up state, health verdict and the last 30 days, for the admin inbox page. */
+  /** One inbox with its health verdict and the last 30 days, for the admin inbox page. */
   async get(mailboxId: string): Promise<AdminMailboxDetail> {
     const doc = await acrossWorkspaces('admin inbox page', () =>
       this.db.mailbox.findUnique({ where: { id: mailboxId } })
@@ -152,7 +144,6 @@ export class AdminInboxesService {
           band: doc.health.band,
           reason: doc.health.reason,
           coldFactor: doc.health.coldFactor,
-          spamRate7d: doc.health.spamRate7d,
           bounceRate30d: doc.health.bounceRate30d,
           heldUntil: doc.health.heldUntil,
           checkedAt: doc.health.checkedAt,
@@ -160,15 +151,7 @@ export class AdminInboxesService {
       : undefined;
     return {
       ...this.toRow(doc, series.at(-1)?.campaignSent ?? 0, names),
-      warmup: {
-        day: doc.warmup?.day ?? 0,
-        target: doc.warmup?.target ?? 0,
-        startedAt: doc.warmup?.startedAt,
-        mode: doc.warmup?.mode ?? 'normal',
-        readyAt: doc.warmup?.readyAt,
-        health: doc.warmup?.health,
-        healthReason: doc.warmup?.healthReason,
-      },
+      readyAt: doc.readyAt ?? undefined,
       verdict,
       series,
     };
@@ -179,11 +162,9 @@ export class AdminInboxesService {
       ...toMailboxSummary(doc),
       workspaceId: doc.workspaceId,
       workspaceName: names.get(doc.workspaceId) ?? '',
-      kind: doc.kind as AdminMailboxRow['kind'],
       displayStatus: displayStatus(doc, sentToday),
       sentToday,
       dailyLimit: doc.dailyLimit ?? 0,
-      warmupTarget: doc.warmup?.target ?? 0,
     };
   }
 

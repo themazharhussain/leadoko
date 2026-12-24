@@ -8,7 +8,7 @@ import { type Page, type PageQuery, pageQuery, toPage } from '../http/paging.js'
 import { LeadAiService } from '../providers/ai/lead-ai.service.js';
 import type { SearchPlan } from '../providers/ai/lead-prompts.js';
 import { QUEUES } from '../queues/queue-names.js';
-import { localDay } from '../warmup/shared/local-time.js';
+import { localDay } from '../shared/local-time.js';
 import { AuditService } from '../workspaces/audit.service.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import type { BriefStatus } from './brief.schema.js';

@@ -32,7 +32,7 @@ checks every setting at startup and stops with a list of anything missing.
 
 ### Laptop-only settings
 
-`MAIL_ALLOW_PRIVATE_HOSTS` and `MAIL_TLS_INSECURE` exist only for the local mail sandbox (docs/sandbox.md). Leave
+`MAIL_ALLOW_PRIVATE_HOSTS` and `MAIL_TLS_INSECURE` exist only for local mail tests. Leave
 both out of `.env.development` and `.env.production`, or set them to `false`. Production ignores them anyway
 (`libs/application-generic/src/mailboxes/imap/mail-host-rules.ts`): mailboxes there never reach a server on our own network and always have
 their certificate checked.

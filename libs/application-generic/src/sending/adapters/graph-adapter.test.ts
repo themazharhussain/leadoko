@@ -14,7 +14,7 @@ const email = outboundEmailSchema.parse({
   to: 'seed@example.com',
   subject: 'Lunch',
   text: 'Free Friday?',
-  headers: { 'X-Ref-Code': 'tok-1' },
+  headers: { 'List-Unsubscribe': '<mailto:u@acme.com>' },
 });
 const draft = { id: 'draft-1', conversationId: 'conv-1', internetMessageId: '<ms@acme.com>' };
 
@@ -47,8 +47,9 @@ describe('Graph adapter', () => {
       subject: 'Lunch',
       body: { contentType: 'Text', content: 'Free Friday?' },
       toRecipients: [{ emailAddress: { address: 'seed@example.com' } }],
-      internetMessageHeaders: [{ name: 'X-Ref-Code', value: 'tok-1' }],
     });
+    // Graph takes only X- headers, so the standard List-Unsubscribe header is left out rather than refused.
+    expect(bodyOf(requests[0]?.init)).not.toHaveProperty('internetMessageHeaders');
     // Immutable ids keep the stored id valid once the draft moves to Sent Items.
     expect(headerOf(requests[1], 'prefer')).toBe('IdType="ImmutableId"');
   });

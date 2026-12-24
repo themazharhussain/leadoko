@@ -10,7 +10,7 @@ Settings > Your plan and Invoices.
 - **Plans** are monthly Stripe prices whose lookup key starts with `lo_emails_` and whose metadata has
   `emails_per_month`. An admin changes a price in Stripe; the app reads it within 5 minutes (`plans.service.ts`).
   Existing customers keep what they bought until they change plan.
-- **Every campaign email counts**, the first and each follow-up. Warm-up emails never do.
+- **Every campaign email counts**, the first and each follow-up.
 - **The month runs from the day they paid** (their billing date), not the 1st. Unused emails do not carry over.
 - **Sending is allowed** during the trial, and while the subscription is `active` or `past_due` (Stripe is
   retrying the card). It stops when the trial ends, and when the subscription is `unpaid`, `canceled`,
@@ -24,11 +24,11 @@ Settings > Your plan and Invoices.
   the last retry, sending stops. **Pay now** on Your plan charges the unpaid invoice at once (`POST /billing/pay`).
 - **A bigger plan's card is declined or needs the bank's check:** the plan stays as it was (`pending_if_incomplete`);
   the app shows Stripe's decline reason at once, or opens the bank's check (3D Secure) and carries on when it passes.
-- **VAT:** Leadoko is not VAT registered yet (UK threshold £90,000 of sales in 12 months), so prices are the whole
-  price and Stripe Tax, with no UK registration, adds £0. On the day it registers: add the UK with the VAT number in
-  Stripe (Tax, Locations) and set `VAT_REGISTERED = true` in the frontend's `constants/pricing.ts`; prices then say
-  "plus VAT" and Stripe adds it. Invoices, the invoice email and the payment reminder show VAT only when Stripe charged
-  some. Payment is by card only.
+- **Tax:** Leadoko collects no sales tax, VAT or GST yet, so prices are the whole price and Stripe Tax, with no
+  registration, adds $0. On the day it registers anywhere: add that registration in Stripe (Tax, Locations) and set
+  `TAX_REGISTERED = true` in the frontend's `constants/pricing.ts`; prices then say "plus tax" and Stripe adds it where
+  it applies. Invoices, the invoice email and the payment reminder show tax only when Stripe charged some. Payment is
+  by card only.
 
 ## What talks to what
 
@@ -55,7 +55,7 @@ Endpoint: `https://api.example.com/api/v1/webhooks/stripe` (local: an ngrok addr
 | `customer.subscription.created`, `.updated`, `.deleted`                             | stores plan, status, billing dates, cancellation and card; a bigger plan in the same month adds its extra emails once                                                                                                                    |
 | `subscription_schedule.created`, `.updated`, `.released`, `.canceled`, `.completed` | a smaller plan waiting for the next billing date: stored as `nextPlan`, or cleared                                                                                                                                                       |
 | `invoice.paid`                                                                      | stores the subscription; queues the invoice email (once per invoice)                                                                                                                                                                     |
-| `invoice.upcoming`                                                                  | a few days before a renewal: re-reads the subscription, and unless it is cancelled, not active or £0, queues "Your next payment" to the owners (once per renewal), amount from a fresh preview (VAT and a waiting smaller plan included) |
+| `invoice.upcoming`                                                                  | a few days before a renewal: re-reads the subscription, and unless it is cancelled, not active or $0, queues "Your next payment" to the owners (once per renewal), amount from a fresh preview (tax and a waiting smaller plan included) |
 | `invoice.payment_failed`                                                            | stores the subscription (past_due); queues the payment-failed email (once per invoice)                                                                                                                                                   |
 | `invoice.finalized`, `invoice.payment_action_required`                              | stores the subscription                                                                                                                                                                                                                  |
 | `customer.updated`, `payment_method.attached`                                       | stores the default card                                                                                                                                                                                                                  |
@@ -88,7 +88,7 @@ the app's payment form). Billing is on when the secret key is set; the other two
 
 ## Stripe dashboard
 
-One product, Leadoko, with the monthly GBP prices (lookup keys `lo_emails_<n>_monthly`, metadata
+One product, Leadoko, with the monthly USD prices (lookup keys `lo_emails_<n>_monthly`, metadata
 `emails_per_month`). Stripe Tax on, prices exclusive of tax. Smart Retries on; after the last retry, mark the
 subscription unpaid. Stripe's own customer emails for failed payments and invoices are off: we send our own.
 Branding (logo, `#0E1B2C`, `#E3262F`) shows on the invoice PDF and the card box.

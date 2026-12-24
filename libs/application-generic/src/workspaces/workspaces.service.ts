@@ -1,7 +1,6 @@
 import { DB, type Db, isUniqueViolation } from '@leadoko/dal/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { acrossWorkspaces } from '../db/tenancy.js';
-import type { ProviderSplit } from '../warmup/plan/provider-split.js';
 import { AuditService } from './audit.service.js';
 import type { MemberRole } from './member.schema.js';
 
@@ -9,7 +8,6 @@ export type WorkspaceSummary = {
   id: string;
   name: string;
   role: MemberRole;
-  providerSplit?: ProviderSplit;
   // Paused by Leadoko staff: the app shows the customer why nothing is sending.
   paused?: boolean;
 };
@@ -91,28 +89,7 @@ export class WorkspacesService {
       id: active.id,
       name: workspace?.name ?? '',
       role: active.role,
-      providerSplit: workspace?.providerSplit ? splitShares(workspace.providerSplit) : undefined,
     };
-  }
-
-  /** The share of warm-up seeds at each provider (docs/warmup-patterns.md, Provider split), set by hand. */
-  async setProviderSplit(
-    active: ActiveWorkspace,
-    split: ProviderSplit,
-    userId: string,
-    requestId?: string
-  ): Promise<WorkspaceSummary> {
-    const providerSplit = { ...splitShares(split), source: 'manual' as const, updatedAt: new Date() };
-    await this.db.workspace.updateMany({ where: { id: active.id }, data: { providerSplit } });
-    const workspace = await this.db.workspace.findUnique({ where: { id: active.id }, select: { name: true } });
-    await this.audit.record({
-      workspaceId: active.id,
-      userId,
-      action: 'workspace.provider_split_set',
-      details: splitShares(split),
-      requestId,
-    });
-    return { id: active.id, name: workspace?.name ?? '', role: active.role, providerSplit: splitShares(split) };
   }
 
   async rename(active: ActiveWorkspace, name: string, userId: string, requestId?: string): Promise<WorkspaceSummary> {
@@ -186,8 +163,4 @@ export class WorkspacesService {
     });
     return business;
   }
-}
-
-function splitShares(split: ProviderSplit): ProviderSplit {
-  return { google: split.google, microsoft: split.microsoft, other: split.other };
 }

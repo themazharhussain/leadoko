@@ -55,7 +55,7 @@ async function* readGmail(deps: GmailReaderDeps, context: ReadContext): AsyncGen
 /**
  * The first read: inbox and spam mail since the mailbox was connected, newest first, up to what this run may read,
  * with the historyId taken before listing so mail arriving meanwhile is read next run instead of missed. One run's
- * worth only: Gmail cannot resume a search later, and the newest mail is what warm-up and replies still need.
+ * worth only: Gmail cannot resume a search later, and the newest mail is what replies still need.
  */
 async function firstReadPage(fetcher: Fetch, token: string, context: ReadContext): Promise<ReadPage> {
   const historyId = await currentHistoryId(fetcher, token);

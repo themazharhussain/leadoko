@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import AuditLogPage from '@/features/admin/audit/AuditLogPage';
+import AuditLogPage from '@/components/audit/AuditLogPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

@@ -18,9 +18,6 @@ const oauthState = z.discriminatedUnion('purpose', [
     verifier: z.string(),
     // Set when reconnecting: the person must sign in as this inbox again.
     mailboxId: z.string().optional(),
-    // Set when a super admin connects one of our own seed inboxes: the callback authorises by platform role, not
-    // workspace membership, marks the inbox as a seed, and returns to the admin Seeds page (docs/admin.md).
-    seed: z.boolean().optional(),
   }),
   // The Microsoft admin signs in first, proving their organisation and role (microsoft-org-admin.ts)...
   z.object({
@@ -29,7 +26,6 @@ const oauthState = z.discriminatedUnion('purpose', [
     workspaceId: z.string(),
     grantId: z.string(),
     verifier: z.string(),
-    seed: z.boolean().optional(),
   }),
   // ...then approves. Made only after that sign-in passed.
   z.object({
@@ -37,7 +33,6 @@ const oauthState = z.discriminatedUnion('purpose', [
     userId: z.string(),
     workspaceId: z.string(),
     grantId: z.string(),
-    seed: z.boolean().optional(),
   }),
   z.object({
     purpose: z.literal('google_admin'),

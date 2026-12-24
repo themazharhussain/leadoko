@@ -38,7 +38,7 @@ const job = (key = 'mailbox/ready|m1|u1') => ({
   key,
   name: 'mailbox/ready',
   to: 'anna@acme.com',
-  values: { mailbox_email: 'anna@acme.com', health_score: '98', inbox_rate: '97' },
+  values: { mailbox_email: 'anna@acme.com' },
 });
 
 describe('SystemEmailSender', () => {
@@ -49,7 +49,7 @@ describe('SystemEmailSender', () => {
     expect(await sender.send(job())).toBe('already_sent');
     expect(await sender.send(job())).toBe('already_sent');
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.subject).toBe('anna@acme.com is ready to fly');
+    expect(sent[0]?.subject).toBe('anna@acme.com is ready to send');
   });
 
   it('sends a different key: another mailbox or another person is another email', async () => {

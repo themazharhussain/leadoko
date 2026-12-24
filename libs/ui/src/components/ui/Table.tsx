@@ -40,14 +40,18 @@ export type TableProps<T> = {
 };
 
 const DENSITY = {
-  roomy: { cell: 'h-[72px] px-5 text-base', head: 'px-5 py-3 text-[13px]' },
+  roomy: { cell: 'h-[68px] px-5 text-[15px]', head: 'px-5 py-3 text-[13px]' },
   dense: {
-    cell: 'h-[58px] px-[18px] text-[15.5px]',
-    head: 'px-[18px] py-[13px] text-[13px] uppercase tracking-[0.08em]',
+    cell: 'h-[52px] px-[18px] text-sm',
+    head: 'px-[18px] py-3 text-xs uppercase tracking-[0.06em]',
   },
 } as const;
 
 const WIDE_ONLY = 'max-[760px]:hidden';
+
+/** Muted heading cells that stay under the top bar while the rows scroll. */
+const HEAD_CELL =
+  'sticky top-[var(--sticky-top,0px)] z-[2] whitespace-nowrap border-line border-b bg-field font-medium text-muted first:rounded-tl-2xl last:rounded-tr-2xl';
 
 /** The one table. Takes plain columns and rows; the page decides what goes in each cell. */
 export default function Table<T>({
@@ -64,13 +68,14 @@ export default function Table<T>({
   const columns = allColumns.filter((column) => !column.showIf || rows.some(column.showIf));
 
   return (
-    <div className="overflow-x-auto">
+    // Sideways scroll only on phones: a scrolling box would stop the header sticking to the top of the page.
+    <div className="max-[760px]:overflow-x-auto min-[761px]:overflow-x-clip">
       <table className="w-full border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead className={hideHeader ? 'sr-only' : undefined}>
-          <tr className="border-line border-b">
+          <tr>
             {ticks ? (
-              <th scope="col" className="w-14 pl-[18px]">
+              <th scope="col" className={cn('w-14 pl-[18px]', HEAD_CELL)}>
                 <Checkbox
                   aria-label="Tick every row on this page"
                   checked={ticks.pageState === 'all'}
@@ -84,7 +89,8 @@ export default function Table<T>({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  'whitespace-nowrap text-left font-bold text-muted',
+                  'text-left',
+                  HEAD_CELL,
                   styles.head,
                   column.align === 'right' && 'text-right',
                   column.wideOnly && WIDE_ONLY
@@ -93,7 +99,7 @@ export default function Table<T>({
                 {column.header}
               </th>
             ))}
-            {onOpen ? <th aria-hidden className="w-10" /> : null}
+            {onOpen ? <th aria-hidden className={cn('w-10', HEAD_CELL)} /> : null}
           </tr>
         </thead>
         <tbody>
@@ -104,9 +110,8 @@ export default function Table<T>({
               <tr
                 key={id}
                 className={cn(
-                  'relative border-line border-b last:border-b-0',
-                  onOpen && 'hover:bg-hover',
-                  ticked && 'bg-welcome'
+                  'relative border-line border-b transition-colors last:border-b-0 hover:bg-hover',
+                  ticked && 'bg-info hover:bg-info'
                 )}
               >
                 {ticks ? (
@@ -120,7 +125,7 @@ export default function Table<T>({
                     className={cn(
                       'max-w-[320px] align-middle',
                       styles.cell,
-                      column.align === 'right' && 'text-right tabular-nums',
+                      column.align === 'right' && 'text-right font-mono tabular-nums',
                       column.wideOnly && WIDE_ONLY
                     )}
                   >
@@ -164,7 +169,7 @@ type CellTextProps = { title: ReactNode; detail?: ReactNode };
 export function CellText({ title, detail }: CellTextProps) {
   return (
     <span className="grid min-w-0 gap-0.5 leading-tight">
-      <b className="truncate">{title}</b>
+      <b className="truncate font-semibold">{title}</b>
       {detail ? <span className="truncate text-[0.875em] text-muted">{detail}</span> : null}
     </span>
   );

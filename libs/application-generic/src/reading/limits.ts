@@ -4,7 +4,7 @@ const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 
-// warmup.md §7 "Replies (checked every 15 minutes)"; leadoko-schema.html, mailbox.poll "scheduler, every 15 min".
+// docs/reading.md: replies are checked every 15 minutes (mailbox.poll, scheduler).
 export const READ_EVERY_MS = 15 * MINUTE_MS;
 // docs/reading.md, Jobs: each mailbox's check starts at a random point in the first third of its slot, so thousands
 // of mailboxes never hit the providers in the same second.
@@ -20,8 +20,7 @@ export const READER_CONCURRENCY = 4;
 export const READ_MAX_MESSAGES_PER_RUN = 200;
 export const READ_MAX_RUN_MS = 2 * MINUTE_MS;
 // docs/reading.md, Markers: a folder's first read starts when the mailbox was connected, never further back than
-// this. It matches the delivery check's 48-hour look-back (warm-up pattern-limits), past which a warm-up email found
-// late no longer changes anyone's inbox rate, and keeps a long-connected mailbox from reading its history.
+// this. This keeps a long-connected mailbox from reading its history.
 export const FIRST_READ_LOOK_BACK_MS = 48 * HOUR_MS;
 // Messages asked for per provider page (Gmail history, Graph delta, an IMAP UID range).
 export const READ_PAGE_SIZE = 50;
@@ -39,9 +38,6 @@ export const EXCERPT_FETCH_MAX_BYTES = 16 * 1024;
 export const BOUNCE_SCAN_MAX_BYTES = 64 * 1024;
 // A bounce quotes a handful of ids; a body with more is not a bounce we can trust.
 export const BOUNCE_SCAN_MAX_IDS = 50;
-
-// warmup_messages keep 90 days (libs/application-generic/src/warmup/warmup-message.schema.ts); the seed's record of receiving one goes too.
-export const WARMUP_INBOUND_KEEP_DAYS = 90;
 
 // docs/reading.md, Bounce cause: Claude is asked at most this many times a day across the platform. Past it the
 // word-list cause stands, so a bounce storm costs nothing extra (Haiku: about $0.0001 a question).

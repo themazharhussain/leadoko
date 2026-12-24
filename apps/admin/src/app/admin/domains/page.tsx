@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import AdminDomainsPage from '@/features/admin/domains/AdminDomainsPage';
+import AdminDomainsPage from '@/components/domains/AdminDomainsPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

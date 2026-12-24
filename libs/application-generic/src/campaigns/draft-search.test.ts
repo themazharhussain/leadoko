@@ -37,6 +37,11 @@ describe('tidySearch', () => {
     expect(fromPlace.cities).toEqual(regionCities('Scotland'));
   });
 
+  it('never assumes a country for a city that is not a known region', () => {
+    expect(tidySearch(filters({ cities: ['Austin'] }), 'plumbers in Austin').countries).toEqual([]);
+    expect(tidySearch(filters({ cities: ['Lagos'], countries: ['NG'] }), 'x').countries).toEqual(['NG']);
+  });
+
   it('gives the same search for the same filters every time', () => {
     const raw = filters({ industries: ['Restaurants'], keywords: ['Vegan Cafe', 'vegan'], cities: ['Bristol'] });
     expect(tidySearch(raw, 'vegan cafés')).toEqual(tidySearch(raw, 'vegan cafés'));

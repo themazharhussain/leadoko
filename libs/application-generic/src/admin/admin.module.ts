@@ -18,13 +18,9 @@ import { AdminJobsService } from './admin-jobs.service.js';
 import { AdminLookups } from './admin-lookups.js';
 import { AdminOpsController } from './admin-ops.controller.js';
 import { AdminRecordsService } from './admin-records.service.js';
-import { AdminSeedZapmailService } from './admin-seed-zapmail.service.js';
-import { AdminSeedsController } from './admin-seeds.controller.js';
-import { AdminSeedsService } from './admin-seeds.service.js';
 import { AdminStaffController } from './admin-staff.controller.js';
 import { AdminWorkspaceFactsService } from './admin-workspace-facts.service.js';
 import { AdminWorkspacesService } from './admin-workspaces.service.js';
-import { SeedLoadService } from './seed-load.service.js';
 import { SuperAdminGuard } from './super-admin.guard.js';
 
 /** Platform staff routes under /admin (docs/admin.md). Api process only. */
@@ -44,7 +40,6 @@ import { SuperAdminGuard } from './super-admin.guard.js';
     AdminAccessController,
     AdminOpsController,
     AdminStaffController,
-    AdminSeedsController,
   ],
   providers: [
     AdminLookups,
@@ -57,9 +52,6 @@ import { SuperAdminGuard } from './super-admin.guard.js';
     AdminCampaignsService,
     AdminCreditsService,
     AdminJobsService,
-    SeedLoadService,
-    AdminSeedsService,
-    AdminSeedZapmailService,
     SuperAdminGuard,
   ],
 })

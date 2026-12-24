@@ -98,14 +98,11 @@ model Workspace {
   timezone             String   @default("Europe/London")
   leadMode             String   @default("auto")
   createdBy            String
-  /// [ProviderSplitState]
-  providerSplit        Json?
   sell                 String?
   sendPlanPerDay       Int?
   /// [WorkspacePause]
   pause                Json?
   weeklySummarySentFor String?
-  system               Boolean?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
@@ -182,7 +179,6 @@ model Domain {
   provider           String
   /// [DnsStatus]
   dns                Json      @default("{\"state\":\"unknown\",\"spf\":false,\"dkim\":false,\"dkimSelectors\":[],\"dmarc\":false,\"mx\":false,\"problems\":[]}")
-  ageingUntil        DateTime?
   blocklists         String[]  @default([])
   blocklistCheckedAt DateTime?
   createdAt          DateTime  @default(now())
@@ -208,17 +204,11 @@ model Mailbox {
   secretSealed          String?
   /// [MailServer]
   server                Json?
-  status                String    @default("connected")
-  /// [WarmupState]
-  warmup                Json      @default("{\"day\":0,\"target\":0,\"mode\":\"normal\"}")
-  inboxRate7d           Float?
-  /// [InboxRates]
-  inboxRate7dByProvider Json?
+  status                String    @default("ready")
+  readyAt               DateTime?
   /// [MailboxHealth]
   health                Json?
   dailyLimit            Int       @default(0)
-  /// [SeedProfile]
-  seedProfile           Json?
   /// [SyncMarker]
   sync                  Json      @default("{}")
   authFailingSince      DateTime?
@@ -276,93 +266,6 @@ model MailboxImport {
   @@map("mailbox_imports")
 }
 
-// ---------------------------------------------------------------- warm-up
-
-// Shared across workspaces: the warm-up library.
-model WarmupConversation {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  topic       String
-  /// [ConversationTurn[]]
-  turns       Json
-  checked     Boolean   @default(false)
-  usedCount   Int       @default(0)
-  spamCount   Int       @default(0)
-  retiredAt   DateTime?
-  theme       String?
-  reviewState String?
-  /// [ConversationReview]
-  review      Json?
-  batchSlot   String?
-  subjectKey  String?   @unique
-  openingKey  String?   @unique
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@index([checked, usedCount])
-  @@index([batchSlot, reviewState])
-  @@map("warmup_conversations")
-}
-
-model WarmupMessage {
-  id             String    @id @default(uuid(7)) @db.Uuid
-  workspaceId    String    @db.Uuid
-  fromMailboxId  String    @db.Uuid
-  seedMailboxId  String    @db.Uuid
-  token          String    @unique
-  conversationId String    @db.Uuid
-  turn           Int
-  messageId      String?
-  threadId       String?
-  // Deleted by the worker's cleanup 90 days after this.
-  sentAt         DateTime
-  placement      String?
-  rescued        Boolean   @default(false)
-  rescuedAt      DateTime?
-  openedAt       DateTime?
-  repliedAt      DateTime?
-  dayKey         String?
-  topic          String?
-  folderName     String?
-  deleteAt       DateTime?
-  deletedAt      DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-
-  @@index([workspaceId, fromMailboxId, sentAt(sort: Desc)])
-  @@index([seedMailboxId, sentAt(sort: Desc)])
-  @@index([fromMailboxId, dayKey])
-  @@index([seedMailboxId, deleteAt])
-  @@index([conversationId, sentAt(sort: Desc)])
-  @@index([fromMailboxId, sentAt(sort: Desc)])
-  @@index([sentAt])
-  @@map("warmup_messages")
-}
-
-// Shared: one row per Claude batch that writes or reviews warm-up conversations.
-model WarmupLibraryBatch {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  slot         String    @unique
-  kind         String
-  state        String
-  batchId      String?
-  requested    Int
-  startedAt    DateTime
-  kept         Int?
-  rejected     Int?
-  /// [LibraryBatchReason[]]
-  reasons      Json?
-  inputTokens  Int?
-  outputTokens Int?
-  failure      String?
-  finishedAt   DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-
-  @@index([state, kind])
-  @@index([kind, startedAt(sort: Desc)])
-  @@map("warmup_library_batches")
-}
-
 // ---------------------------------------------------------------- health
 
 model MailboxDay {
@@ -370,15 +273,9 @@ model MailboxDay {
   workspaceId  String   @db.Uuid
   mailboxId    String   @db.Uuid
   day          String
-  warmupSent   Int      @default(0)
-  warmupInbox  Int      @default(0)
-  warmupSpam   Int      @default(0)
-  seedReplies  Int      @default(0)
   campaignSent Int      @default(0)
   bounces      Int      @default(0)
   complaints   Int      @default(0)
-  /// [PlacementByProvider]
-  byProvider   Json     @default("{}")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -474,13 +371,8 @@ model InboundMessage {
   outboundId        String?   @db.Uuid
   outboundKey       String?
   matchedMessageId  String?
-  warmupToken       String?
   imapFolder        String?
   imapUid           Int?
-  /// [SeedPlanRecord]
-  seedPlan          Json?
-  /// [SeedActionsRecord]
-  seedActions       Json?
   announcedAt       DateTime?
   handledAt         DateTime?
   handledBy         String?

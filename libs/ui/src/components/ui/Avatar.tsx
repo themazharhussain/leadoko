@@ -13,8 +13,8 @@ export default function Avatar({ name, tone = 'neutral' }: AvatarProps) {
     <span
       aria-hidden
       className={cn(
-        'grid size-10 shrink-0 place-items-center rounded-full font-bold font-heading text-[15px] leading-none max-[760px]:size-12 max-[760px]:text-lg',
-        tone === 'hot' ? 'bg-red-soft text-red-ink' : 'bg-hover text-muted'
+        'grid size-10 shrink-0 place-items-center rounded-full font-heading font-semibold text-sm leading-none',
+        tone === 'hot' ? 'bg-brand-soft text-brand-strong' : 'bg-hover text-muted'
       )}
     >
       {initials(name)}

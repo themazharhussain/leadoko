@@ -66,7 +66,7 @@ export class AdminWorkspaceFactsService {
           {
             domain: firstDomain.get(id) ?? null,
             state: workspace.paused ? 'paused' : account ? planState(account, now) : 'trial',
-            plan: onTrial ? 'Free trial' : `${(account?.emailsPerMonth ?? 0).toLocaleString('en-GB')} emails`,
+            plan: onTrial ? 'Free trial' : `${(account?.emailsPerMonth ?? 0).toLocaleString('en-US')} emails`,
             emailsThisMonth: row ? row.allowance - row.remaining : 0,
             emailLimit: limit,
             interested: interestedOf.get(id) ?? 0,

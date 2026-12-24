@@ -1,13 +1,12 @@
 import { DB, type Db, jsonMerged, jsonText, Prisma } from '@leadoko/dal/db';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AdminLookups } from '../admin/admin-lookups.js';
+import type { Brakes } from '../health/brakes.js';
 import { EmailOutbox } from '../notify/email-outbox.js';
 import { displayNameOrFallback } from '../text/display-name.js';
-import type { Brakes } from '../warmup/plan/brakes.js';
 import { healthAdvice, healthChangeWords, healthEventFor, healthKey } from './health-transition.js';
-import { MailboxDaysService } from './mailbox-days.service.js';
 
-// Stores the brakes' verdict on a mailbox and tells the customer about every change (docs/warmup-patterns.md,
+// Stores the brakes' verdict on a mailbox and tells the customer about every change (docs/outreach.md,
 // Health: alerts). The change is claimed with one conditional update on the stored key, so two runs of the same
 // evaluation record one event and send one email.
 
@@ -21,9 +20,9 @@ export type HealthInbox = {
 
 // The start of each health email's subject; the inbox's address follows.
 const HEALTH_SUBJECTS: Record<NonNullable<ReturnType<typeof healthEventFor>>, string> = {
-  paused: 'Warm-up paused for',
-  slowed: 'Warm-up slowed for',
-  recovered: 'Warm-up back to normal for',
+  paused: 'Sending paused for',
+  slowed: 'Sending slowed for',
+  recovered: 'Sending back to normal for',
 };
 
 @Injectable()
@@ -32,7 +31,6 @@ export class HealthStateService {
 
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly days: MailboxDaysService,
     private readonly lookups: AdminLookups,
     private readonly outbox: EmailOutbox
   ) {}
@@ -58,24 +56,16 @@ export class HealthStateService {
   async apply(inbox: HealthInbox, brakes: Brakes, now: Date): Promise<void> {
     const standing = { band: brakes.band, state: brakes.state };
     const key = healthKey(standing);
-    const rates = await this.days.inboxRates7d(inbox.workspaceId, inbox.id, now);
     const health: Record<string, unknown> = {
       band: brakes.band,
       key,
       coldFactor: brakes.coldFactor,
       checkedAt: now,
     };
-    const warmup: Record<string, unknown> = {
-      health: brakes.state,
-      mode: brakes.recovery ? 'recovery' : 'normal',
-    };
     const unsetHealth: string[] = [];
-    const unsetWarmup: string[] = [];
     const optional: [Record<string, unknown>, string[], string, unknown][] = [
-      [health, unsetHealth, 'spamRate7d', brakes.spamRate],
       [health, unsetHealth, 'bounceRate30d', brakes.bounceRate],
       [health, unsetHealth, 'reason', brakes.reason],
-      [warmup, unsetWarmup, 'healthReason', brakes.reason],
       [health, unsetHealth, 'heldUntil', brakes.heldUntil],
       [health, unsetHealth, 'restUntil', brakes.restUntil],
     ];
@@ -83,12 +73,10 @@ export class HealthStateService {
       if (value === null || value === undefined) unset.push(field);
       else set[field] = value;
     }
-    // One UPDATE for the whole verdict, so a reader never sees the new band with the old warm-up state.
+    // One UPDATE for the whole verdict, so a reader never sees half of it.
     const write = (condition = Prisma.empty) =>
       this.db.$executeRaw`UPDATE "mailboxes"
-        SET ${jsonMerged('health', health, unsetHealth)}, ${jsonMerged('warmup', warmup, unsetWarmup)},
-          "inboxRate7d" = ${brakes.inboxRate ?? null}::double precision,
-          "inboxRate7dByProvider" = ${JSON.stringify(rates)}::jsonb, "updatedAt" = now()
+        SET ${jsonMerged('health', health, unsetHealth)}, "updatedAt" = now()
         WHERE "id" = ${inbox.id}::uuid AND "workspaceId" = ${inbox.workspaceId}::uuid${condition}`;
 
     const type = healthEventFor(inbox.health?.key ?? undefined, standing);

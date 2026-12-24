@@ -24,7 +24,7 @@ export function outboundKey(key: OutboundKey): string {
   return `${PREFIX}:${key.campaignId}:${key.leadId}:${key.step}`;
 }
 
-/** The ids inside a campaign key, or null for a warm-up or test key. */
+/** The ids inside a campaign key, or null for a test key. */
 export function parseOutboundKey(key: string): OutboundKey | null {
   const [prefix, campaignId, leadId, step] = key.split(':');
   if (prefix !== PREFIX || !campaignId || !leadId || step === undefined) return null;

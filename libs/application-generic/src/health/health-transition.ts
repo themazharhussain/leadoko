@@ -1,7 +1,7 @@
-import type { Brakes, HealthBand, HealthReason } from '../warmup/plan/brakes.js';
+import type { Brakes, HealthBand, HealthReason } from '../health/brakes.js';
 import type { HEALTH_EVENT_TYPES } from './health-event.schema.js';
 
-// What changed for the customer when the brakes gave a new verdict (docs/warmup-patterns.md, Health: alerts). Pure:
+// What changed for the customer when the brakes gave a new verdict (docs/outreach.md, Health: alerts). Pure:
 // the service stores and emails what this decides.
 
 export type HealthEventType = (typeof HEALTH_EVENT_TYPES)[number];
@@ -25,8 +25,6 @@ export function healthEventFor(priorKey: string | undefined, next: HealthStandin
 
 // Plain words for each reason, for the email and the dashboard. No marketing, no em dashes.
 const REASON_WORDS: Record<HealthReason, string> = {
-  spam_landing: 'too much of its warm-up mail is landing in spam',
-  inbox_rate_low: 'too little of its warm-up mail is reaching the inbox',
   bounces_high: 'too many of the emails it sent have bounced',
   blocklisted: 'its sending domain is on a blocklist',
   dns_broken: 'its sending domain has had broken SPF or DMARC records for 3 days',
@@ -34,8 +32,7 @@ const REASON_WORDS: Record<HealthReason, string> = {
 
 const STANDING_WORDS: Record<HealthBand, string> = {
   healthy: 'running normally',
-  watch: 'being watched: warm-up continues as before and our seed inboxes are helping it more',
-  throttled: 'slowed to half volume, with longer gaps between emails',
+  throttled: 'slowed to half volume',
   quarantined: 'paused for 7 days',
   blocked: 'paused for 30 days',
 };
@@ -46,7 +43,7 @@ export function healthChangeWords(next: HealthStanding, reason?: HealthReason): 
   const held = next.band === 'quarantined' || next.band === 'blocked';
   const standing = next.state === 'paused' && !held ? 'paused' : STANDING_WORDS[next.band];
   const because = reason ? ` because ${REASON_WORDS[reason]}` : '';
-  return `Warm-up for this inbox is now ${standing}${because}.`;
+  return `Sending from this inbox is now ${standing}${because}.`;
 }
 
 // What the customer can do about it, when there is something.
@@ -54,7 +51,7 @@ const ADVICE: Partial<Record<HealthReason, string>> = {
   dns_broken:
     'Fix the records on the Domains page. Sending starts again on its own once a daily check finds them passing.',
   bounces_high:
-    'Check the addresses this inbox has been sending to. Warm-up starts again at half volume when the pause ends.',
+    'Check the addresses this inbox has been sending to. Sending starts again at half volume when the pause ends.',
 };
 
 // We do not check blocklists ourselves (docs/connect.md, Blocklists), so a bounce that names one sends the owner to look.

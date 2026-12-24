@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import AlertsPage from '@/features/admin/alerts/AlertsPage';
+import AlertsPage from '@/components/alerts/AlertsPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

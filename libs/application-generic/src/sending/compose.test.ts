@@ -42,13 +42,15 @@ describe('outboundEmailSchema', () => {
   const base = { to: 'bob@example.com', subject: 'Hello', text: 'Hi Bob' };
 
   it('accepts an allowed extra header', () => {
-    expect(outboundEmailSchema.safeParse({ ...base, headers: { 'X-Ref-Code': 'abc123' } }).success).toBe(true);
+    expect(
+      outboundEmailSchema.safeParse({ ...base, headers: { 'List-Unsubscribe': '<mailto:u@acme.com>' } }).success
+    ).toBe(true);
   });
 
   it.each([
     ['a header not on the allow-list', { headers: { 'X-Mailer': 'x' } }],
     ['a standard header', { headers: { Bcc: 'spy@example.com' } }],
-    ['a header value that adds a line', { headers: { 'X-Ref-Code': 'abc\r\nBcc: spy@example.com' } }],
+    ['a header value that adds a line', { headers: { 'List-Unsubscribe': 'abc\r\nBcc: spy@example.com' } }],
     ['a subject that adds a line', { subject: 'Hi\r\nBcc: spy@example.com' }],
     ['a parent id that is not a Message-ID', { replyTo: { parentMessageId: 'abc' } }],
   ])('refuses %s', (_case, change) => {
@@ -64,7 +66,7 @@ describe('buildRawMessage', () => {
       subject: 'Lunch',
       text: 'Sounds good',
       replyTo: { parentMessageId: parent, references: ['<first@acme.com>'] },
-      headers: { 'X-Ref-Code': 'tok-1' },
+      headers: { 'List-Unsubscribe': '<mailto:u@acme.com>' },
     });
     const raw = (await buildRawMessage('jane@acme.com', email, '<mine@acme.com>')).toString();
 
@@ -73,7 +75,7 @@ describe('buildRawMessage', () => {
     expect(raw).toContain(`References: <first@acme.com> ${parent}`);
     expect(raw).toContain('Subject: Re: Lunch');
     expect(raw).toContain('From: Jane Cooper <jane@acme.com>');
-    expect(raw).toContain('X-Ref-Code: tok-1');
+    expect(raw).toContain('List-Unsubscribe: <mailto:u@acme.com>');
     expect(raw).not.toMatch(/X-Mailer/i);
   });
 

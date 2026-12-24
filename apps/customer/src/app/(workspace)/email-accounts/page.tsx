@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import EmailAccountsPage from '@/features/workspace/mailboxes/EmailAccountsPage';
+import EmailAccountsPage from '@/components/mailboxes/EmailAccountsPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

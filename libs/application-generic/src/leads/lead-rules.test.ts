@@ -6,7 +6,6 @@ describe('stop rules', () => {
     expect(stopFor('reply')).toEqual({ status: 'replied', reason: 'replied' });
     expect(stopFor('bounce')).toEqual({ status: 'bounced', reason: 'bounced' });
     expect(stopFor('auto_reply')).toBeNull();
-    expect(stopFor('warmup_received')).toBeNull();
   });
 
   it('only a dead address goes on the do-not-email list', () => {

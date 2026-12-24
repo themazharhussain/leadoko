@@ -62,7 +62,7 @@ export class BillingService {
             lookupKey: account.lookupKey ?? '',
             emailsPerMonth: account.emailsPerMonth ?? 0,
             amountMinor: account.amountMinor ?? 0,
-            currency: account.currency ?? 'gbp',
+            currency: account.currency ?? 'usd',
           }
         : null,
       usage: {
@@ -134,7 +134,7 @@ export class BillingService {
       mode: 'setup',
       allowed_payment_method_types: ['card'],
       customer: account.stripeCustomerId,
-      currency: account.currency ?? 'gbp',
+      currency: account.currency ?? 'usd',
       metadata: { workspaceId: workspace.id },
       setup_intent_data: { metadata: { workspaceId: workspace.id } },
       return_url: `${this.webUrl()}/settings?card={CHECKOUT_SESSION_ID}`,

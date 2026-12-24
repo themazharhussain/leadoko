@@ -52,8 +52,6 @@ export class AdminCreditsService {
       hunter,
       millionverifier: verifier,
       claude: { balance: null, balanceMissing: 'not_offered' },
-      // The wallet is money, not a count of credits, so it gets its own view.
-      zapmail: { balance: null, balanceMissing: this.config.ZAPMAIL_API_KEY ? 'unavailable' : 'not_set_up' },
     };
     return {
       monthStart,

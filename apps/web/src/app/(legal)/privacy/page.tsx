@@ -1,6 +1,6 @@
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { pageMetadata } from '@leadoko/ui/utils/seo';
-import PrivacyContent from '@/features/legal/content/PrivacyContent';
+import PrivacyContent from '@/components/legal/content/PrivacyContent';
 
 export const metadata = pageMetadata({
   title: 'Privacy policy',

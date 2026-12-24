@@ -1,4 +1,4 @@
-import { localDay } from '@leadoko/application-generic/warmup/shared/local-time';
+import { localDay } from '@leadoko/application-generic/shared/local-time';
 import { describe, expect, it } from 'vitest';
 import { morningDue } from './lead-jobs.js';
 
@@ -14,11 +14,9 @@ describe('morningDue', () => {
     expect(morningDue(localDay(later, london), later, '2026-11-03', london)).toBe(false);
   });
 
-  it('skips weekends and UK bank holidays, and follows the workspace timezone', () => {
+  it('skips weekends, and follows the workspace timezone', () => {
     const saturday = at('2026-11-07T10:00:00Z');
     expect(morningDue(localDay(saturday, london), saturday, undefined, london)).toBe(false);
-    const christmas = at('2026-12-25T10:00:00Z');
-    expect(morningDue(localDay(christmas, london), christmas, undefined, london)).toBe(false);
     // 08:30 in Sydney is still the evening before in London.
     const sydney = 'Australia/Sydney';
     const sydneyMorning = at('2026-11-02T21:30:00Z');

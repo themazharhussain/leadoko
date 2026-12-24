@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import WorkspacesPage from '@/features/admin/workspaces/WorkspacesPage';
+import WorkspacesPage from '@/components/workspaces/WorkspacesPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

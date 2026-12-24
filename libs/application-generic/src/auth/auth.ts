@@ -136,7 +136,7 @@ async function queueWelcome(
 ) {
   try {
     const firstName = displayNameOrFallback(user.name.split(' ')[0], 'person', 'there');
-    const values = { first_name: firstName, free_emails: TRIAL_EMAILS.toLocaleString('en-GB') };
+    const values = { first_name: firstName, free_emails: TRIAL_EMAILS.toLocaleString('en-US') };
     // Keyed by the new account, so one person is welcomed once.
     await outbox.queueEmail('account/welcome', user.email, values, [user.id]);
   } catch (error) {

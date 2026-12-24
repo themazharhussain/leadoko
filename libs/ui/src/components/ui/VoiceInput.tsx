@@ -64,13 +64,13 @@ export default function VoiceInput({
               ? 'right-2.5 bottom-2.5 size-[50px] bg-hover text-ink'
               : 'top-1/2 right-1.5 size-[42px] -translate-y-1/2 text-muted',
             speech.listening &&
-              "bg-red-soft text-red after:absolute after:inset-1 after:animate-[mic-pulse_1.2s_ease-out_infinite] after:rounded-full after:border-2 after:border-red after:content-['']"
+              "bg-brand-soft text-brand after:absolute after:inset-1 after:animate-[mic-pulse_1.2s_ease-out_infinite] after:rounded-full after:border-2 after:border-brand after:content-['']"
           )}
         >
           <MicIcon className={cn('stroke-[1.8]', multiline ? 'size-6' : 'size-[21px]')} />
         </button>
       </div>
-      <span id={statusId} aria-live="polite" className="mt-2 block font-bold text-red-ink text-sm empty:hidden">
+      <span id={statusId} aria-live="polite" className="mt-2 block font-bold text-brand-strong text-sm empty:hidden">
         {speech.status}
       </span>
     </div>

@@ -1,30 +1,19 @@
 // The shapes of the jsonb columns, named in schema.prisma with `/// [TypeName]`. prisma-json-types-generator puts
-// them on the generated client, so `mailbox.warmup.day` is typed. Dates inside these objects are stored as ISO
+// them on the generated client, so `mailbox.health.band` is typed. Dates inside these objects are stored as ISO
 // strings and turned back into Date objects on every read (json-dates.ts), so the types say Date.
 
-type HealthBand = 'healthy' | 'watch' | 'throttled' | 'quarantined' | 'blocked';
-type HealthReason = 'inbox_rate_low' | 'spam_landing' | 'bounces_high' | 'blocklisted' | 'dns_broken';
+type HealthBand = 'healthy' | 'throttled' | 'quarantined' | 'blocked';
+type HealthReason = 'bounces_high' | 'blocklisted' | 'dns_broken';
 type Security = 'tls' | 'starttls';
-type SeedAction = 'rescue' | 'read' | 'file' | 'important' | 'star' | 'bin';
-type SeedActionResult = 'done' | 'already_done' | 'not_found' | 'failed' | 'skipped';
-type MailboxStatus = 'connected' | 'ageing' | 'testing' | 'warming' | 'ready' | 'paused' | 'reconnect';
+type MailboxStatus = 'ready' | 'paused' | 'reconnect';
 type ImportRowResult = 'queued' | 'connected' | 'updated' | 'failed' | 'needs_sign_in' | 'unsupported' | 'duplicate';
-type PlacementVerdict = 'healthy' | 'fair' | 'damaged' | 'unknown';
 type Verification = 'valid' | 'risky' | 'invalid' | 'unknown';
 type WebsiteState = 'live' | 'blocked' | 'parked' | 'dead';
-type PlacementCountShape = { inbox: number; tab: number; spam: number; missing: number };
 
 declare global {
   // biome-ignore lint/style/noNamespace: prisma-json-types-generator reads the types from this global namespace.
   namespace PrismaJson {
     // ---- workspaces
-    type ProviderSplitState = {
-      google: number;
-      microsoft: number;
-      other: number;
-      source: 'leads' | 'manual';
-      updatedAt: Date;
-    };
     type WorkspacePause = { at: Date; by: string; reason: string };
     // Small, non-secret details only, e.g. { from: "Acme", to: "Acme Ltd" }.
     type AuditDetails = Record<string, unknown>;
@@ -53,38 +42,16 @@ declare global {
       smtpUsername?: string;
       preset?: string;
     };
-    type PlacementTestState = {
-      startedAt: Date;
-      daysPlanned: number;
-      finishedAt?: Date;
-      verdict?: PlacementVerdict;
-      inboxRate?: number;
-    };
-    type WarmupState = {
-      startedAt?: Date;
-      day: number;
-      target: number;
-      mode: 'normal' | 'recovery';
-      recoveryUntil?: Date;
-      readyAt?: Date;
-      test?: PlacementTestState;
-      frozenUntil?: Date;
-      plannedDay?: string;
-      health?: 'normal' | 'slow' | 'paused';
-      healthReason?: string;
-    };
     type MailboxHealth = {
       band: HealthBand;
       key?: string;
       reason?: HealthReason;
-      spamRate7d?: number;
       bounceRate30d?: number;
       coldFactor: number;
       heldUntil?: Date;
       restUntil?: Date;
       checkedAt?: Date;
     };
-    type InboxRates = Partial<Record<'google' | 'microsoft' | 'yahoo' | 'other', number>>;
     type ImapFolderMarker = { path: string; uidValidity: string; uidNext: number };
     type SyncMarker = {
       gmailHistoryId?: string;
@@ -96,7 +63,6 @@ declare global {
       imapJunk?: ImapFolderMarker;
       lastSyncedAt?: Date;
     };
-    type SeedProfile = { activity: number; replyRate: number };
     type MailboxSignature = {
       html: string;
       text: string;
@@ -118,30 +84,6 @@ declare global {
       reason?: string;
       mailboxId?: string;
     };
-
-    // ---- warm-up and health
-    type ConversationTurn = { subject: string; body: string };
-    type ConversationReview = {
-      tooPushy: number;
-      readsAsTemplate: number;
-      naturalness: string;
-      confidence: number;
-      reason?: string;
-    };
-    type LibraryBatchReason = { reason: string; count: number };
-    type PlacementCount = PlacementCountShape;
-    type PlacementByProvider = Partial<Record<'google' | 'microsoft' | 'yahoo' | 'other', PlacementCountShape>>;
-
-    // ---- reading
-    type PlannedSeedAction = { action: SeedAction; at: Date };
-    type SeedPlanRecord = {
-      neglected?: boolean;
-      ignored?: boolean;
-      actions: PlannedSeedAction[];
-      plannedAt: Date;
-    };
-    type SeedActionOutcome = { result: SeedActionResult; at: Date };
-    type SeedActionsRecord = Partial<Record<SeedAction, SeedActionOutcome>>;
 
     // ---- campaigns and templates
     type CampaignStepVersion = { subject: string; body: string };

@@ -65,7 +65,7 @@ function NavList({
           className={cn('grid gap-1', phone === 'tabs' && 'max-[760px]:flex max-[760px]:flex-1 max-[760px]:gap-0.5')}
         >
           {section.title ? (
-            <span className="eyebrow px-3 pt-4 pb-1.5 font-body text-muted text-xs">{section.title}</span>
+            <span className="px-3 pt-4 pb-1.5 font-medium text-muted text-xs">{section.title}</span>
           ) : null}
           {section.items.map((item) => {
             const current = isCurrent(item, pathname);
@@ -77,13 +77,21 @@ function NavList({
                 onClick={onNavigate}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[46px] items-center gap-2.5 whitespace-nowrap rounded-full px-4 font-bold no-underline',
-                  current ? 'bg-ink text-canvas' : 'text-muted hover:bg-hover hover:text-ink',
+                  'flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 font-medium text-[15px] no-underline transition-colors',
+                  current ? 'bg-brand-soft text-brand-strong' : 'text-muted hover:bg-hover hover:text-ink',
                   phone === 'tabs' &&
                     'max-[760px]:min-h-10 max-[760px]:flex-auto max-[760px]:justify-center max-[760px]:gap-[5px] max-[760px]:px-2 max-[760px]:text-[13px]'
                 )}
               >
-                {Icon ? <Icon className="size-5 stroke-[1.8]" /> : null}
+                {Icon ? (
+                  <Icon
+                    className={cn(
+                      'size-[18px] stroke-[1.8]',
+                      current ? 'text-brand' : 'text-muted',
+                      phone === 'tabs' && 'max-[760px]:hidden'
+                    )}
+                  />
+                ) : null}
                 {item.label}
                 {item.badge ? (
                   <span className={cn('ml-auto', phone === 'tabs' && 'max-[760px]:ml-0')}>{item.badge}</span>
@@ -98,7 +106,7 @@ function NavList({
 }
 
 type NavBadgeProps = {
-  /** `hot` (kite red) for good news, `attention` (amber) for something to fix. */
+  /** `hot` (brand violet) for good news, `attention` (amber) for something to fix. */
   tone: 'hot' | 'attention';
   /** Said after the number by screen readers: "want to talk". */
   meaning: string;
@@ -110,8 +118,8 @@ export function NavBadge({ tone, meaning, children }: NavBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-[7px] text-xs tabular-nums',
-        tone === 'hot' ? 'bg-red text-white' : 'bg-warn-soft text-warn'
+        'inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-[7px] font-medium font-mono text-xs tabular-nums',
+        tone === 'hot' ? 'bg-brand text-white' : 'bg-warn-soft text-warn-ink'
       )}
     >
       {children}

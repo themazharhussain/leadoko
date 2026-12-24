@@ -49,7 +49,7 @@ export const openImapFlowSession: OpenImapSession = async (target) =>
   new ImapFlowSession(await connectImapFlow(target));
 
 /**
- * A logged-in imapflow client, shared by reading and the seed actions. `logger` sees imapflow's own entries; we pass
+ * A logged-in imapflow client, used for reading. `logger` sees imapflow's own entries; we pass
  * one only to keep a refused command's server words, never to log anything.
  */
 export async function connectImapFlow(target: ImapTarget, logger: Logger | false = false): Promise<ImapFlow> {

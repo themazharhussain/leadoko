@@ -3,17 +3,11 @@ export const QUEUE_PREFIX = 'leadoko';
 
 // Every queue in one place, named as in the blueprint, so producers and consumers can never drift apart.
 export const QUEUES = {
-  WARMUP_PLAN: 'warmup.plan',
-  WARMUP_SEND: 'warmup.send',
-  // The nightly look across the warm-up network for patterns (docs/warmup-patterns.md).
-  WARMUP_SELF_CHECK: 'warmup.self-check',
-  WARMUP_LIBRARY: 'warmup.library',
-  SEED_ACT: 'seed.act',
   // One check for new mail in one mailbox, processed only by the sender role (docs/reading.md).
   MAILBOX_POLL: 'mailbox.poll',
   // The scheduler's tick that queues a mailbox.poll for every mailbox.
   MAILBOX_POLL_PLAN: 'mailbox.poll-plan',
-  // A stored inbound message, for the modules that act on it (seed actions, reply handling).
+  // A stored inbound message, for the modules that act on it (reply handling).
   INBOUND_RECEIVED: 'inbound.received',
   // A bounce the word lists could not place, asked of Claude off the read path (docs/reading.md, Bounce cause).
   BOUNCE_CLASSIFY: 'bounce.classify',

@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense } from 'react';
-import CampaignHeader from '@/features/workspace/campaigns/detail/CampaignHeader';
-import FromParams from '@/features/workspace/shared/FromParams';
+import CampaignHeader from '@/components/campaigns/detail/CampaignHeader';
+import FromParams from '@/components/FromParams';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

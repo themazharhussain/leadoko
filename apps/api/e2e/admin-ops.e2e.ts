@@ -118,26 +118,31 @@ describe('GET /admin/campaigns', () => {
 
 describe('GET /admin/jobs and POST /admin/jobs/:queue/retry-failed', () => {
   it('reports every queue, groups failed jobs by reason, and queues them again when asked (audited)', async () => {
-    const queue = api.app.get<Queue>(getQueueToken(QUEUES.SEED_ACT), { strict: false });
+    const queue = api.app.get<Queue>(getQueueToken(QUEUES.MAILBOX_POLL_PLAN), { strict: false });
     await queue.obliterate({ force: true });
     await queue.add('ops-test', { why: 'admin ops e2e' }, { attempts: 1 });
     await failOnce(queue);
 
     const jobs = (await staff.get('/admin/jobs')).json;
     expect(jobs.queues).toHaveLength(Object.values(QUEUES).length);
-    expect(jobs.queues).toContainEqual(expect.objectContaining({ name: QUEUES.SEED_ACT, failed: 1 }));
+    expect(jobs.queues).toContainEqual(expect.objectContaining({ name: QUEUES.MAILBOX_POLL_PLAN, failed: 1 }));
     expect(jobs.failures).toContainEqual(
-      expect.objectContaining({ queue: QUEUES.SEED_ACT, reason: 'Provider said no', count: 1, sample: 'ops-test' })
+      expect.objectContaining({
+        queue: QUEUES.MAILBOX_POLL_PLAN,
+        reason: 'Provider said no',
+        count: 1,
+        sample: 'ops-test',
+      })
     );
 
-    const retried = await staff.post(`/admin/jobs/${QUEUES.SEED_ACT}/retry-failed`);
-    expect(retried.json).toEqual({ queue: QUEUES.SEED_ACT, retried: 1 });
+    const retried = await staff.post(`/admin/jobs/${QUEUES.MAILBOX_POLL_PLAN}/retry-failed`);
+    expect(retried.json).toEqual({ queue: QUEUES.MAILBOX_POLL_PLAN, retried: 1 });
     expect(await queue.getFailedCount()).toBe(0);
     expect(await queue.getWaitingCount()).toBe(1);
     await queue.obliterate({ force: true });
 
     const audit = (await staff.get('/admin/audit-log?action=admin.jobs.retried')).json.items;
-    expect(audit[0]).toMatchObject({ userEmail: 'ops.admin@example.com', targetId: QUEUES.SEED_ACT });
+    expect(audit[0]).toMatchObject({ userEmail: 'ops.admin@example.com', targetId: QUEUES.MAILBOX_POLL_PLAN });
 
     expect((await staff.post('/admin/jobs/not-a-queue/retry-failed')).status).toBe(404);
   });

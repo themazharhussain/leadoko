@@ -66,7 +66,7 @@ Staff stop everything a workspace sends: Admin, Customers, open the workspace, *
 (`POST /admin/workspaces/:id/pause`, `{ reason }`; **Start this customer again** is `/resume`). The pause is stored on
 the workspace (`pause: { at, by, reason }`) and is absent while it runs (`libs/application-generic/src/workspaces/workspace-pause.ts`).
 
-- **Planners skip it:** campaigns reserve nothing (no email taken from the allowance), warm-up plans no day, and lead
+- **Planners skip it:** campaigns reserve nothing (no email taken from the allowance), and lead
   finding makes no paid lookups.
 - **The sender refuses it:** an email queued before the pause is skipped as `workspace_paused`; a campaign step is
   given back and planned again once started, like `SENDING_DISABLED`. Answering a reply says `WORKSPACE_PAUSED`.
@@ -112,10 +112,9 @@ All need a super_admin. Lists take `limit` (1 to 100, default 25) and `cursor` (
 | `GET /admin/overview`                        |                                                      |
 | `GET /admin/workspaces`                      | `search` (name)                                      |
 | `GET /admin/workspaces/:id`                  |                                                      |
-| `GET /admin/mailboxes`                       | `search` (address), `status`, `kind`, `workspaceId`  |
+| `GET /admin/mailboxes`                       | `search` (address), `status`, `workspaceId`          |
 | `GET /admin/mailboxes/:id`                   |                                                      |
 | `GET /admin/alerts`                          |                                                      |
-| `GET /admin/seed-load`                       |                                                      |
 | `GET /admin/domains`                         | `search` (name), `status` (DNS state), `workspaceId` |
 | `GET /admin/audit-log`                       | `workspaceId`, `action` (prefix)                     |
 | `GET /admin/campaigns`                       | `search` (name), `status`, `workspaceId`             |
@@ -136,61 +135,32 @@ and the login secret is excluded by the schema, so no list can carry a secret.
   back to waiting; a job runs again with the data it was queued with, which is safe because every job is idempotent.
   The retry is audited (`admin.jobs.retried`), filed in the staff member's own first workspace since audit entries
   belong to a workspace.
-- `GET /admin/controls` shows the emergency switches (`SENDING_DISABLED`, `PAID_CALLS_DISABLED`, the `WARMUP_*`
-  flags) as the api booted with them. They are environment settings, not a runtime store: `PUT /admin/controls/:key`
+- `GET /admin/controls` shows the emergency switches (`SENDING_DISABLED`, `PAID_CALLS_DISABLED`, and the like) as the api booted with them. They are environment settings, not a runtime store: `PUT /admin/controls/:key`
   always answers `CONTROL_READ_ONLY`, telling staff to change `.env` on the server and restart the engine. The admin
   dashboard shows them read only for the same reason.
 
 ## Inboxes
 
-`GET /admin/mailboxes` lists every inbox, our seeds as well as customers' client inboxes (`kind` = `client`, `seed`
-or `all`, the default). Each row carries `displayStatus`: the stored status, or `sending` for a ready client inbox
+`GET /admin/mailboxes` lists every customer inbox. Each row carries `displayStatus`: the stored status, or `sending` for a ready client inbox
 that sent campaign mail today (`mailbox_days.campaignSent > 0` on the UTC day). `sending` is never stored; asking
-for `status=sending` finds today's senders first and lists the ready client inboxes among them. Seeds show their own
-status.
+for `status=sending` finds today's senders first and lists the ready inboxes among them.
 
-`GET /admin/mailboxes/:id` is one inbox, seed or client: the row, its warm-up state (`warmup.day`, `warmup.target`,
-mode), `dailyLimit`, the brakes' stored `verdict` (band, reason, cold factor, held until) and `series`, the last 30
-days oldest first with each day's warm-up sends, campaign sends and inbox rate. The rate is (inbox + tab) of
-everything sent that day across every receiving provider, or null for a day with nothing placed
-(`libs/application-generic/src/health/mailbox-series.ts`). The admin page `/admin/mailboxes/:id` charts it.
+`GET /admin/mailboxes/:id` is one inbox: the row, `readyAt`, `dailyLimit`, the brakes' stored `verdict` (band, reason,
+cold factor, held until) and `series`, the last 30 days oldest first with each day's campaign sends, bounces and
+replies (`libs/application-generic/src/health/mailbox-series.ts`). The admin page `/admin/mailboxes/:id` charts it.
 
 ## Alerts
 
 `GET /admin/alerts` answers `{ items, counts }`, newest first, each with the plain sentence the customer was given
 (`libs/application-generic/src/admin/admin-alerts.ts`):
 
-| Kind               | Source                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `mailbox_paused`   | a client inbox with `warmup.health` paused, dated from its latest `health_events` row |
-| `mailbox_slowed`   | the same, slowed                                                                      |
-| `blocklisted`      | a `health_events` row with reason `blocklisted` in the last 30 days                   |
-| `reputation_block` | bounces in the last 30 days whose cause was `reputation_block`, grouped by the inbox  |
-| `dns_failing`      | a domain whose DNS state is failing, with its listed problems                         |
+| Kind               | Source                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `mailbox_paused`   | an inbox with `health` paused, dated from its latest `health_events` row             |
+| `mailbox_slowed`   | the same, slowed                                                                     |
+| `blocklisted`      | a `health_events` row with reason `blocklisted` in the last 30 days                  |
+| `reputation_block` | bounces in the last 30 days whose cause was `reputation_block`, grouped by the inbox |
+| `dns_failing`      | a domain whose DNS state is failing, with its listed problems                        |
 
 We no longer check blocklists ourselves, so a bounce that blames the sender's reputation is the signal. At most 100
 of each source; the admin lists give the full picture.
-
-## Seed sign-in details
-
-A seed's panel on `/admin/seeds` shows it as Zapmail does, each value read from Zapmail only when needed
-(`libs/application-generic/src/admin/admin-seed-zapmail.service.ts`, super_admin only, seeds only):
-
-| Route                                    | When it is called                              | What                                                     |
-| ---------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| `GET /admin/seeds/:id/zapmail`           | the panel opens                                | first and last name, username, `isAdmin`; never a secret |
-| `POST /admin/seeds/:id/zapmail/password` | a press of the eye                             | the password; audit `admin.seed.password_viewed` first   |
-| `GET /admin/seeds/:id/zapmail/code`      | while the panel is open, as each code runs out | the two-step code and its seconds left                   |
-- Nothing is stored: the seed's Zapmail id is cached in Valkey for 7 days so code refreshes do not search again.
-- `isAdmin`: the seed is its Google domain's Workspace admin mailbox. Zapmail's API has no admin field; the domain's
-  `dmarcEmail` is that mailbox, the same one Zapmail tags "Admin" (checked 7 Dec 2026). Microsoft seeds are never
-  tagged: Zapmail runs those domains from a separate sub-admin. The list's tags come from one domains call, cached an
-  hour; when Zapmail does not answer the list still loads, untagged.
-- Password and code replies are `Cache-Control: no-store`; the dashboard forgets the password when it is hidden.
-
-## Seed load
-
-`GET /admin/seed-load` groups every seed by the provider that receives for it (google, microsoft, yahoo, other) and
-gives, over the last 7 days of `warmup_messages`, how many warm-up emails each seed received a day on average. A
-provider whose average is over `SEED_LOAD_BUY_MORE_ABOVE` (40, `libs/application-generic/src/warmup/shared/pattern-limits.ts`) is flagged
-`buyMore`: the admin page `/admin/seeds` then says "Average over 40 a day: buy a new batch of seed inboxes".

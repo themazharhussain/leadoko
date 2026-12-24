@@ -1,6 +1,6 @@
-// Who receives a domain's mail, judged from its MX hosts (docs/warmup-patterns.md, Provider split). Pure: the DNS
-// lookup lives in domains/mail-provider-lookup.service.ts. Google and Microsoft are the two filters that matter for
-// warm-up pairing; Zoho and Yahoo are cheap to tell apart and judge mail on their own; everything else is "other".
+// Who receives a domain's mail, judged from its MX hosts (docs/outreach.md). Pure: the DNS
+// lookup lives in domains/mail-provider-lookup.service.ts. Google and Microsoft are the two filters that matter most;
+// Zoho and Yahoo are cheap to tell apart and judge mail on their own; everything else is "other".
 
 export const MAIL_PROVIDERS = ['google', 'microsoft', 'zoho', 'yahoo', 'other'] as const;
 export type MailProvider = (typeof MAIL_PROVIDERS)[number];

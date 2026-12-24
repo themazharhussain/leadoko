@@ -7,10 +7,6 @@ const CENT_MICRO_USD = 10_000;
 export const HUNTER_DOMAIN_SEARCH_MICRO_USD = 2.3 * CENT_MICRO_USD;
 // outreach.md §3: one MillionVerifier check is 0.2 to 0.37¢; the upper figure keeps the ledger honest.
 export const VERIFY_MICRO_USD = 0.37 * CENT_MICRO_USD;
-// Zapmail Pro tier: an add-on mailbox slot is $3.00 a month in its first year, $4.50 after 12 months
-// (help.zapmail.ai, "What happens to mailbox pricing after 1 year"). The ledger records the first-year rate; the
-// per-mailbox step-up starts at each inbox's activation date.
-export const ZAPMAIL_ADDON_BOX_MICRO_USD = 300 * CENT_MICRO_USD;
 
 // Claude list prices per million tokens, by model family (anthropic.com/pricing), so a ledger row can be costed from
 // its token counts. An unknown model is costed as Sonnet.

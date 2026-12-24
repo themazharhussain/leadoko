@@ -19,9 +19,8 @@ const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
     minutes: 10,
     reason,
   },
-  'mailbox/warming': { mailbox_email: 'anna@acme.com', warmup_start_date: '2 Nov', warmup_ready_date: '26 Nov' },
-  'mailbox/ready': { mailbox_email: 'anna@acme.com', health_score: '98', inbox_rate: '97' },
-  'mailbox/health': { title: 'Warm-up paused for anna@acme.com', inbox: 'anna@acme.com', change: 'Paused.', reason },
+  'mailbox/ready': { mailbox_email: 'anna@acme.com' },
+  'mailbox/health': { title: 'Sending paused for anna@acme.com', inbox: 'anna@acme.com', change: 'Paused.', reason },
   'updates/widen-brief': {
     brief_text: 'Salons',
     companies_left: '1 company',
@@ -30,8 +29,8 @@ const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
   },
   'updates/weekly-report': {
     first_name: 'Anna',
-    week_start: '26 Oct 2026',
-    week_end: '1 Nov 2026',
+    week_start: 'Oct 26, 2026',
+    week_end: 'Nov 1, 2026',
     sent: '200',
     sent_change: '+100%',
     delivered: '196',
@@ -50,31 +49,31 @@ const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
     emails_used: '642',
     emails_allowance: '1,000',
     usage_percent: '64',
-    usage_reset_date: '1 December 2026',
+    usage_reset_date: 'December 1, 2026',
     preferences_url: 'https://example.com/settings',
   },
   'payment/failed': {
     first_name: 'Anna',
     plan_name: '1,000 emails a month',
-    amount_due: '£94.80',
+    amount_due: '$94.80',
     card_brand: 'Visa',
     card_last4: '4242',
-    attempt_date: '2 November 2026',
-    retry_date: '5 November 2026',
-    suspend_date: '9 November 2026',
+    attempt_date: 'November 2, 2026',
+    retry_date: 'November 5, 2026',
+    suspend_date: 'November 9, 2026',
   },
   'payment/upcoming': {
     first_name: 'Anna',
     plan_name: '1,000 emails a month',
-    amount: '£94.80',
+    amount: '$94.80',
     vat_included: true,
     card: 'Visa ending 4242',
-    payment_date: '4 December 2026',
+    payment_date: 'December 4, 2026',
   },
   'payment/invoice': {
     first_name: 'Anna',
     invoice_number: 'LK-1',
-    invoice_date: '1 November 2026',
+    invoice_date: 'November 1, 2026',
     billing_period: 'November 2026',
     card_brand: 'Visa',
     card_last4: '4242',
@@ -82,19 +81,19 @@ const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
     billing_company: 'Acme',
     billing_address: 'London',
     billing_vat_number: '',
-    line_items: [{ description: 'Leadoko', detail: '1,000 emails', amount: '£79.00' }],
-    subtotal: '£79.00',
+    line_items: [{ description: 'Leadoko', detail: '1,000 emails', amount: '$79.00' }],
+    subtotal: '$79.00',
     vat_charged: true,
     vat_rate: '20',
-    vat_amount: '£15.80',
-    total: '£94.80',
-    next_amount: '£94.80',
-    next_billing_date: '1 December 2026',
+    vat_amount: '$15.80',
+    total: '$94.80',
+    next_amount: '$94.80',
+    next_billing_date: 'December 1, 2026',
     invoice_pdf_url: 'https://example.com/invoice.pdf',
   },
   'account/terms-updated': {
     first_name: 'Anna',
-    effective_date: '1 December 2026',
+    effective_date: 'December 1, 2026',
     changes: [{ title: 'Clearer rules', summary: 'Plain words.' }],
     terms_changes_url: 'https://example.com/terms',
   },
@@ -155,14 +154,14 @@ describe('renderEmail', () => {
     expect(render('account/sign-in-link').text).not.toContain('already has one');
   });
 
-  it('leaves out what is not given: free emails, a VAT number, empty lists', () => {
+  it('leaves out what is not given: free emails, a tax ID, empty lists', () => {
     expect(render('account/welcome', { first_name: 'Anna' }).text).not.toContain('free emails');
     expect(render('account/welcome').text).toContain('Your account comes with 100 free emails.');
-    expect(render('payment/invoice').text).not.toMatch(/VAT\s*\n/);
-    // Not VAT registered: Stripe charged none, so the invoice has no VAT row at all.
-    expect(render('payment/invoice').text).toContain('VAT (20%)');
+    expect(render('payment/invoice').text).not.toMatch(/Tax ID\s*\n/);
+    // No tax charged by Stripe: the invoice has no tax row at all.
+    expect(render('payment/invoice').text).toContain('Tax (20%)');
     expect(render('payment/invoice', { ...EXAMPLES['payment/invoice'], vat_charged: false }).text).not.toContain(
-      'VAT ('
+      'Tax ('
     );
     const quiet = render('updates/weekly-report', {
       ...EXAMPLES['updates/weekly-report'],

@@ -39,7 +39,9 @@ const NOT_A_KIND = new Set([
   'limited',
 ]);
 
-// Places Hunter cannot search as a city (counties, regions, nations), as the towns it can. Fixed here, never guessed.
+// Places Hunter cannot search as a city (counties, regions, nations), as the towns it can, and the country they are
+// in. Fixed here, never guessed. Any other place is searched with the country the plan gave, or none.
+const REGION_COUNTRY = 'GB';
 const REGION_CITIES: Record<string, string[]> = {
   scotland: ['Glasgow', 'Edinburgh', 'Aberdeen', 'Dundee', 'Inverness', 'Stirling'],
   wales: ['Cardiff', 'Swansea', 'Newport', 'Wrexham', 'Bangor'],
@@ -92,8 +94,9 @@ export function tidySearch(filters: DiscoverFilters, said: string, place = '', f
       : singleWords([...filters.keywords, ...unknownIndustries], placeWords)
     ).slice(0, KEYWORDS_MAX),
     cities: unique(cities),
-    // Cities in a region need its country; the UK when none was given, as places are UK by default.
-    countries: cities.length && !filters.countries.length ? ['GB'] : filters.countries,
+    // A region's towns are searched in the region's own country; no country is assumed for any other place.
+    countries:
+      filters.countries.length || !named.some((name) => regionCities(name)) ? filters.countries : [REGION_COUNTRY],
     headcounts: SAID_A_SIZE.test(said) ? filters.headcounts : [],
   };
 }

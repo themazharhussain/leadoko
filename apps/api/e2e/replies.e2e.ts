@@ -59,7 +59,7 @@ async function seedReply(
       name: 'Gyms in Leeds',
       steps: [{ subject: 'Quick one, {{firstName}}', body: 'Hi', offsetDays: 0 }],
       openTracking: false,
-      createdBy: 'seed',
+      createdBy: 'user',
     },
   });
   const lead = await db.lead.create({
@@ -84,7 +84,7 @@ async function seedReply(
       workspaceId,
       mailboxId: mailbox.id,
       key,
-      purpose: key.startsWith('campaign:') ? 'campaign' : 'warmup',
+      purpose: key.startsWith('campaign:') ? 'campaign' : 'test',
       day: '2026-11-02',
       message: { to: lead.email, subject: 'Quick one, Tom', text: 'Hi Tom\n\nWorth a chat?' },
       state: 'sent',
@@ -136,14 +136,14 @@ describe('listing replies', () => {
     expect((await ben.post(`/replies/${replyId}/answer`, { body: 'Mine now' })).status).toBe(404);
   });
 
-  it('never lists an automatic reply, a bounce or a reply to a warm-up email', async () => {
+  it('never lists an automatic reply, a bounce or a reply to a test email', async () => {
     const away = await seedReply(annaWorkspace, 'auto_reply');
     const bounce = await seedReply(annaWorkspace, 'bounce');
-    const warmup = await seedReply(annaWorkspace, 'reply', { key: `warmup:${randomUUID()}` });
+    const testReply = await seedReply(annaWorkspace, 'reply', { key: `test:${randomUUID()}` });
     const ids = (await anna.get('/replies?limit=100')).json.items.map((reply: { id: string }) => reply.id);
     expect(ids).not.toContain(away.replyId);
     expect(ids).not.toContain(bounce.replyId);
-    expect(ids).not.toContain(warmup.replyId);
+    expect(ids).not.toContain(testReply.replyId);
   });
 
   it('a brand-new workspace has an empty list and a summary of zeros', async () => {

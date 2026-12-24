@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import AdminMailboxPage from '@/features/admin/mailboxes/AdminMailboxPage';
-import FromParams from '@/features/admin/shared/FromParams';
+import FromParams from '@/components/FromParams';
+import AdminMailboxPage from '@/components/mailboxes/AdminMailboxPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

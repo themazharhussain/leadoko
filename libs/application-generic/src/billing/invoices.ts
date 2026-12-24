@@ -7,7 +7,7 @@ export type InvoiceView = {
   number: string;
   date: string;
   totalMinor: number;
-  // The VAT inside totalMinor; 0 while Leadoko is not VAT registered.
+  // The tax inside totalMinor; 0 when Stripe charged none.
   taxMinor: number;
   currency: string;
   status: string;

@@ -14,7 +14,7 @@ export const SITE = {
   name: 'Leadoko',
   url: SITE_URL,
   /** The home page's title after "Leadoko | ", on search results, the tab and share cards. */
-  homeTitle: 'Automated Cold Email and Lead Generation',
+  homeTitle: 'Cold Email Software for Small Teams',
   keywords: [
     'cold email software',
     'automated outreach',
@@ -22,18 +22,18 @@ export const SITE = {
     'email outreach tool',
     'sales prospecting',
     'find decision makers',
-    'email warm up',
+    'cold email campaigns',
   ],
-  locale: 'en_GB',
+  locale: 'en_US',
   tagline:
-    'Outreach that sends from your own email accounts. We get them ready, do the sending, and only bother you when someone says yes.',
+    'Cold email software for small teams. Connect your own inboxes, say who you want to reach, and Leadoko finds them, writes to them and shows you the replies that matter.',
   description:
-    'Tell Leadoko who you want to reach. It finds the right people, emails them from your inbox, follows up and tells you when someone says yes. Start free.',
+    'Connect your own inboxes and describe who you want to reach. Leadoko finds the right companies and people, verifies every email address, sends the campaign with follow-ups and shows you the interested replies. Start free.',
   appHost: 'app.example.com',
   companyName: 'Leadoko',
   registeredAddress: '[registered address]',
   contactEmail: CONTACT_EMAIL ?? '[contact email]',
-  legalUpdated: '28 October 2026',
+  legalUpdated: 'October 28, 2026',
   /** Last real change to the public pages, for the sitemap. Update when they change. */
   contentUpdated: '2026-10-19',
   trialDays: 14,

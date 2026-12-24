@@ -1,7 +1,7 @@
 import QueryProvider from '@leadoko/ui/components/providers/QueryProvider';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import WorkspaceShell from '@/features/workspace/shell/WorkspaceShell';
+import WorkspaceShell from '@/components/layout/WorkspaceShell';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 

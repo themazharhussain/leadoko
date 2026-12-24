@@ -2,7 +2,7 @@
 
 How a customer describes who they want to reach once, and Leadoko finds the right companies and people every
 day and hands them to the sending engine. Written so any developer or AI can build it.
-Sending, warm-up and replies are in `warmup.md`.
+Sending rules are in `sending.md`, campaigns in `campaigns.md`, replies in `replies.md`.
 
 ---
 
@@ -13,7 +13,7 @@ overspending.
 
 ## 1. Key ideas
 
-- **Brief:** what the customer types once, in plain words. Example: _"UK B Corps with 20–200 staff and field
+- **Brief:** what the customer types once, in plain words. Example: _"B Corps in Canada with 20–200 staff and field
   teams. Reach the operations or people lead."_ Saved as a standing order that runs every working day.
 - **Slice:** one small, specific search made from the brief (one industry × one region × one size band).
   A brief becomes many slices so it never runs out after the first page of results.
@@ -97,7 +97,7 @@ waits with a default score and is marked unscored (§10).
 
 ```
 need today = new-email slots across the brief's READY inboxes
-             (ready = day 21 and 85%+ in the inbox; 5 new first emails per ready inbox per day, see warmup.md)
+             (ready = connected and verified; 5 new first emails per ready inbox per day, see sending.md)
 need today = min(need today, emails left in the customer's monthly allowance, today's search cap)
 
 while found < need today and waiting list not empty:
@@ -139,7 +139,7 @@ while found < need today and waiting list not empty:
 A new workspace starts on a free trial: 100 emails or 14 days, whichever runs out first. Then it needs a plan: emails a
 month, as on the pricing page (1,000, 2,500, 5,000, 10,000 or 25,000), counted from the day it paid (docs/billing.md).
 
-- **Every campaign email counts**: the first email and each follow-up, one each. Warm-up emails never count.
+- **Every campaign email counts**: the first email and each follow-up, one each.
 - An email is taken from the month when it is planned, before anything is written. It is given back if it never
   goes (campaign paused, the person replied or opted out, the send failed before reaching the provider). One that
   may have reached the provider still counts.
@@ -196,7 +196,7 @@ From the up to 10 people Hunter returns for a company:
 
 ## 12. Rules
 
-1. Only B2B: limited companies and organisations, never sole traders or personal consumer addresses (UK PECR).
+1. Only B2B: registered businesses and organisations, never sole traders or personal consumer addresses.
 2. Every email says a reply opts out, and a reply asking to stop does; the do-not-email list is checked before every send.
 3. No guessed addresses; every address checked before sending.
 4. Only pay for companies on the day they are emailed.

@@ -101,7 +101,7 @@ export class BillingEventsService {
     const workspaceId = await this.syncInvoiceSubscription(invoice);
     const account = await this.sync.accountFor({ workspaceId, customerId: idOf(invoice.customer) });
     if (account) await this.emails.invoicePaid(invoice, account);
-    // The same rule as the invoice email: a £0 invoice (a plan change already paid for) is no payment.
+    // The same rule as the invoice email: a $0 invoice (a plan change already paid for) is no payment.
     if (account && invoice.total > 0) await this.recordPayment(account, 'payment.paid', invoice, invoice.total);
     return workspaceId;
   }
@@ -117,7 +117,7 @@ export class BillingEventsService {
   }
 
   // A few days before a renewal. Everything is read afresh, so a plan changed or cancelled since Stripe made the event
-  // decides what is said, or that nothing is: no reminder for a cancelled, unpaid or already renewed plan, or £0.
+  // decides what is said, or that nothing is: no reminder for a cancelled, unpaid or already renewed plan, or $0.
   private async upcomingPayment(upcoming: Stripe.Invoice): Promise<string | null> {
     const subscriptionId = idOf(upcoming.parent?.subscription_details?.subscription);
     if (!subscriptionId) return null;

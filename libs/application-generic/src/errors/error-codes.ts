@@ -63,10 +63,6 @@ export const ERRORS = {
     status: 502,
     message: "We could not reach your email provider's server. Try again in a few minutes.",
   },
-  MAILBOX_NOT_TESTABLE: {
-    status: 409,
-    message: 'A placement test can only start on an inbox that is connected and not yet warming up.',
-  },
   MAILBOX_ALREADY_CONNECTED: {
     status: 409,
     message: 'This inbox is already connected to another Leadoko account.',
@@ -170,10 +166,6 @@ export const ERRORS = {
     status: 502,
     message: 'We could not check this inbox for new mail just now. We will try again shortly.',
   },
-  WARMUP_ACTION_FAILED: {
-    status: 502,
-    message: 'We could not finish a warm-up step in this inbox just now. We will try again shortly.',
-  },
 
   // Lead finding (docs/outreach.md)
   PAID_CALLS_OFF: {
@@ -190,19 +182,6 @@ export const ERRORS = {
     message: 'Our company search is not answering just now. We will try again shortly.',
   },
 
-  // The seed-inbox supplier (libs/application-generic/src/providers/zapmail). Its name never appears in a customer-facing message.
-  ZAPMAIL_UNAVAILABLE: {
-    status: 502,
-    message: 'We couldn’t complete that just now. Please try again shortly.',
-  },
-  ZAPMAIL_REFUSED: {
-    status: 502,
-    message: 'We couldn’t complete that just now. Our team has been alerted.',
-  },
-  ZAPMAIL_WALLET_LOW: {
-    status: 503,
-    message: 'We couldn’t complete that just now. Our team has been alerted.',
-  },
   VERIFIER_UNAVAILABLE: {
     status: 502,
     message: 'Our email checker is not answering just now. We will try again shortly.',

@@ -94,7 +94,7 @@ async function seedMailbox(fields: Partial<Prisma.MailboxUncheckedCreateInput> =
       kind: 'client',
       provider: 'imap',
       auth: 'password',
-      status: 'warming',
+      status: 'ready',
       ...fields,
     },
   });
@@ -114,7 +114,7 @@ describe('what is stored', () => {
         [
           fetchedFrom('From: news@shop.example\nSubject: 20% off\nPrecedence: bulk'),
           fetchedFrom('From: friend@else.example\nIn-Reply-To: <not-ours@else.example>'),
-          fetchedFrom(`From: x@y.example\nX-Ref-Code: nobody-sent-this`),
+          fetchedFrom(`From: x@y.example\nSubject: hello`),
         ],
         marker(40)
       ),
@@ -175,41 +175,6 @@ describe('what is stored', () => {
       bounceCauseSource: 'rules',
     });
     expect(stored?.excerpt).toBeNull();
-  });
-
-  it('records where a warm-up email landed on the client workspace, found by its token', async () => {
-    const seedId = await seedMailbox({ kind: 'seed' });
-    const clientWorkspace = newId();
-    const token = `tok-${randomUUID()}`;
-    const fromMailboxId = newId();
-    await db.warmupMessage.create({
-      data: {
-        workspaceId: clientWorkspace,
-        fromMailboxId,
-        seedMailboxId: seedId,
-        token,
-        conversationId: newId(),
-        turn: 1,
-        sentAt: new Date(),
-      },
-    });
-    scripted.runs.push([
-      scriptedPage([fetchedFrom(`From: sam@client.com\nX-Ref-Code: ${token}`, { placement: 'spam' })], {}),
-    ]);
-
-    await reads.process(job(seedId));
-
-    expect((await db.warmupMessage.findFirst({ where: { token, workspaceId: clientWorkspace } }))?.placement).toBe(
-      'spam'
-    );
-    const [stored] = await storedFor(seedId);
-    expect(stored).toMatchObject({ kind: 'warmup_received', warmupToken: token, placement: 'spam' });
-    expect(stored?.expiresAt).toBeInstanceOf(Date);
-    // The sender's day row counts the landing under the provider that received it (an IMAP seed: other).
-    const day = await db.mailboxDay.findFirst({ where: { workspaceId: clientWorkspace, mailboxId: fromMailboxId } });
-    expect(day?.byProvider.other).toMatchObject({ spam: 1 });
-    expect(day?.byProvider.other?.inbox ?? 0).toBe(0);
-    expect(day?.warmupSpam).toBe(1);
   });
 
   it('keeps the marker when storing fails, then stores and announces on the next read', async () => {

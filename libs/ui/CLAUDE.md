@@ -3,11 +3,12 @@
 Rules for the three web apps (`apps/web`, `apps/customer`, `apps/admin`) and their shared kit (`libs/ui`).
 
 Next.js 16.4 (App Router, Turbopack, Cache Components) · React 19 · TypeScript ·
-Tailwind CSS 4.3 · TanStack Query 5 · motion · zod · Biome. Fonts: Figtree
-(headings), Atkinson Hyperlegible Next (body), JetBrains Mono (numbers).
+Tailwind CSS 4.3 · TanStack Query 5 · motion · zod · Biome. Fonts: Fraunces
+(website display headlines, its italic for one accent word), Geist (body and interface),
+Geist Mono (numbers).
 
-Leadoko finds the right people, emails them every day from the customer's own
-inbox, and only bothers them when someone says yes. Built to grow: readable,
+Leadoko is cold email software for small teams: connect your own inboxes, say who you
+want to reach, and it finds them, sends the campaign and follow-ups, and shows the interested replies. Built to grow: readable,
 small pieces, no repetition, secure by default.
 
 ## Verify changes with
@@ -26,24 +27,32 @@ Do not run `next dev` or `next build` if a developer's own server may be running
 
 The frontend is three Next.js apps that share one kit:
 
-| App                | Folder          | Port | Routes                  | Feature code                |
-| ------------------ | --------------- | ---- | ----------------------- | --------------------------- |
-| Website            | `apps/web`      | 3000 | `(marketing)` `(legal)` | `home` `legal`              |
-| Customer dashboard | `apps/customer` | 3002 | `(auth)` `(workspace)`  | `workspace`                 |
-| Admin dashboard    | `apps/admin`    | 3003 | `admin`                 | `admin`                     |
-| Shared kit         | `libs/ui`       |      |                         | `auth` and everything below |
+| App                | Folder          | Port | Routes                  | Component areas                                  |
+| ------------------ | --------------- | ---- | ----------------------- | ------------------------------------------------ |
+| Website            | `apps/web`      | 3000 | `(marketing)` `(legal)` | `home` `motion` `legal`                          |
+| Customer dashboard | `apps/customer` | 3002 | `(auth)` `(workspace)`  | `campaigns` `contacts` `mailboxes` `settings`... |
+| Admin dashboard    | `apps/admin`    | 3003 | `admin`                 | `workspaces` `mailboxes` `credits` `jobs`...     |
+| Shared kit         | `libs/ui`       |      |                         | `auth` and everything below                      |
+
+Every app has the same folders under `src/`; there is no `features/` folder:
 
 ```
-apps/<app>/src/app/            Routes ONLY. Thin page.tsx files that compose a feature.
-apps/<app>/src/features/<area> The app's own feature code.
-libs/ui/src/components/ui/     Shared UI kit. One Button, one Input, one Table, one Pager.
-libs/ui/src/components/icons/  Every icon, exported from index.ts.
-libs/ui/src/components/layout  Container, SiteHeader, SiteFooter.
-libs/ui/src/auth/              Sign in, sign up, session hooks, sign out: used by every app.
-libs/ui/src/hooks/             Shared hooks.
-libs/ui/src/utils/             Pure helpers. apiClient, format, validation, toast.
-libs/ui/src/constants/         routes, site facts, pricing.
-libs/ui/src/styles/            globals.css (design tokens) and fonts.
+apps/<app>/src/app/                  Routes ONLY. Thin page.tsx files that compose components.
+apps/<app>/src/components/<area>/    One folder per area (campaigns, mailboxes...), with that area's own hooks.
+apps/<app>/src/components/layout/    The app's shell: sidebar, page frame, banners.
+apps/<app>/src/components/*.tsx      Pieces several areas of the app reuse.
+apps/<app>/src/api/                  API calls (*Api.ts), query keys, example data.
+apps/<app>/src/hooks/                Hooks several areas use (session, lists).
+apps/<app>/src/types/                The app's API types.
+apps/<app>/src/utils/ src/constants/ Pure helpers and fixed values.
+libs/ui/src/components/ui/           Shared UI kit. One Button, one Input, one Table, one Pager.
+libs/ui/src/components/icons/        Every icon, exported from index.ts.
+libs/ui/src/components/layout        Container, SiteHeader, SiteFooter.
+libs/ui/src/auth/                    Sign in, sign up, session hooks, sign out: used by every app.
+libs/ui/src/hooks/                   Shared hooks.
+libs/ui/src/utils/                   Pure helpers. apiClient, format, validation, toast.
+libs/ui/src/constants/               routes, site facts, pricing.
+libs/ui/src/styles/                  globals.css (design tokens) and fonts.
 ```
 
 - Apps import the kit as `@leadoko/ui/...` (a tsconfig path); inside the kit, files import each other with relative
@@ -68,11 +77,16 @@ libs/ui/src/styles/            globals.css (design tokens) and fonts.
 - **Small.** A component past ~150 lines or a function past ~40 is doing two
   jobs. Files stay under 300 lines.
 - **Tokens, not values.** Colours come from `libs/ui/src/styles/globals.css` (`bg-panel`,
-  `text-muted`, `border-line`, `text-red`). No raw hex in components. Kite red is
-  reserved for "Interested" and the brand.
-- **The website is one night.** `apps/web` pages use the sky backdrops in `apps/web/src/app/globals.css` (`bg-night`,
-  `bg-dusk`, `bg-dawn`…) and the `kite` / `paper` pill buttons; the dashboards keep `solid` / `ghost` / `dark`. A part
-  that is always night gets `data-mode="dark"`, and every token inside it follows.
+  `text-muted`, `border-line`, `text-brand`). No raw hex in components. Brand violet
+  (`brand`, `brand-strong`, `brand-soft`) is the main action and "Interested"; `ok` mint is done/verified, `warn` amber needs a look,
+  `danger` red is errors.
+- **The website is a dark hero on a light page.** `apps/web` opens on the `bg-hero` gradient (deep indigo to a violet glow);
+  everything after it sits on `bg-canvas`. A part that is always dark gets `data-mode="dark"`, and one that is always light
+  inside it gets `data-mode="light"`; every token inside follows. Big headlines use `font-serif-display` with one `<em>`
+  accent word. Buttons on the site are round pills: `primary`, `outline`, and `light` / `glass` on dark. The dashboards keep
+  `solid` / `ghost` / `dark`.
+- **Motion lives in `apps/web/src/components/motion/`** (`Reveal`, `RevealGroup`, `Float`, `CountUp`, `useSeen`). Animate only
+  transform and opacity, play once on scroll, and show everything at once with `prefers-reduced-motion`.
 - **Every path from `ROUTES`**, every number/date/price from `utils/format.ts`.
 - **No em dashes in UI copy.** Plain English, written for people who aren't
   marketers.
@@ -112,11 +126,11 @@ Repeated markup is a missing component. Write the piece once, then compose it.
 - **Until the API exists**, every service answers from in-memory example data
   via `fromApiOr(api, example)` (`utils/fromApiOr.ts`). Each call site has
   `// TODO: Apply api here`. When an endpoint lands, confirm its path and delete
-  the example branch; when all have, delete `features/*/data/example*`.
+  the example branch; when all have, delete `src/api/example*`.
 - Reads use React Query hooks; `workspaceKeys` is the key
   registry. Every mutation goes through `useAction` (success toast + refetch,
   or the API's own error message, UI left as it was).
-- Money from the API is in minor units (pence) with its currency; show it with
+- Money from the API is in minor units (cents), always US dollars; show it with
   `formatMoney`. Dates are ISO strings; show them with `formatShortDate` /
   `formatDateTime`.
 - Lists that can grow (mailboxes, domains, campaigns, replies, contacts) are
@@ -160,7 +174,7 @@ unparseable response, and a per-action fallback that names the action.
 - A new public page also goes in `apps/web/src/app/sitemap.ts`. The dashboards' `robots.ts` keep search engines
   out of the whole app.
 - Share image: `apps/web/src/app/opengraph-image.tsx` (fonts in `apps/web/src/app/_og/`). Structured data:
-  `components/seo/JsonLd.tsx`, home data in `apps/web/src/features/home/structuredData.ts`.
+  `components/seo/JsonLd.tsx`, home data in `apps/web/src/utils/structuredData.ts`.
 
 ## Cache Components gotchas
 

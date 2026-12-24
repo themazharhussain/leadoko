@@ -1,6 +1,6 @@
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { pageMetadata } from '@leadoko/ui/utils/seo';
-import CookiesContent from '@/features/legal/content/CookiesContent';
+import CookiesContent from '@/components/legal/content/CookiesContent';
 
 export const metadata = pageMetadata({
   title: 'Cookie policy',

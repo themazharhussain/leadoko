@@ -1,7 +1,7 @@
 # Campaigns, Leads and Cold Sending
 
 How a campaign's emails reach the people in it: the records, the planner, the send job, and what stops a sequence.
-Rules: `warmup.md` §6, `followup-rules.md`, `outreach.md` §6, §9, §12. Numbers live in `libs/application-generic/src/sending/limits.ts`.
+Rules: `sending.md` (Cold sending rules), `followup-rules.md`, `outreach.md` §6, §9, §12. Numbers live in `libs/application-generic/src/sending/limits.ts`.
 
 ## Records
 
@@ -33,7 +33,7 @@ workspace when `sendFrom` is `all`, else its `mailboxIds`) that `ColdLimitsServi
 2. then new people, at most `newContacts` a day (≤ `COLD_NEW_FIRST_EMAILS_MAX`), one per company per day across the
    workspace and `COMPANY_PER_CAMPAIGN_MAX` per campaign (`libs/application-generic/src/sending/cold-pick.ts`)
 3. slots from now until 18:00 local, ≥ `COLD_GAP_MIN_MS` apart with a random extra, after the mailbox's last planned
-   send of the day (`libs/application-generic/src/sending/cold-schedule.ts`); weekends and UK bank holidays plan nothing. A campaign may set
+   send of the day (`libs/application-generic/src/sending/cold-schedule.ts`); weekends plan nothing. A campaign may set
    its own `sendWindow` (days, from and until hour), which only narrows that: the DTO refuses anything outside
    Monday to Friday 08:00–18:00 and `safeWindow` clamps a stored one, so nothing is ever planned or due outside it
 
@@ -65,12 +65,11 @@ morning), and `mailbox_days.campaignSent` goes up by one. A paused campaign or `
 
 ## Open tracking (`GET /t/o/:ticket.gif`, public)
 
-Per campaign, off by default (warmup.md §9: a pixel is one more thing a filter can hold against a first email). When
+Per campaign, off by default (a pixel is one more thing a filter can hold against a first email). When
 `openTracking` is on, the builder adds an HTML part to every step (intro and follow-ups; the text part stays) ending
 in a 1x1 `<img>` whose address is `TRACKING_BASE_URL` (or `API_URL/api/v1/t`) `/o/<ticket>.gif`. The ticket
 (`libs/application-generic/src/campaigns/open-ticket.ts`) is signed with `LINK_SIGNING_SECRET` for the one purpose `open` and carries only
 the `sends` row id, which is derived from the outbound key (`sendIdFor`) so a replanned step names the same row.
-Warm-up email never carries a pixel.
 
 The route answers the same no-cache gif for every request, good ticket or not, so the address reveals nothing. It
 is rate limited per IP (`OPEN_PIXEL_MAX_PER_WINDOW`); over the limit the gif is still answered and nothing is
@@ -94,6 +93,26 @@ know, and I won't email you again." and carries `List-Unsubscribe: <mailto:sende
 app's own Unsubscribe button emails the sender. A reply that only asks to stop, after an optional "No thanks" or "Not
 interested" and before an optional sign-off (`libs/application-generic/src/leads/opt-out-reply.ts`), or one with the subject "unsubscribe",
 opts the lead out and suppresses the address. There is no unsubscribe link or page.
+
+## Every email different
+
+Mailbox providers spot the same email sent to many people, so:
+
+1. Up to three wordings of each email (Versions below); each lead gets one.
+2. Plain first email: under about 120 words, no images or attachments, at most one link, no tracking pixel unless the
+   campaign turns open tracking on.
+3. Same company: at most 1 new person per company per day, colleagues 3 to 5 days apart from different inboxes.
+4. More volume means more inboxes and domains, never more per inbox.
+
+Never send the same step to the same lead twice: the (campaign, lead, step) row is reserved first and marked sent
+after; after 5 failed attempts that lead is skipped.
+
+## Bounces and suppressions
+
+A permanent bounce removes the lead from every campaign and adds the address to the do-not-email list; "mailbox
+full" or a reputation block keeps the address. The do-not-email list is per workspace (addresses or whole domains),
+checked when choosing leads and again right before sending. A campaign pauses itself when bounces pass 3% (8% hard
+stop) or spam complaints pass 1.5% over 7 days (at least 50 sent). Inbox health after bounces is in `sending.md`.
 
 ## Not yet
 

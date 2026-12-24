@@ -142,7 +142,7 @@ export class WeeklyFactsService {
   }
 }
 
-/** "1 December 2026": when this period's emails start again (or the trial ends); empty when not known. */
+/** "December 1, 2026": when this period's emails start again (or the trial ends); empty when not known. */
 function dateWords(at: Date | null | undefined): string {
-  return at ? at.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+  return at ? at.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 }

@@ -10,7 +10,7 @@ import { APP_CONFIG } from '../config/config.module.js';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import type { CompanyRoom } from '../leads/lead-rules.js';
 import { QUEUES } from '../queues/queue-names.js';
-import { DEFAULT_TIMEZONE } from '../warmup/plan/warmup-facts.service.js';
+import { DEFAULT_TIMEZONE } from '../shared/local-time.js';
 import { pausedWorkspaceIds } from '../workspaces/workspace-pause.js';
 import { CampaignEmailBuilder } from './campaign-email-builder.js';
 import { campaignSendJobOptions } from './campaign-send-job.js';
@@ -19,10 +19,10 @@ import { CampaignVersionsService } from './campaign-versions.service.js';
 import { ColdLimitsService } from './cold-limits.service.js';
 import { pickSends, type SendPick } from './cold-pick.js';
 import { campaignWindow, planSlots, safeWindow, sendDay } from './cold-schedule.js';
-import { COLD_GAP_MIN_MS, RESERVATION_EXPIRES_AFTER_MS } from './limits.js';
+import { RESERVATION_EXPIRES_AFTER_MS } from './limits.js';
 import { OutboundEmailsService } from './outbound-emails.service.js';
 
-// The campaign scheduler (warmup.md §6): every tick, for each ready mailbox of each active campaign, picks the
+// The campaign scheduler (docs/campaigns.md): every tick, for each ready mailbox of each active campaign, picks the
 // follow-ups due and then new people within the day's limits, reserves each step and queues it for its moment.
 // It never sends and never calls a provider; the sender role runs campaign.send.
 
@@ -30,7 +30,7 @@ type PlannedCampaign = Campaign;
 type PlanMailbox = Pick<Mailbox, 'id' | 'address' | 'displayName' | 'signature' | 'provider' | 'auth'>;
 type PlanLead = Lead;
 
-const DAY_MS = 86_400_000;
+const _DAY_MS = 86_400_000;
 
 // More new candidates than slots are read, since some companies will have had their person today.
 const CANDIDATES_PER_SLOT = 4;
@@ -132,7 +132,6 @@ export class CampaignPlannerService {
       timeZone,
       window,
       lastSendAt: await this.sends.lastDueAt(workspaceId, mailboxId, day),
-      busy: await this.warmupTimes(workspaceId, mailboxId, now),
       count: picks.length,
     });
     const leadsById = new Map([...followUps, ...newLeads].map((lead) => [lead.id, lead]));
@@ -300,19 +299,6 @@ export class CampaignPlannerService {
       (await this.db.workspace.findUnique({ where: { id: workspaceId }, select: { timezone: true } }))?.timezone ??
       DEFAULT_TIMEZONE
     );
-  }
-
-  /** When this mailbox's warm-up emails go from now to the end of the day, so campaign emails keep clear of them. */
-  private async warmupTimes(workspaceId: string, mailboxId: string, now: Date): Promise<Date[]> {
-    const rows = await this.db.warmupMessage.findMany({
-      where: {
-        workspaceId,
-        fromMailboxId: mailboxId,
-        sentAt: { gte: new Date(now.getTime() - COLD_GAP_MIN_MS), lt: new Date(now.getTime() + DAY_MS) },
-      },
-      select: { sentAt: true },
-    });
-    return rows.map((row) => row.sentAt);
   }
 }
 

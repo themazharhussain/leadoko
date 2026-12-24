@@ -6,16 +6,16 @@ from the repo root.
 ## Purpose
 
 Leadoko finds the right people at the right companies, emails them every working day from the customer's own
-inboxes, warms those inboxes up first, and hands a reply to a person the moment someone answers.
+inboxes, and hands a reply to a person the moment someone answers.
 
 The backend does four things:
 
-- connects and warms up mailboxes (client inboxes and our own seed network)
+- connects mailboxes (a connected, verified inbox is ready to send)
 - finds leads from a customer's brief and checks every address before it is used
 - sends campaign emails and follow-ups, spread across ready mailboxes
 - reads replies, bounces and opt-outs, and stops sending the moment one arrives
 
-The business rules are in `docs/warmup.md` and `docs/outreach.md`. When this file and the code disagree with those
+The business rules are in `docs/sending.md` and `docs/outreach.md`. When this file and the code disagree with those
 docs, ask before choosing one.
 
 Stack: NestJS 12 on Fastify, TypeScript strict, PostgreSQL 18 with Prisma 7 (`libs/dal`), Valkey with BullMQ, Better Auth, PM2.
@@ -155,7 +155,7 @@ used to be possible. A security fix ships with a normal commit subject naming wh
 - a reference to another record (a brief's campaign, a campaign's mailboxes) is checked to belong to the same
   workspace before it is saved
 - `userId` on a record is attribution only, never an authorization key
-- shared tables (`companies`, `people`, `contact_locks`, `warmup_conversations`, `mailbox_reputation`) are
+- shared tables (`companies`, `people`, `contact_locks`, `mailbox_reputation`) are
   never returned raw to a customer. They are read through the workspace's own records
 - deny by default. A missing session, workspace or role means refuse, never "skip the check"
 - admin routes need the super_admin platform role (staff sign in with the same emailed link as customers; decided
@@ -175,12 +175,8 @@ used to be possible. A security fix ships with a normal commit subject naming wh
 - access tokens, refresh tokens and app passwords are sealed with AES-256-GCM through `libs/application-generic/src/crypto` `sealSecret` /
   `openSecret` only, never a cipher called directly. The key is `MAILBOX_ENCRYPTION_KEY`, outside the database
 - a secret is opened only inside the sender, only for the call that needs it, and never returned by any API
-- one exception, decided 7 Dec 2026: a super admin may see one of Leadoko's own **seed** inboxes' Zapmail password
-  and sign-in code in the admin Seeds panel (`libs/application-generic/src/admin/admin-seed-zapmail.service.ts`). Read live from Zapmail on
-  each press, never stored or logged here, and each password read is filed in the staff audit log first. Never a
-  customer's inbox, and never a secret Leadoko itself sealed
 - disconnecting a mailbox deletes its secret immediately and queues deletion of its stored email data (30 days max)
-- we read only what the product needs: warm-up messages, and replies, bounces and auto-replies to emails we sent.
+- we read only what the product needs: replies, bounces and auto-replies to emails we sent.
   Never sync, store or show the rest of a customer's mailbox
 
 ### Input that other people see
@@ -215,9 +211,9 @@ cleaned, not refused.
 
 Safety is mailbox-first. Volume grows by adding healthy mailboxes, never by pushing one mailbox harder.
 
-- only `ready` mailboxes send campaigns: day 21 of warm-up and 85%+ landing in the inbox
+- only `ready` mailboxes send campaigns: connected and verified (sending pauses while the domain's SPF or DMARC fails, the DNS gate)
+- a ready mailbox starts slow: 5 campaign emails on its first day, +5 a day, up to 30 (40 once mature)
 - per ready mailbox per day: all follow-ups due, then up to 5 new first emails, inside its `dailyLimit`
-- warm-up: start 3, +2 a day, up to 40, at most one email per seed per day. Client inboxes only email our seeds
 - campaign hours 08:00–18:00 weekdays in the lead's timezone, random gaps, at least 10 minutes between any two sends
   from one mailbox
 - at most one new person per company per day, 2–3 per campaign, and never the same person from two workspaces within
@@ -255,11 +251,8 @@ us efficiency, never the mailbox.
 
 ## Paid Providers
 
-- Hunter, MillionVerifier, Anthropic, Companies House and Zapmail are called only through their client in
+- Hunter, MillionVerifier, Anthropic and Companies House are called only through their client in
   `libs/application-generic/src/providers`
-- Zapmail changes its API often. Before changing any Zapmail code, fetch the live doc for each endpoint you touch:
-  every page on docs.zapmail.ai serves clean markdown at `docs.zapmail.ai/<slug>.md` (the endpoints the code uses
-  are listed in libs/application-generic/src/providers/zapmail/zapmail.client.ts). Never write Zapmail calls from memory
 - every client checks the shared cache first, writes `usage_ledger` for every paid call, respects
   `PAID_CALLS_DISABLED` and applies the provider's rate limit
 - a company search counts against the daily search cap, and does not count when it finds nothing. The customer's
@@ -304,11 +297,11 @@ const t = Math.min(3 + 2 * d, 40);
 if (r < 0.7) p(m);
 
 // Good
-const target = Math.min(WARMUP_START + WARMUP_STEP * daysWarming, WARMUP_MAX);
-if (inboxRate < PAUSE_BELOW_INBOX_RATE) pauseMailbox(mailbox, 'inbox_rate_low');
+const limit = Math.min(COLD_RAMP_START + COLD_RAMP_STEP * daysReady, COLD_DAILY_LIMIT);
+if (bounceRate >= QUARANTINE_BOUNCE_RATE) quarantineMailbox(mailbox, 'bounces_high');
 ```
 
-- use the words from the docs: `seed`, `brief`, `slice`, `waitlist`, `ready`, `inboxRate`. One word per idea
+- use the words from the docs: `brief`, `slice`, `waitlist`, `ready`, `bounceRate`. One word per idea
 - functions are verbs (`reserveSend`, `pickPerson`), booleans read as questions (`isReady`, `hasLease`)
 - no abbreviations except well-known ones (`id`, `url`, `dns`)
 
@@ -343,8 +336,8 @@ export async function sendCampaignStep(job: CampaignSendJob, deps: SendDeps): Pr
 
 ## Code Style
 
-- numbers have names (`WARMUP_MAX`, `SPAM_CUT`), matching the words in the docs
-- business rules are pure functions with no database or network, tested directly (ramp, daily plan, credits, reply
+- numbers have names (`COLD_DAILY_LIMIT`, `QUARANTINE_BOUNCE_RATE`), matching the words in the docs
+- business rules are pure functions with no database or network, tested directly (cold ramp, daily plan, credits, reply
   classification, choosing the person)
 - one of everything. Search before writing a helper; extend it rather than fork it
 - the database enforces what it can (unique indexes, required fields) instead of trusting the code
@@ -382,14 +375,12 @@ Answer these from the code alone. If you cannot, it is not done:
 
 ## Source Anchors
 
-- `docs/warmup.md`: warm-up, sending, replies, health
+- `docs/campaigns.md`: campaigns, leads, planning and cold sending
+- `docs/sending.md`: how one email is sent (reserve-then-send, providers, error kinds), cold sending rules and health
 - `docs/outreach.md`: briefs, lead finding, credits
 - `docs/connect.md`: connecting mailboxes (Google, Microsoft, whole company, bulk import)
-- `docs/sending.md`: sending one email from a mailbox (reserve-then-send, providers, error kinds)
-- `docs/reading.md`: reading new mail (markers, what is ours and stored, placement, poll jobs)
+- `docs/reading.md`: reading new mail (markers, what is ours and stored, poll jobs)
 - `docs/deploy.md`: settings files per machine, first deploy and later deploys to a dev or production server
-- `docs/sandbox.md`: warm-up end to end on a laptop with fake mailboxes (Mailpit + Dovecot, `leadoko_sandbox`). On a
-  new machine, install Dovecot and Mailpit (its Install section), then follow its Run it section
 - `docs/admin.md`: platform staff (super_admin) and support access
 - `docs/billing.md`: trial, plans from Stripe, the allowance per billing month, and the Stripe webhook
 - `apps/api/.env.example`: every setting the api and worker read

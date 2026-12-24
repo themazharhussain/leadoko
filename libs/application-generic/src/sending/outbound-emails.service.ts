@@ -3,7 +3,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
 import { mintMessageId } from './compose.js';
-import { countOnMailboxDay } from './mailbox-day-count.js';
 import { type OutboundEmail, outboundEmailSchema, type SentEmail } from './outbound-email.js';
 import type { OutboundPurpose } from './outbound-email.schema.js';
 import {
@@ -33,8 +32,6 @@ export type ReserveInput = {
 };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-// Real warm-up emails only: the dev test tool reserves under "warmup-test:" and is nobody's warm-up.
-const WARMUP_KEY_PREFIX = 'warmup:';
 
 @Injectable()
 export class OutboundEmailsService {
@@ -88,7 +85,7 @@ export class OutboundEmailsService {
   }
 
   async markSent(record: OutboundRecord, sent: SentEmail, now = new Date()): Promise<void> {
-    const result = await this.db.outboundEmailRecord.updateMany({
+    await this.db.outboundEmailRecord.updateMany({
       // An attempt the reclaimer already called ambiguous did go out after all; the provider's answer wins.
       where: { id: record.id, workspaceId: record.workspaceId, state: { in: ['sending', 'ambiguous'] } },
       data: {
@@ -101,14 +98,6 @@ export class OutboundEmailsService {
         lastErrorCode: null,
       },
     });
-    // Only the update that first proved the email sent counts it, so a retry or a late stamp never counts twice.
-    if (result.count && isWarmupEmail(record)) await this.countWarmupSent(record);
-  }
-
-  // The mailbox's day row is what the admin series and the portal read for warm-up sent (campaign sends count
-  // their own row in CampaignSendsService.markSent).
-  private async countWarmupSent(record: OutboundRecord): Promise<void> {
-    await countOnMailboxDay(this.db, record, 'warmupSent');
   }
 
   async markFailed(record: OutboundRecord, failure: SendFailure, now = new Date()): Promise<FailureOutcome> {
@@ -159,8 +148,4 @@ export class OutboundEmailsService {
       return { ambiguous: stuck.count, expired: expired.count };
     });
   }
-}
-
-function isWarmupEmail(record: OutboundRecord): boolean {
-  return record.purpose === 'warmup' && record.key.startsWith(WARMUP_KEY_PREFIX);
 }

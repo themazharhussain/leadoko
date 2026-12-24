@@ -25,7 +25,7 @@ export type ReplyRecords = {
   sentMessage?: unknown;
 };
 
-/** A reply to a campaign email: the kind a person wrote, tied to a campaign step (never warm-up, never automatic). */
+/** A reply to a campaign email: the kind a person wrote, tied to a campaign step (never automatic). */
 export const CAMPAIGN_REPLY_FILTER = { kind: 'reply', outboundKey: { startsWith: 'campaign:' } } as const;
 
 export function toReplyView(reply: StoredReply, records: ReplyRecords, campaignId: string): ReplyView {

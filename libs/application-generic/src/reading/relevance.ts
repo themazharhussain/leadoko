@@ -3,27 +3,23 @@ import type { InboundHeaders } from './headers.js';
 // Is this message ours? (docs/reading.md, What is ours; CLAUDE.md, Mailbox secrets: "we read only what the product
 // needs"). Pure functions, so every rule is tested on real header samples without a mailbox.
 
-export const INBOUND_KINDS = ['warmup_received', 'reply', 'bounce', 'auto_reply'] as const;
+export const INBOUND_KINDS = ['reply', 'bounce', 'auto_reply'] as const;
 export type InboundKind = (typeof INBOUND_KINDS)[number];
 
 /** What the headers alone say might tie a message to us. Null: nothing could, so it is dropped unseen. */
 export type Screening = {
-  refCode?: string;
   // Every id the message says it answers, newest first.
   threadIds: string[];
   mayBeBounce: boolean;
 };
 
-/** What the database knows: warm-up tokens sent to this mailbox, our Message-IDs, and ids quoted in a bounce. */
+/** What the database knows: our Message-IDs, and ids quoted in a bounce. */
 export type Evidence = {
-  knownTokens: ReadonlySet<string>;
   ourMessageIds: ReadonlySet<string>;
   bounceIds: string[];
 };
 
-export type Relevance =
-  | { kind: 'warmup_received'; token: string }
-  | { kind: 'reply' | 'auto_reply' | 'bounce'; matchedMessageId: string };
+export type Relevance = { kind: 'reply' | 'auto_reply' | 'bounce'; matchedMessageId: string };
 
 // Senders that only ever deliver bounce reports (RFC 3464 servers name themselves this way).
 const BOUNCE_SENDERS = /^(mailer-daemon|postmaster|mail-daemon|mailerdaemon)@/i;
@@ -84,19 +80,15 @@ export function screenMessage(headers: InboundHeaders, ownAddress: string): Scre
   if (headers.from && headers.from === ownAddress.toLowerCase()) return null;
   const threadIds = [...headers.inReplyTo, ...[...headers.references].reverse()];
   const screening: Screening = {
-    refCode: headers.refCode,
     threadIds: [...new Set(threadIds)],
     mayBeBounce: isBounce(headers),
   };
-  if (!screening.refCode && screening.threadIds.length === 0 && !screening.mayBeBounce) return null;
+  if (screening.threadIds.length === 0 && !screening.mayBeBounce) return null;
   return screening;
 }
 
 /** Second pass with what the database knows. Null means not ours: nothing about it is stored. */
 export function decideRelevance(headers: InboundHeaders, screening: Screening, evidence: Evidence): Relevance | null {
-  if (screening.refCode && evidence.knownTokens.has(screening.refCode)) {
-    return { kind: 'warmup_received', token: screening.refCode };
-  }
   const answered = screening.threadIds.find((id) => evidence.ourMessageIds.has(id));
   if (screening.mayBeBounce) {
     const bounced = answered ?? evidence.bounceIds.find((id) => evidence.ourMessageIds.has(id));

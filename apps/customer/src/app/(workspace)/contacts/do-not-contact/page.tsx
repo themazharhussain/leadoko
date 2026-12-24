@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import DoNotContactPage from '@/features/workspace/contacts/DoNotContactPage';
+import DoNotContactPage from '@/components/contacts/DoNotContactPage';
 
 // The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
 export const instant = false;

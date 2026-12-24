@@ -5,14 +5,7 @@ import { APP_CONFIG } from '../config/config.module.js';
 import { AppError } from '../errors/error-codes.js';
 import { VALKEY } from '../queues/valkey.module.js';
 import type { UsageProvider } from '../usage/usage-ledger.schema.js';
-import {
-  CLAUDE_RATE,
-  HUNTER_RATE,
-  MILLIONVERIFIER_RATE,
-  RATE_WAIT_MAX_MS,
-  RATE_WAIT_STEP_MS,
-  ZAPMAIL_RATE,
-} from './limits.js';
+import { CLAUDE_RATE, HUNTER_RATE, MILLIONVERIFIER_RATE, RATE_WAIT_MAX_MS, RATE_WAIT_STEP_MS } from './limits.js';
 
 export type RateLimit = { perSecond: number; perMinute: number };
 
@@ -20,7 +13,6 @@ const RATES: Record<UsageProvider, RateLimit> = {
   hunter: HUNTER_RATE,
   millionverifier: MILLIONVERIFIER_RATE,
   claude: CLAUDE_RATE,
-  zapmail: ZAPMAIL_RATE,
 };
 
 /** Hands out `now` and `sleep`, so the gate's tests run without a clock. */

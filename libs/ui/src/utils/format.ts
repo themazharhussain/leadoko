@@ -1,25 +1,25 @@
 /**
  * Every number, money amount, percentage and date string on screen comes from
- * here, so the whole app formats the same way (UK English).
+ * here, so the whole app formats the same way (US English).
  */
 
-const LOCALE = 'en-GB';
+const LOCALE = 'en-US';
 
 export function formatNumber(value: number): string {
   return value.toLocaleString(LOCALE);
 }
 
-/** "£79", "$1,299". Whole units only, used for plan prices. */
+/** "$99", "$1,299". Whole units only, used for plan prices. */
 export function formatPrice(symbol: string, amount: number): string {
   return `${symbol}${formatNumber(amount)}`;
 }
 
-/** "£79.00". Used where a bill-style amount is expected. */
+/** "$99.00". Used where a bill-style amount is expected. */
 export function formatPriceExact(symbol: string, amount: number): string {
   return `${symbol}${amount.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** Price per single unit in minor units: "7.9p", "12¢". */
+/** Price per single unit in minor units: "9.9¢", "12¢". */
 export function formatPerUnit(total: number, units: number, minorUnit: string): string {
   const minor = (total / units) * 100;
   const shown = minor < 10 ? minor.toFixed(1) : String(Math.round(minor));
@@ -27,12 +27,14 @@ export function formatPerUnit(total: number, units: number, minorUnit: string): 
   return `${shown}${minorUnit}`;
 }
 
-const CURRENCY_SYMBOL: Record<string, string> = { GBP: '£', USD: '$', EUR: '€' };
+/** Leadoko charges in US dollars. An old account with another code still prints, with the code as its prefix. */
+const CURRENCY_SYMBOL: Record<string, string> = { USD: '$' };
 
-/** Money from minor units (pence, cents): 7900 → "£79", 7950 → "£79.50". */
-export function formatMoney(minor: number, currency = 'GBP'): string {
+/** Money from minor units (cents): 9900 → "$99", 9480 → "$94.80". */
+export function formatMoney(minor: number, currency = 'USD'): string {
   const major = minor / 100;
-  const symbol = CURRENCY_SYMBOL[currency] ?? '';
+  const code = currency.toUpperCase();
+  const symbol = CURRENCY_SYMBOL[code] ?? `${code} `;
   const sign = major < 0 ? '-' : '';
   const digits = Math.abs(major).toLocaleString(LOCALE, {
     minimumFractionDigits: Number.isInteger(major) ? 0 : 2,
@@ -42,7 +44,7 @@ export function formatMoney(minor: number, currency = 'GBP'): string {
   return `${sign}${symbol}${digits}`;
 }
 
-/** "Wed 14 Oct 2026" from an ISO date string. */
+/** "Wed, Oct 14, 2026" from an ISO date string. */
 export function formatShortDate(iso: string): string {
   return new Date(iso).toLocaleDateString(LOCALE, {
     weekday: 'short',
@@ -52,14 +54,14 @@ export function formatShortDate(iso: string): string {
   });
 }
 
-/** "14 Oct, 09:42" from an ISO date-time string. */
+/** "Oct 14, 9:42 AM" from an ISO date-time string. */
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
-/** "09:42" from an ISO date-time string. */
+/** "9:42 AM" from an ISO date-time string. */
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
 }
 
 /** A rate already in percent: 2.4 → "2.4%", 0.125 → "0.13%". */
@@ -75,14 +77,14 @@ export function formatPercent(part: number, whole: number): string {
 }
 
 /**
- * When something arrived, the way people say it: "Today, 9:14am", "Yesterday",
- * "Monday", then "Last week" / "14 Oct". Call only in the browser (it reads the clock).
+ * When something arrived, the way people say it: "Today, 9:14 AM", "Yesterday",
+ * "Monday", then "Last week" / "Oct 14". Call only in the browser (it reads the clock).
  */
 export function formatWhen(iso: string, now = new Date()): string {
   const date = new Date(iso);
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  const time = date.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '');
+  const time = date.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
 
   if (daysAgo <= 0) return `Today, ${time}`;
   if (daysAgo === 1) return 'Yesterday';
@@ -96,7 +98,7 @@ export function formatMonth(iso: string): string {
   return new Date(iso).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
 }
 
-/** "1 November 2026" */
+/** "November 1, 2026" */
 export function formatLongDate(date: Date): string {
   return date.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }

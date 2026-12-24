@@ -8,7 +8,6 @@ import { HunterClient } from './hunter/hunter.client.js';
 import { MillionVerifierClient } from './millionverifier/millionverifier.client.js';
 import { PaidCallGate } from './paid-call-gate.js';
 import { RESOLVE_HOST, resolveHost, WebsiteCheckService } from './website/website-check.service.js';
-import { ZapmailClient } from './zapmail/zapmail.client.js';
 
 /**
  * The paid providers lead finding uses (CLAUDE.md, Paid Providers): Hunter, MillionVerifier and Claude, each behind
@@ -27,10 +26,9 @@ import { ZapmailClient } from './zapmail/zapmail.client.js';
     HunterClient,
     MillionVerifierClient,
     LeadAiService,
-    ZapmailClient,
     { provide: RESOLVE_HOST, useValue: resolveHost },
     WebsiteCheckService,
   ],
-  exports: [PaidCallGate, HunterClient, MillionVerifierClient, LeadAiService, ZapmailClient, WebsiteCheckService],
+  exports: [PaidCallGate, HunterClient, MillionVerifierClient, LeadAiService, WebsiteCheckService],
 })
 export class ProvidersModule {}

@@ -2,11 +2,11 @@ import AccountHeader from '@leadoko/ui/auth/components/AccountHeader';
 import Container from '@leadoko/ui/components/layout/Container';
 import SiteFooter from '@leadoko/ui/components/layout/SiteFooter';
 import type { ReactNode } from 'react';
-import LegalNav from '@/features/legal/components/LegalNav';
+import LegalNav from '@/components/legal/LegalNav';
 
 export default function LegalLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-dvh bg-sky">
+    <div className="relative min-h-dvh bg-canvas">
       <AccountHeader />
       <Container
         as="main"

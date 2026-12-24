@@ -3,10 +3,9 @@ import { z } from 'zod';
 // One email in the same shape for every way a mailbox can be connected. The adapters turn it into SMTP, a Gmail
 // API call or Microsoft Graph calls (docs/sending.md).
 
-// The only extra headers a caller may add. Warm-up puts its one-time token in the first (warmup.md §3). The name
-// is deliberately plain: a name that says "warm-up" would teach filters to spot warm-up email.
-// Campaign emails add the one-click unsubscribe pair (RFC 8058), on connections whose provider accepts them.
-export const EXTRA_HEADER_NAMES = ['X-Ref-Code', 'List-Unsubscribe', 'List-Unsubscribe-Post'] as const;
+// The only extra headers a caller may add: the one-click unsubscribe pair (RFC 8058) on campaign emails, on
+// connections whose provider accepts them.
+export const EXTRA_HEADER_NAMES = ['List-Unsubscribe', 'List-Unsubscribe-Post'] as const;
 export type ExtraHeaderName = (typeof EXTRA_HEADER_NAMES)[number];
 
 const MAX_SUBJECT_CHARS = 250;

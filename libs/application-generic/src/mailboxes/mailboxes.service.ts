@@ -1,10 +1,11 @@
-import { DB, type Db, isUniqueViolation, mergeJson, Prisma } from '@leadoko/dal/db';
+import { DB, type Db, isUniqueViolation, Prisma } from '@leadoko/dal/db';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AppConfig } from '../config/config.js';
 import { APP_CONFIG } from '../config/config.module.js';
 import { type SecretKey, secretKeyFromBase64 } from '../crypto/secrets.js';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
+import { MailboxNewsService } from '../health/mailbox-news.service.js';
 import { type Page, pageQuery, toPage } from '../http/paging.js';
 import { cleanDisplayName } from '../text/display-name.js';
 import { AuditService } from '../workspaces/audit.service.js';
@@ -16,10 +17,10 @@ import { type CustomServer, customSettings, fromMailServer, toMailServer } from 
 import { verifyMailLogin } from './imap/verify-login.js';
 import {
   type MAILBOX_AUTH,
-  MAILBOX_KINDS,
   type MAILBOX_PROVIDERS,
   type MailboxStatus,
   type MailServer,
+  RESTORED_STATUS,
 } from './mailbox.schema.js';
 import { type MailboxSecret, sealMailboxSecret } from './mailbox-secret.js';
 import {
@@ -31,7 +32,6 @@ import {
 } from './mailbox-summary.js';
 import { MailboxUsageService } from './mailbox-usage.service.js';
 import { detectMailHost, detectProvider } from './provider-detect.js';
-import { restoredStatus } from './restored-status.js';
 
 export type ServerConnectInput = {
   address: string;
@@ -67,6 +67,7 @@ export class MailboxesService {
     private readonly audit: AuditService,
     private readonly domains: DomainsService,
     private readonly usage: MailboxUsageService,
+    private readonly news: MailboxNewsService,
     @Inject(APP_CONFIG) config: AppConfig
   ) {
     this.secretKey = secretKeyFromBase64(config.MAILBOX_ENCRYPTION_KEY);
@@ -88,18 +89,12 @@ export class MailboxesService {
   }
 
   // One number per filter pill, and "all" feeds the plan's "n of N linked". A workspace holds tens of inboxes, so
-  // five counts cost nothing.
+  // four counts cost nothing.
   private async counts(workspace: ActiveWorkspace): Promise<Record<string, number>> {
     const of = (status?: MailboxStatus) =>
       this.db.mailbox.count({ where: { workspaceId: workspace.id, kind: 'client', ...(status ? { status } : {}) } });
-    const [all, ready, warming, reconnect, paused] = await Promise.all([
-      of(),
-      of('ready'),
-      of('warming'),
-      of('reconnect'),
-      of('paused'),
-    ]);
-    return { all, ready, warming, reconnect, paused };
+    const [all, ready, reconnect, paused] = await Promise.all([of(), of('ready'), of('reconnect'), of('paused')]);
+    return { all, ready, reconnect, paused };
   }
 
   /** Google app password: checked against Gmail's own servers before anything is stored. */
@@ -137,7 +132,7 @@ export class MailboxesService {
     });
   }
 
-  /** Puts a new app password on an existing inbox, after the same live check. History and warm-up are kept. */
+  /** Puts a new app password on an existing inbox, after the same live check. History is kept. */
   async reconnectAppPassword(
     workspace: ActiveWorkspace,
     userId: string,
@@ -266,18 +261,6 @@ export class MailboxesService {
     });
   }
 
-  /**
-   * Turns a just-connected inbox into one of our own seeds (docs/admin.md): a seed only receives, opens, replies and
-   * rescues from spam for warm-up, and never sends campaigns, so it is ready the moment it connects.
-   */
-  async markAsSeed(workspace: ActiveWorkspace, mailboxId: string): Promise<void> {
-    const updated = await this.db.mailbox.updateMany({
-      where: { id: mailboxId, workspaceId: workspace.id },
-      data: { kind: 'seed', status: 'ready' },
-    });
-    if (!updated.count) throw new AppError('NOT_FOUND');
-  }
-
   /** A name from the company directory fills in a missing one; a name the customer already has is kept. */
   async connectThroughGrant(input: Omit<SaveInput, 'auth' | 'secret'>) {
     const displayName = await this.nameToFill(input.workspace, input.address, input.displayName);
@@ -314,47 +297,6 @@ export class MailboxesService {
   }
 
   /**
-   * Starts the 3-day placement test on an inbox already in use (warmup.md §3; libs/application-generic/src/warmup/plan/placement-test.ts).
-   * One conditional update claims the inbox, so two clicks start one test; the daily planner sends its days.
-   */
-  async startPlacementTest(
-    workspace: ActiveWorkspace,
-    userId: string,
-    mailboxId: string,
-    requestId?: string
-  ): Promise<MailboxSummary> {
-    const now = new Date();
-    const claim = { id: mailboxId, workspaceId: workspace.id, kind: 'client', status: 'connected' };
-    // The test is written under the same condition first (harmless while the status is still 'connected'), then the
-    // status flip claims the inbox, so of two clicks only one starts a test.
-    await mergeJson(this.db, {
-      table: 'mailboxes',
-      column: 'warmup',
-      set: { test: { startedAt: now, daysPlanned: 0 } },
-      unset: ['plannedDay'],
-      where: Prisma.sql`"id" = ${mailboxId}::uuid AND "workspaceId" = ${workspace.id}::uuid AND "kind" = 'client' AND "status" = 'connected'`,
-    });
-    const claimed = await this.db.mailbox.updateMany({ where: claim, data: { status: 'testing' } });
-    const started = claimed.count
-      ? await this.db.mailbox.findFirst({ where: { id: mailboxId, workspaceId: workspace.id } })
-      : null;
-    if (!started) {
-      // Not found and not yours look the same; only an inbox that exists here explains why it cannot be tested.
-      await this.findOwned(workspace, mailboxId);
-      throw new AppError('MAILBOX_NOT_TESTABLE');
-    }
-    await this.audit.record({
-      workspaceId: workspace.id,
-      userId,
-      action: 'mailbox.placement_test_started',
-      targetId: mailboxId,
-      details: { address: started.address },
-      requestId,
-    });
-    return toMailboxSummary(started);
-  }
-
-  /**
    * Every grant mailbox follows its grant: paused when it stops working, back when it works again. One the customer
    * paused themselves stays paused until they start it again.
    */
@@ -366,13 +308,10 @@ export class MailboxesService {
       });
       return;
     }
-    // Each kind returns to its own place: a seed is ready again, a client inbox waits for warm-up.
-    for (const kind of MAILBOX_KINDS) {
-      await this.db.mailbox.updateMany({
-        where: { workspaceId, grantId, kind, status: 'paused', customerPause: { equals: Prisma.AnyNull } },
-        data: { status: restoredStatus(kind) },
-      });
-    }
+    await this.db.mailbox.updateMany({
+      where: { workspaceId, grantId, status: 'paused', customerPause: { equals: Prisma.AnyNull } },
+      data: { status: RESTORED_STATUS },
+    });
     // The grant is the only login these mailboxes have, so a working grant means none of them is auth-failing —
     // including one that left 'paused' by another path and would otherwise keep the flag forever.
     await this.db.mailbox.updateMany({
@@ -398,7 +337,10 @@ export class MailboxesService {
     const displayName = input.displayName ? cleanDisplayName(input.displayName, 'person') : undefined;
     // Addresses are unique across all workspaces, so this lookup has to look across them.
     const existing = await acrossWorkspaces('an address can belong to one workspace only', () =>
-      this.db.mailbox.findFirst({ where: { address: input.address }, select: { id: true, workspaceId: true } })
+      this.db.mailbox.findFirst({
+        where: { address: input.address },
+        select: { id: true, workspaceId: true, readyAt: true },
+      })
     );
     if (existing && existing.workspaceId !== input.workspace.id) {
       throw new AppError('MAILBOX_ALREADY_CONNECTED');
@@ -408,7 +350,9 @@ export class MailboxesService {
     const fields = {
       provider: input.provider,
       auth: input.auth,
-      status: 'connected' as const,
+      // Ready the moment the connection is verified; a reconnected inbox keeps the time it first became ready.
+      status: 'ready' as const,
+      readyAt: existing?.readyAt ?? new Date(),
       ...(input.secret ? { secretSealed: sealMailboxSecret(input.secret, this.secretKey) } : {}),
       ...(input.grantId ? { grantId: input.grantId } : {}),
       ...(input.server ? { server: input.server } : {}),
@@ -441,6 +385,8 @@ export class MailboxesService {
           });
       if (!saved) throw new AppError('NOT_FOUND');
       await this.attachDomain(input.workspace.id, saved);
+      // A new inbox is ready to send straight away, and its owners are told once.
+      if (!existing) await this.news.ready(saved);
 
       await this.audit.record({
         workspaceId: input.workspace.id,

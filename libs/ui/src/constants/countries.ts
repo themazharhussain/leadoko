@@ -12,12 +12,10 @@ const CODES =
 
 export type Country = { code: string; name: string };
 
-/** All countries, A to Z by name, the UK first as most customers are there. */
+/** All countries, A to Z by name. */
 export function countryList(): Country[] {
-  const names = new Intl.DisplayNames(['en-GB'], { type: 'region' });
-  const all = CODES.split(' ')
+  const names = new Intl.DisplayNames(['en-US'], { type: 'region' });
+  return CODES.split(' ')
     .map((code) => ({ code, name: names.of(code) ?? code }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
-  const uk = all.find((country) => country.code === 'GB');
-  return uk ? [uk, ...all.filter((country) => country !== uk)] : all;
+    .sort((a, b) => a.name.localeCompare(b.name, 'en-US'));
 }

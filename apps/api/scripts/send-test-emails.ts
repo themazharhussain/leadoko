@@ -57,21 +57,15 @@ function examples(address: string): SystemEmail[] {
       },
       context
     ),
-    renderEmail(
-      'mailbox/warming',
-      address,
-      { mailbox_email: mailbox, warmup_start_date: '2 November 2026', warmup_ready_date: '26 November 2026' },
-      context
-    ),
-    renderEmail('mailbox/ready', address, { mailbox_email: mailbox, health_score: '98', inbox_rate: '97' }, context),
+    renderEmail('mailbox/ready', address, { mailbox_email: mailbox }, context),
     renderEmail(
       'mailbox/health',
       address,
       {
-        title: `Warm-up slowed for ${mailbox}`,
+        title: `Sending slowed for ${mailbox}`,
         inbox: `Sarah Mitchell (${mailbox})`,
-        change: 'One warm-up email landed in spam, so we are sending fewer for a few days.',
-        advice: 'Nothing to do. It speeds back up by itself once it lands in the inbox again.',
+        change: 'Too many of the emails it sent have bounced, so it is sending fewer for a few days.',
+        advice: 'Check the addresses this inbox has been sending to. It speeds back up by itself when the pause ends.',
         reason: `You received this because you own the Leadoko workspace that ${mailbox} is connected to.`,
       },
       context
@@ -118,12 +112,12 @@ function examples(address: string): SystemEmail[] {
             { name: 'Salon owners, South West', sent: 412, replies: 21, waiting: 6 },
             { name: 'Clinics, London', sent: 290, replies: 11, waiting: 2 },
           ],
-          usage: { used: 642, allowance: 1000, resetDate: '1 December 2026' },
+          usage: { used: 642, allowance: 1000, resetDate: 'December 1, 2026' },
         },
         {
           firstName: 'Sarah',
-          weekStart: '26 Oct 2026',
-          weekEnd: '1 Nov 2026',
+          weekStart: 'Oct 26, 2026',
+          weekEnd: 'Nov 1, 2026',
           preferencesUrl: `${config.CUSTOMER_URL}/settings`,
         }
       ),
@@ -135,12 +129,12 @@ function examples(address: string): SystemEmail[] {
       {
         first_name: 'Sarah',
         plan_name: '1,000 emails a month',
-        amount_due: '£94.80',
+        amount_due: '$94.80',
         card_brand: 'Visa',
         card_last4: '4242',
-        attempt_date: '2 November 2026',
-        retry_date: '5 November 2026',
-        suspend_date: '9 November 2026',
+        attempt_date: 'November 2, 2026',
+        retry_date: 'November 5, 2026',
+        suspend_date: 'November 9, 2026',
       },
       context
     ),
@@ -150,8 +144,8 @@ function examples(address: string): SystemEmail[] {
       {
         first_name: 'Sarah',
         invoice_number: 'LK-2026-00142',
-        invoice_date: '1 November 2026',
-        billing_period: '1 to 30 November 2026',
+        invoice_date: 'November 1, 2026',
+        billing_period: 'November 1 to 30, 2026',
         card_brand: 'Visa',
         card_last4: '4242',
         billing_name: 'Sarah Mitchell',
@@ -159,15 +153,15 @@ function examples(address: string): SystemEmail[] {
         billing_address: '12 Old Christchurch Road, Bournemouth, BH1 1LG',
         billing_vat_number: 'GB 987 6543 21',
         line_items: [
-          { description: 'Leadoko, 1,000 emails a month', detail: 'Unlimited mailboxes included', amount: '£79.00' },
+          { description: 'Leadoko, 1,000 emails a month', detail: 'Unlimited mailboxes included', amount: '$79.00' },
         ],
-        subtotal: '£79.00',
+        subtotal: '$79.00',
         vat_charged: true,
         vat_rate: '20',
-        vat_amount: '£15.80',
-        total: '£94.80',
-        next_amount: '£94.80',
-        next_billing_date: '1 December 2026',
+        vat_amount: '$15.80',
+        total: '$94.80',
+        next_amount: '$94.80',
+        next_billing_date: 'December 1, 2026',
         invoice_pdf_url: config.CUSTOMER_URL,
       },
       context
@@ -178,10 +172,10 @@ function examples(address: string): SystemEmail[] {
       {
         first_name: 'Sarah',
         plan_name: '1,000 emails a month',
-        amount: '£94.80',
+        amount: '$94.80',
         vat_included: true,
         card: 'Visa ending 4242',
-        payment_date: '1 December 2026',
+        payment_date: 'December 1, 2026',
       },
       context
     ),
@@ -190,7 +184,7 @@ function examples(address: string): SystemEmail[] {
       address,
       {
         first_name: 'Sarah',
-        effective_date: '1 December 2026',
+        effective_date: 'December 1, 2026',
         terms_changes_url: config.WEB_URL,
         changes: [
           { title: 'Clearer rules on who you can email', summary: 'We’ve spelled out what counts as fair outreach.' },

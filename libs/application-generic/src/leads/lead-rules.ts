@@ -4,9 +4,9 @@ import type { LeadStatus, LeadStopReason } from './lead.schema.js';
 // The pure rules of a lead's life in a campaign: what stops a sequence, and when a company has had enough new
 // people (CLAUDE.md, Sending Safety; docs/followup-rules.md). The services turn them into conditional updates.
 
-// warmup.md §6 "at most 2–3 per campaign": three people at one company in one campaign, then no more.
+// docs/campaigns.md, "at most 2–3 per campaign": three people at one company in one campaign, then no more.
 export const COMPANY_PER_CAMPAIGN_MAX = 3;
-// warmup.md §6 "at most 1 new person per company per day".
+// docs/campaigns.md, "at most 1 new person per company per day".
 export const COMPANY_PER_DAY_MAX = 1;
 
 // Statuses in which the sequence may still send.

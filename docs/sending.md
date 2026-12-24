@@ -1,12 +1,12 @@
 # Sending One Email
 
-How one email leaves a connected mailbox: reserved first, sent once, never twice. Code: `libs/application-generic/src/sending/`. Warm-up and
-campaigns decide _what_ to send (`../../docs/warmup.md`); this is only _how_. Reading replies is `reading.md`.
+How one email leaves a connected mailbox: reserved first, sent once, never twice. Code: `libs/application-generic/src/sending/`. Campaigns decide _what_ to send
+(`campaigns.md`); this is only _how_. Reading replies is `reading.md`.
 
 ## Flow
 
 ```
-caller (warm-up, campaign, test tool)
+caller (campaign, test tool)
   → OutboundEmailsService.reserve(key, mailbox, day, email)   unique key; a duplicate sends nothing
   → queue mailbox.send { key, workspaceId }                   one job id per key
 sender role (engine, ENGINE_ROLES has "sender")
@@ -25,7 +25,7 @@ reservation, on the sending mailbox's own domain, and reused by every attempt.
 ### Open pixel
 
 A campaign step from a campaign with `openTracking` on carries an HTML part ending in a 1x1 image (docs/campaigns.md,
-Open tracking). It is added by `CampaignEmailBuilder` and nowhere else: warm-up and test sends never have one.
+Open tracking). It is added by `CampaignEmailBuilder` and nowhere else: test sends never have one.
 
 ## Reservation states (`outbound_emails`)
 
@@ -90,7 +90,7 @@ Every failure is one of four kinds, with one typed code each (logs, `mailbox_err
 
 ## Microsoft tokens
 
-Sending, reading and seed actions get Graph tokens from one place, `libs/application-generic/src/sending/adapters/graph-tokens.ts`.
+Sending and reading get Graph tokens from one place, `libs/application-generic/src/sending/adapters/graph-tokens.ts`.
 
 - Access tokens are cached in Valkey, sealed with `MAILBOX_ENCRYPTION_KEY`, until 5 minutes before Microsoft's
   `expires_in`: per mailbox (tied to a hash of the stored refresh token, so a reconnect or rotation never reuses an
@@ -117,3 +117,66 @@ All in `libs/application-generic/src/sending/limits.ts`: 5 attempts, 30 s first 
 5 minute lease, 15 minute stuck send, 6 hour expiry, reclaimer every 5 minutes, 8 sends at once per sender. Microsoft
 tokens: 10 s token call, 30 s renewal lock, 15 s wait (checked every 250 ms), 5 minute expiry margin, 3 saves 200 ms
 apart.
+
+## Cold sending rules
+
+When an inbox may send campaign email and how much. Numbers are in `libs/application-generic/src/sending/limits.ts`,
+the rules in `sending/cold-limits.ts` (`ColdLimitsService` answers them for one mailbox).
+
+| Rule               | Value                                                                                                                                                                                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ready              | A mailbox is `ready` the moment its connection is verified (`readyAt` is stamped then). The domain's MX, SPF and DMARC must also pass; a shared address like gmail.com always does                                                                                                                          |
+| May send cold      | `canSendCold`: status `ready`, band not `quarantined` or `blocked`, and the DNS gate open (`dnsGateClosed`)                                                                                                                                                                                                 |
+| Cold ramp          | **5** campaign emails on the first ready day, **+5** each day after (`COLD_RAMP_START`, `COLD_RAMP_STEP`, from `mailboxes.readyAt`), up to **30** a day; **40** once mature: ready for 90 days with no `throttled`, `quarantined` or `blocked` health event since (`COLD_DAILY_LIMIT*`, `COLD_MATURE_DAYS`) |
+| Daily send limit   | the lower of the cold ramp after the brakes (`coldLimit × coldFactor`, rounded down) and the mailbox's own `dailyLimit` when one is set (`dailySendLimit`)                                                                                                                                                  |
+| New contacts a day | `limit ÷ (1 + follow-ups)`, rounded down, so each day's first emails leave room for their follow-ups later; never more than 5 (`COLD_NEW_FIRST_EMAILS_MAX`)                                                                                                                                                 |
+| Follow-ups         | days **3, 5 and 7** after the first email (`FOLLOW_UP_OFFSET_DAYS`), in the same thread from the same inbox                                                                                                                                                                                                 |
+| Hours              | Monday to Friday 08:00 to 18:00 in the lead's timezone, with gaps of at least 10 minutes (`COLD_GAP_MIN_MS`) plus a random extra                                                                                                                                                                            |
+| Same company       | one new person per company per day across the workspace, `COMPANY_PER_CAMPAIGN_MAX` per campaign, colleagues 3 to 5 days apart                                                                                                                                                                              |
+| Contact locks      | an address is held by one workspace for 90 days (`contact_locks`)                                                                                                                                                                                                                                           |
+| Open tracking      | per campaign, **off** by default (`CAMPAIGN_OPEN_TRACKING_DEFAULT`); opens within 60 s, clicks within 30 s and several clicks within 5 s are labelled `auto`, never a person (`OPEN_KINDS`)                                                                                                                 |
+
+More volume means more inboxes and domains, never more per inbox. Leads are re-checked before sending if their check
+is older than 90 days.
+
+## Health
+
+Checked for every inbox each morning when its day is planned (`health/brakes.ts`, a pure rule;
+`libs/application-generic/src/health/` stores the verdict and tells the customer). Four bands: `healthy`, `throttled`,
+`quarantined`, `blocked`. Only what campaigns measure counts: bounces and the DNS records.
+
+| Signal                   | Window, floor     | Band          | Sending                                      |
+| ------------------------ | ----------------- | ------------- | -------------------------------------------- |
+| Bounces 5%+ of what sent | 30 days, 100 sent | `quarantined` | paused 7 days                                |
+| Bounces 10%+             | 30 days, 100 sent | `blocked`     | paused 30 days                               |
+| After a hold ends        | 72 hours          | `throttled`   | half volume, then trusted again              |
+| SPF or DMARC failing     | 3 days            | (kept)        | paused until the records pass (the DNS gate) |
+- A hold (quarantine, block) runs its full term even if the numbers improve, then 72 hours at half volume.
+- `mailboxes.health` holds the band, `coldFactor` (1, 0.5 or 0), the rates and when a hold or rest ends. Campaign
+  sending reads it when planned; nothing else needs to.
+- Every change of standing is one `health_events` row (`slowed`, `paused`, `recovered`, with the reason) and one plain
+  email to each workspace owner. The change is claimed with a conditional update, so a job running twice records and
+  emails once. A first verdict of healthy is not news.
+- **Blocklists** are not checked (the useful lists charge commercial users). A bounce whose report names a blocklist
+  or the sender's reputation is stored as `reputation_block` and counts like any bounce; when the last 30 days hold
+  one, the alert email tells the owner to check the domain at MXToolbox and Spamhaus by hand (docs/connect.md).
+- **Auto-pause a campaign:** bounces over 3% (or 8% hard stop) or spam complaints over 1.5% across 7 days (min 50 sent).
+
+## Never build
+
+Automatic newsletter or tool sign-ups in a customer's name; spreading over many OAuth apps to dodge enforcement; fake
+business events under real people's names; promising "never caught".
+
+## Policy watch
+
+Re-read these every 3 months, and whenever deliverability drops.
+
+| Page                                                                                                                                                 | Check for                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| [Google: email sender guidelines](https://support.google.com/a/answer/81126)                                                                         | volume, spam-rate, authentication rules |
+| [Gmail program policies](https://www.google.com/gmail/about/policy/)                                                                                 | what counts as abuse or automation      |
+| [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy)                                            | what we may do with mailbox access      |
+| [Google OAuth verification FAQ](https://support.google.com/cloud/answer/9110914)                                                                     | review needed for Gmail scopes          |
+| [Outlook.com postmaster](https://sendersupport.olc.protection.outlook.com/pm/)                                                                       | Microsoft sender requirements           |
+| [Exchange Online limits](https://learn.microsoft.com/en-us/office365/servicedescriptions/exchange-online-service-description/exchange-online-limits) | sending and recipient limits            |
+| [Microsoft publisher verification](https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview)                        | app trust for organisations             |

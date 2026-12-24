@@ -48,7 +48,7 @@ export function buildPlanPrompt(briefText: string, currentPlan?: SearchPlan, edi
     'Give slice axes so that industries x regions x headcounts makes 40 to 100 small searches: nearby regions and related',
     'industries are welcome. targetRoles says who to email at each company: departments, seniority and example titles.',
     'exclusions are plain words for what to leave out. The summary is 2 to 4 plain sentences for a customer who is not a marketer.',
-    'Only business-to-business: limited companies and organisations, never sole traders or consumers.',
+    'Only business-to-business: registered businesses and organisations, never sole traders or consumers.',
     SAFETY,
   ].join(' ');
   const parts = [`<brief>\n${briefText.slice(0, TEXT_MAX)}\n</brief>`];
@@ -144,7 +144,7 @@ export type LeadFacts = {
 
 export function buildOpeningLinesPrompt(briefText: string, lead: LeadFacts): AiPrompt {
   const system = [
-    'You write one or two short opening lines for a first email to this person, in plain British English, no hype,',
+    'You write one or two short opening lines for a first email to this person, in plain, simple English, no hype,',
     'no flattery, no exclamation marks, nothing invented about them. Mention what their company does only if it is',
     'in the facts given. Each line under 160 characters. No em dashes.',
     SAFETY,

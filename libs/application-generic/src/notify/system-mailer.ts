@@ -7,7 +7,7 @@ export type InlineImage = { cid: string; filename: string; content: Buffer };
 
 export type SystemEmail = { to: string; subject: string; text: string; html: string; images?: InlineImage[] };
 
-/** Our own email to our own users (sign-in links, alerts). Never used for campaign or warm-up email. */
+/** Our own email to our own users (sign-in links, alerts). Never used for campaign email. */
 export type SystemMailer = { send(email: SystemEmail): Promise<void> };
 
 // Every provider is reached over SMTP, so adding one is a row here, not new code. The API key is the password.

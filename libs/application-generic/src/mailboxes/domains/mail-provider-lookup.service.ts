@@ -4,11 +4,11 @@ import { VALKEY } from '../../queues/valkey.module.js';
 import { MAIL_PROVIDERS, type MailProvider, providerOfDomain } from '../mail-provider.js';
 import { type MxHosts, mxHosts } from './dns-auth.js';
 
-// Which provider receives a domain's mail (docs/warmup-patterns.md, Provider split), read from its MX records with
+// Which provider receives a domain's mail (docs/outreach.md), read from its MX records with
 // the same hardened resolver as the record check and remembered in Valkey, so a lead list of thousands of domains
 // costs one lookup per domain, not per lead.
 
-// MX records change rarely, and a stale answer only nudges the warm-up mix, so a week is plenty.
+// MX records change rarely, and a stale answer only nudges a lead's send time, so a week is plenty.
 const CACHE_DAYS = 7;
 const DAY_SECONDS = 86_400;
 // A domain with no MX at all is cached too: it cannot receive mail, and asking again changes nothing.

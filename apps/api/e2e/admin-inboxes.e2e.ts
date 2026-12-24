@@ -1,21 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { SERIES_DAYS } from '@leadoko/application-generic/health/mailbox-series';
-import { addDays, localDay } from '@leadoko/application-generic/warmup/shared/local-time';
+import { addDays, localDay } from '@leadoko/application-generic/shared/local-time';
 import type { Prisma } from '@leadoko/dal/db';
 import { newId } from '@leadoko/dal/ids';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/admin.md, Inboxes, Alerts and Seed load: staff see every inbox, seeds included, what needs a look, and how
-// hard the seed network is working. Every route answers 404 to a customer.
+// docs/admin.md, Inboxes and Alerts: staff see every inbox and what needs a look. Every route answers 404 to a customer.
 
 let api: TestApi;
 let staff: Client;
 let customer: Client;
 let customerWorkspace: string;
 
-const seedWorkspace = newId();
 const today = localDay(new Date(), 'UTC').key;
 const DAY_MS = 86_400_000;
 
@@ -24,7 +22,6 @@ const address = (name: string) => `${name}-${randomUUID()}@admin-inboxes.example
 
 let sendingInbox: string;
 let pausedInbox: string;
-let seedIds: string[];
 
 beforeAll(async () => {
   api = await startTestApi();
@@ -52,14 +49,13 @@ beforeAll(async () => {
         address: address('sending'),
         status: 'ready',
         dailyLimit: 30,
-        warmup: { day: 25, target: 12, mode: 'normal' },
+        readyAt: new Date(Date.now() - 25 * DAY_MS),
       }),
       inbox({ id: idleInbox, address: address('idle'), status: 'ready', dailyLimit: 30 }),
       inbox({
         id: pausedInbox,
         address: address('paused'),
         status: 'paused',
-        warmup: { day: 9, target: 20, mode: 'normal', health: 'paused', healthReason: 'bounces_high' },
         health: { band: 'quarantined', reason: 'bounces_high', coldFactor: 0, checkedAt: new Date() },
       }),
     ],
@@ -70,30 +66,14 @@ beforeAll(async () => {
         workspaceId: customerWorkspace,
         mailboxId: sendingInbox,
         day: today,
-        warmupSent: 10,
         campaignSent: 4,
-        byProvider: { google: { inbox: 7, tab: 1, spam: 2, missing: 0 } },
       },
-      { workspaceId: customerWorkspace, mailboxId: sendingInbox, day: addDays(today, -3), warmupSent: 8 },
+      { workspaceId: customerWorkspace, mailboxId: sendingInbox, day: addDays(today, -3), campaignSent: 8 },
       // Older than the window, so the series leaves it out.
-      { workspaceId: customerWorkspace, mailboxId: sendingInbox, day: addDays(today, -SERIES_DAYS), warmupSent: 99 },
-      { workspaceId: customerWorkspace, mailboxId: idleInbox, day: today, warmupSent: 10, campaignSent: 0 },
+      { workspaceId: customerWorkspace, mailboxId: sendingInbox, day: addDays(today, -SERIES_DAYS), campaignSent: 99 },
+      { workspaceId: customerWorkspace, mailboxId: idleInbox, day: today, campaignSent: 0 },
     ],
   });
-
-  const seeds = await db.mailbox.createManyAndReturn({
-    data: Array.from({ length: 3 }, (_, index) =>
-      inbox({
-        workspaceId: seedWorkspace,
-        kind: 'seed',
-        provider: index === 2 ? 'microsoft' : 'google',
-        auth: 'delegation',
-        status: index === 2 ? 'paused' : 'ready',
-        address: address(`seed-${index}`),
-      })
-    ),
-  });
-  seedIds = seeds.map((seed) => seed.id);
 });
 
 afterAll(async () => {
@@ -101,26 +81,15 @@ afterAll(async () => {
 });
 
 describe('GET /admin/mailboxes', () => {
-  it('lists seeds and clients together, by kind, and shows a ready inbox that sent today as sending', async () => {
+  it('lists inboxes and shows a ready inbox that sent today as sending', async () => {
     const all = (await staff.get(`/admin/mailboxes?search=admin-inboxes.example&limit=50`)).json;
-    const kinds = new Set(all.items.map((row: { kind: string }) => row.kind));
-    expect(kinds).toEqual(new Set(['client', 'seed']));
+    expect(all.items).toHaveLength(3);
     expect(JSON.stringify(all)).not.toContain('sealed-value');
 
     const sending = all.items.find((row: { id: string }) => row.id === sendingInbox);
     expect(sending).toMatchObject({ status: 'ready', displayStatus: 'sending', sentToday: 4, dailyLimit: 30 });
-    const seedRows = all.items.filter((row: { kind: string }) => row.kind === 'seed');
-    expect(seedRows.map((row: { displayStatus: string }) => row.displayStatus).sort()).toEqual([
-      'paused',
-      'ready',
-      'ready',
-    ]);
-
-    const seedsOnly = (await staff.get('/admin/mailboxes?kind=seed&search=admin-inboxes.example')).json;
-    expect(seedsOnly.items).toHaveLength(3);
-    const clientsOnly = (await staff.get('/admin/mailboxes?kind=client&search=admin-inboxes.example')).json;
-    expect(clientsOnly.items.every((row: { kind: string }) => row.kind === 'client')).toBe(true);
-    expect((await staff.get('/admin/mailboxes?kind=robot')).json.code).toBe('VALIDATION_FAILED');
+    const paused = all.items.find((row: { id: string }) => row.id === pausedInbox);
+    expect(paused).toMatchObject({ displayStatus: 'paused' });
   });
 
   it('filters on the shown "sending" status without storing it', async () => {
@@ -135,33 +104,25 @@ describe('GET /admin/mailboxes', () => {
   });
 
   it('is hidden from customers', async () => {
-    expect((await customer.get('/admin/mailboxes?kind=seed')).status).toBe(404);
+    expect((await customer.get('/admin/mailboxes')).status).toBe(404);
   });
 });
 
 describe('GET /admin/mailboxes/:id', () => {
-  it('gives the warm-up state, daily volume and a 30-day series, oldest first', async () => {
+  it('gives the ready date, daily volume and a 30-day series, oldest first', async () => {
     const detail = (await staff.get(`/admin/mailboxes/${sendingInbox}`)).json;
-    expect(detail).toMatchObject({
-      id: sendingInbox,
-      kind: 'client',
-      displayStatus: 'sending',
-      dailyLimit: 30,
-      warmupTarget: 12,
-      warmup: { day: 25, target: 12, mode: 'normal' },
-    });
+    expect(detail).toMatchObject({ id: sendingInbox, displayStatus: 'sending', dailyLimit: 30 });
+    expect(detail.readyAt).toBeTruthy();
     expect(detail.workspaceName).toBeTruthy();
     expect(detail.series).toHaveLength(SERIES_DAYS);
-    expect(detail.series.at(-1)).toEqual({ day: today, warmupSent: 10, campaignSent: 4, inboxRate: 0.8 });
-    expect(detail.series.at(-4)).toEqual({ day: addDays(today, -3), warmupSent: 8, campaignSent: 0, inboxRate: null });
-    expect(detail.series.at(-2)).toMatchObject({ warmupSent: 0, inboxRate: null });
-    expect(detail.series.some((point: { warmupSent: number }) => point.warmupSent === 99)).toBe(false);
+    expect(detail.series.at(-1)).toEqual({ day: today, campaignSent: 4, bounces: 0 });
+    expect(detail.series.at(-4)).toEqual({ day: addDays(today, -3), campaignSent: 8, bounces: 0 });
+    expect(detail.series.at(-2)).toMatchObject({ campaignSent: 0 });
+    expect(detail.series.some((point: { campaignSent: number }) => point.campaignSent === 99)).toBe(false);
     expect(JSON.stringify(detail)).not.toContain('sealed-value');
   });
 
-  it('shows a seed too, and answers 404 for an unknown id or a customer', async () => {
-    const seed = (await staff.get(`/admin/mailboxes/${seedIds[0]}`)).json;
-    expect(seed).toMatchObject({ kind: 'seed', displayStatus: 'ready' });
+  it('answers 404 for an unknown id or a customer', async () => {
     expect((await staff.get(`/admin/mailboxes/${newId()}`)).status).toBe(404);
     expect((await staff.get('/admin/mailboxes/not-an-id')).status).toBe(404);
     expect((await customer.get(`/admin/mailboxes/${sendingInbox}`)).status).toBe(404);
@@ -224,7 +185,7 @@ describe('GET /admin/alerts', () => {
           mailboxId: pausedInbox,
           at: pausedAt.toISOString(),
           reason:
-            'Warm-up for this inbox is now paused for 7 days because too many of the emails it sent have bounced.',
+            'Sending from this inbox is now paused for 7 days because too many of the emails it sent have bounced.',
         }),
         expect.objectContaining({
           kind: 'reputation_block',
@@ -239,43 +200,5 @@ describe('GET /admin/alerts', () => {
     expect(times).toEqual([...times].sort().reverse());
     expect(reply.counts.mailbox_paused).toBeGreaterThan(0);
     expect((await customer.get('/admin/alerts')).status).toBe(404);
-  });
-});
-
-describe('GET /admin/seed-load', () => {
-  it("averages what each provider's seeds received over 7 days and flags a pool over 40 a day", async () => {
-    const conversationId = newId();
-    const message = (seedMailboxId: string, daysAgo: number) => ({
-      workspaceId: customerWorkspace,
-      fromMailboxId: sendingInbox,
-      seedMailboxId,
-      token: randomUUID(),
-      conversationId,
-      turn: 1,
-      sentAt: new Date(Date.now() - daysAgo * DAY_MS),
-    });
-    // Google: 2 seeds, 7 + 7 emails in the window plus one too old; Microsoft: 1 seed, 7 * 41 emails.
-    await testDb(api).warmupMessage.createMany({
-      data: [
-        ...Array.from({ length: 7 }, (_, i) => message(seedIds[0] as string, i * 0.5)),
-        ...Array.from({ length: 7 }, (_, i) => message(seedIds[1] as string, i * 0.5)),
-        message(seedIds[1] as string, 9),
-        ...Array.from({ length: 7 * 41 }, (_, i) => message(seedIds[2] as string, (i % 6) * 0.9)),
-      ],
-    });
-
-    const reply = (await staff.get('/admin/seed-load')).json;
-    expect(reply).toMatchObject({ windowDays: 7, buyMoreAbove: 40 });
-    const google = reply.providers.find((row: { provider: string }) => row.provider === 'google');
-    const microsoft = reply.providers.find((row: { provider: string }) => row.provider === 'microsoft');
-    expect(google).toMatchObject({ seeds: 2, received: 14, averagePerSeedPerDay: 1, buyMore: false });
-    expect(microsoft).toMatchObject({ seeds: 1, received: 287, averagePerSeedPerDay: 41, buyMore: true });
-    expect(reply.providers.map((row: { provider: string }) => row.provider)).toEqual([
-      'google',
-      'microsoft',
-      'yahoo',
-      'other',
-    ]);
-    expect((await customer.get('/admin/seed-load')).status).toBe(404);
   });
 });

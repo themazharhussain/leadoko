@@ -79,7 +79,7 @@ export default function Sheet({
           ) : null}
           {leading}
           <div className="min-w-0 self-center">
-            <h2 id={titleId} className="font-bold font-heading text-[21px] leading-tight [overflow-wrap:anywhere]">
+            <h2 id={titleId} className="font-heading font-semibold text-xl leading-tight [overflow-wrap:anywhere]">
               {title}
             </h2>
             {subtitle ? <p className="mt-1 text-muted">{subtitle}</p> : null}
