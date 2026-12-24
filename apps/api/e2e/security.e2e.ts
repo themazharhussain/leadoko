@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client, signIn, testIp } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// Limits that sit on every route or on a route that looks things up for the caller (CLAUDE.md, Public routes).
+// Limits that sit on every route or on a route that looks things up for the caller.
 
 let api: TestApi;
 let anna: Client;
