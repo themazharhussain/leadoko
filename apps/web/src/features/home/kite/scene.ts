@@ -290,7 +290,7 @@ export class KiteScene {
     this.drawScrollProgress(layout, 0, layout.line[0].y, 0.8);
   }
 
-  /** The red marker rides the line to the middle of the screen; knots above it light up. */
+  /** The orange marker rides the line to the middle of the screen; knots above it light up. */
   private drawScrollProgress(layout: Layout, startLength: number, startY: number, markerScale: number): void {
     const { string, progress, marker } = this.parts;
     const target = window.scrollY + window.innerHeight * 0.5 - layout.stageTop;

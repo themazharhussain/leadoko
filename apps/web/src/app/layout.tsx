@@ -34,7 +34,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   // Light is the default whatever the phone's setting; Night is only ever chosen in the app.
   // (Following the phone here turned the browser bar near-black above a light page.)
-  themeColor: '#fafbfc',
+  themeColor: '#fafbff',
   colorScheme: 'light',
 };
 

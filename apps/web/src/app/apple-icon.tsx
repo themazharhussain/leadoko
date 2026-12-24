@@ -14,12 +14,12 @@ export default function AppleIcon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#10141b',
+        background: '#0d1a63',
       }}
     >
       <svg width="96" height="128" viewBox="-48 -64 96 128" aria-hidden>
-        <path d="M-31.1 31.1 A44 44 0 0 1 31.1 -31.1 Z" fill="#ff5a4e" />
-        <path d="M31.1 -31.1 A44 44 0 0 1 -31.1 31.1 Z" fill="#e3262f" />
+        <path d="M-31.1 31.1 A44 44 0 0 1 31.1 -31.1 Z" fill="#ffb68f" />
+        <path d="M31.1 -31.1 A44 44 0 0 1 -31.1 31.1 Z" fill="#f68048" />
       </svg>
     </div>,
     size

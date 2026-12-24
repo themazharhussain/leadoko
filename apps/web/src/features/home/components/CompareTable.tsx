@@ -26,7 +26,7 @@ export default function CompareTable() {
               <td className={`${cell} text-muted max-[699px]:pt-5 min-[700px]:py-5`}>{row.before}</td>
               <td className={`${cell} ${ours} font-bold max-[699px]:pt-1.5 max-[699px]:pb-5 min-[700px]:py-5`}>
                 <span className="flex items-start gap-3">
-                  <TickIcon className="mt-1 size-5 stroke-[2.2] text-red-ink" />
+                  <TickIcon className="mt-1 size-5 stroke-[2.2] text-brand-ink" />
                   {row.after}
                 </span>
               </td>

@@ -2,7 +2,7 @@ import { type Point, quadraticAt } from './geometry';
 
 /**
  * The little people on the kite line: grey contacts climb up to the kite, and
- * now and then a red "yes" comes back down. A delivered yes can hop off the
+ * now and then an orange "yes" comes back down. A delivered yes can hop off the
  * line into the launch preview (see `deliver`).
  *
  * Markup below is constant, never user text, so building it as a string is safe.
@@ -14,7 +14,7 @@ const person = (fill: string) =>
   `<path d="M0 -2.6m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0" fill="${fill}"/><path d="M-3.9 4.4c.5-2.3 2.1-3.4 3.9-3.4s3.4 1.1 3.9 3.4z" fill="${fill}"/>`;
 
 const CONTACT_MARKUP = `<circle r="8" fill="var(--panel)" stroke="var(--muted)" stroke-width="1"/>${person('var(--muted)')}`;
-const YES_MARKUP = `<circle r="13" fill="none" stroke="var(--red)" stroke-opacity=".35"/><circle r="8.5" fill="var(--red)"/>${person('#fff')}`;
+const YES_MARKUP = `<circle r="13" fill="none" stroke="var(--accent)" stroke-opacity=".35"/><circle r="8.5" fill="var(--accent)"/>${person('var(--color-on-accent)')}`;
 
 type Direction = 'up' | 'down';
 

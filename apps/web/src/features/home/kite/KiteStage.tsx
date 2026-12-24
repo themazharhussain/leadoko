@@ -79,7 +79,7 @@ export default function KiteStage({ children }: { children: ReactNode }) {
           <path
             ref={parts.progress}
             fill="none"
-            stroke="var(--red)"
+            stroke="var(--accent)"
             strokeWidth={2}
             strokeLinecap="butt"
             strokeDasharray="0 1e6"
@@ -87,8 +87,8 @@ export default function KiteStage({ children }: { children: ReactNode }) {
           <g ref={parts.dots} data-mode="dark" />
           <path ref={parts.heroStretch} fill="none" stroke="none" />
           <g ref={parts.marker} opacity={0}>
-            <circle r={13} fill="var(--red)" opacity={0.18} />
-            <circle r={5.5} fill="var(--red)" />
+            <circle r={13} fill="var(--accent)" opacity={0.18} />
+            <circle r={5.5} fill="var(--accent)" />
           </g>
           <g ref={parts.kite}>
             <g transform="scale(.5)">

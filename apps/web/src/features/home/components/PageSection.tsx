@@ -21,7 +21,7 @@ export default function PageSection({
 }
 
 /**
- * A knot on the kite line, in the margin left of its nearest `relative` parent. It turns red once the page has
+ * A knot on the kite line, in the margin left of its nearest `relative` parent. It turns orange once the page has
  * scrolled past it. The last one ends the line with an anchor.
  */
 export function LineKnot({ end = false, className }: { end?: boolean; className?: string }) {
@@ -30,7 +30,7 @@ export function LineKnot({ end = false, className }: { end?: boolean; className?
       {...{ [KITE_ATTR.knot]: '' }}
       aria-hidden
       className={cn(
-        'absolute top-2 -left-[12.5px] size-[9px] rounded-full border-[1.5px] border-ink bg-sky transition-colors duration-300 data-on:border-red data-on:bg-red min-[1280px]:-left-10 min-[1280px]:size-[11px]',
+        'absolute top-2 -left-[12.5px] size-[9px] rounded-full border-[1.5px] border-ink bg-sky transition-colors duration-300 data-on:border-accent data-on:bg-accent min-[1280px]:-left-10 min-[1280px]:size-[11px]',
         end &&
           'min-[1280px]:-left-[46px] min-[1280px]:size-[23px] min-[1280px]:border-[6px] min-[1280px]:data-on:bg-sky',
         className

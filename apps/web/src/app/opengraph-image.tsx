@@ -13,12 +13,12 @@ export const alt = `${SITE.name}: ${SITE.homeTitle}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const INK = '#eceff3';
-const MUTED = '#9aa3ae';
-const NIGHT_TOP = '#07080b';
-const NIGHT = '#10141b';
-const KITE_LIGHT = '#ff5a4e';
-const KITE = '#e3262f';
+const INK = '#eef1fd';
+const MUTED = '#b1badf';
+const NIGHT_TOP = '#070e3a';
+const NIGHT = '#0d1a63';
+const KITE_LIGHT = '#ffb68f';
+const KITE = '#f68048';
 
 const fontFile = (name: string) => readFile(join(process.cwd(), 'src/app/_og', name));
 

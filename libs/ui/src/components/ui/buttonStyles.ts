@@ -1,9 +1,9 @@
 import { cn } from '../../utils/cn';
 
 /**
- * `solid` is the one main action on a screen (kite red). `ghost` is everything
- * else: a quiet outline that fills on hover. `dark` is the main action where red
- * would mean good news it isn't (the admin dashboard).
+ * `solid` is the one main action on a screen (brand blue). `ghost` is everything
+ * else: a quiet outline that fills on hover. `dark` is the main action where the
+ * brand colour would mean good news it isn't (the admin dashboard).
  * The public website has its own pair of pills: `kite` for the one main action, `paper` for the rest.
  */
 export type ButtonVariant = 'solid' | 'ghost' | 'dark' | 'kite' | 'paper';
@@ -26,8 +26,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   solid: 'border-red bg-red text-white enabled:hover:brightness-[1.06] [&:not(button)]:hover:brightness-[1.06]',
   ghost: 'border-line bg-transparent text-ink enabled:hover:bg-hover [&:not(button)]:hover:bg-hover',
   dark: 'border-ink bg-ink text-canvas enabled:hover:brightness-[1.12] [&:not(button)]:hover:brightness-[1.12]',
-  // Fixed brand red, not the lighter one of night mode, so white text on it always passes AA.
-  kite: 'rounded-full border-kite bg-kite text-white enabled:hover:brightness-[1.1] [&:not(button)]:hover:brightness-[1.1]',
+  // Navy on orange: white on it would fail AA.
+  kite: 'rounded-full border-kite bg-kite text-on-accent enabled:hover:brightness-[1.08] [&:not(button)]:hover:brightness-[1.08]',
   paper:
     'rounded-full border-line border-[1.5px] bg-panel text-ink enabled:hover:border-line-focus [&:not(button)]:hover:border-line-focus',
 };
