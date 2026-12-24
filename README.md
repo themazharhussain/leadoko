@@ -30,13 +30,13 @@ It is a full product, not a demo: a public website, a customer dashboard, an adm
 
 ```
       Website (Next.js)       Customer dashboard (Next.js)       Admin dashboard (Next.js)
-            :3000                        :3002                              :3003
+            :3000                        :3001                              :3002
                \                           |                                /
-                \________________ REST API (NestJS + Fastify) :3001 _______/
+                \________________ REST API (NestJS + Fastify) :3003 _______/
                                            |
                   PostgreSQL (Prisma)  ────┼────  Valkey / Redis (BullMQ queues)
                                            |
-                 Engine (NestJS worker): scheduler, sender, reply reader, lead finding
+        Engine (NestJS worker, health check on :3004): scheduler, sender, reply reader, lead finding
                                            |
             Gmail API · Microsoft Graph · IMAP/SMTP · Stripe · lead and verification providers
 ```
@@ -109,7 +109,7 @@ Then fill in a few values:
 - **`apps/web/.env.local`, `apps/customer/.env.local` and `apps/admin/.env.local`:** set
 
   ```
-  NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api/v1
+  NEXT_PUBLIC_API_BASE_URL=http://localhost:3003/api/v1
   ```
 
 ### 4. Create the database tables
@@ -126,16 +126,17 @@ pnpm dev
 
 This starts all five parts. Open:
 
-| What               | Address                    |
-| ------------------ | -------------------------- |
-| Website            | http://localhost:3000      |
-| Customer dashboard | http://localhost:3002      |
-| Admin dashboard    | http://localhost:3003      |
-| API docs (Swagger) | http://localhost:3001/docs |
+| What               | Address                      |
+| ------------------ | ---------------------------- |
+| Website            | http://localhost:3000        |
+| Customer dashboard | http://localhost:3001        |
+| Admin dashboard    | http://localhost:3002        |
+| API docs (Swagger) | http://localhost:3003/docs   |
+| Engine health      | http://127.0.0.1:3004/health |
 
 ### 6. Sign in
 
-There are no passwords. Go to http://localhost:3002/signup and enter a name and any email address. Locally no email is sent: the sign-in link is printed in the terminal where `pnpm dev` runs. Look for a line containing `magic-link/verify?token=` and open that link in your browser.
+There are no passwords. Go to http://localhost:3001/signup and enter a name and any email address. Locally no email is sent: the sign-in link is printed in the terminal where `pnpm dev` runs. Look for a line containing `magic-link/verify?token=` and open that link in your browser.
 
 To open the **admin dashboard**, give your account the staff role (the script asks you to type `yes`), then sign in again:
 
@@ -148,7 +149,7 @@ pnpm --filter @leadoko/api script make-super-admin you@example.com
 - **The API stops at startup with "Invalid configuration".** It lists each setting that is missing or wrong. Usually one of the three secrets is empty, or two of them are the same.
 - **`ECONNREFUSED` on port 5432 or 6380.** PostgreSQL or Valkey is not running. Check with `docker ps`.
 - **"table does not exist".** Run step 4 again.
-- **`pnpm dev` fails with a file watcher limit (Linux).** Raise it with `sudo sysctl fs.inotify.max_user_watches=524288`, or run the production builds instead: `pnpm build`, then `pnpm --filter @leadoko/web exec next start -p 3000` (and the same for `customer` on 3002 and `admin` on 3003), and `cd apps/api && node dist/src/main.js` for the API.
+- **`pnpm dev` fails with a file watcher limit (Linux).** Raise it with `sudo sysctl fs.inotify.max_user_watches=524288`, or run the production builds instead: `pnpm build`, then `pnpm --filter @leadoko/web exec next start -p 3000` (and the same for `customer` on 3001 and `admin` on 3002), `cd apps/api && node dist/src/main.js` for the API, and `cd apps/worker && node dist/main.js` for the engine.
 - **Microsoft, whole-company Google or billing do not show.** Each switches on only when all of its settings are filled in `apps/api/.env.local` (a Microsoft app, a Google service account, Stripe keys). They are optional for trying the app.
 
 ## Checks
@@ -170,10 +171,10 @@ A pnpm workspace run with [Nx](https://nx.dev): apps in `apps/`, shared code in 
 | Folder                     | What it is                                                                                     | Port |
 | -------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
 | `apps/web`                 | Public website: home page, pricing, legal pages                                                | 3000 |
-| `apps/customer`            | Customer dashboard: sign up, campaigns, contacts, email accounts, replies, settings            | 3002 |
-| `apps/admin`               | Admin dashboard for staff                                                                      | 3003 |
-| `apps/api`                 | REST API, plus admin scripts and the end-to-end tests                                          | 3001 |
-| `apps/worker`              | Background engine: scheduling, sending, reading mail, finding leads                            |      |
+| `apps/customer`            | Customer dashboard: sign up, campaigns, contacts, email accounts, replies, settings            | 3001 |
+| `apps/admin`               | Admin dashboard for staff                                                                      | 3002 |
+| `apps/api`                 | REST API, plus admin scripts and the end-to-end tests                                          | 3003 |
+| `apps/worker`              | Background engine: scheduling, sending, reading mail, finding leads (health check)             | 3004 |
 | `libs/application-generic` | All backend logic, shared by the API and the engine                                            |      |
 | `libs/dal`                 | Database schema, migrations, the Prisma client and the workspace guard                         |      |
 | `libs/ui`                  | Shared UI kit, sign-in, hooks, helpers and design tokens for the three web apps                |      |

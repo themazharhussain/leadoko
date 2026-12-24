@@ -2,7 +2,7 @@
  * The ONE HTTP client. Every service calls `apiRequest`; never write another
  * fetch wrapper.
  *
- * - Base URL is NEXT_PUBLIC_API_BASE_URL verbatim, e.g. http://localhost:3001/api/v1.
+ * - Base URL is NEXT_PUBLIC_API_BASE_URL verbatim, e.g. http://localhost:3003/api/v1.
  *   Sign-in lives under it too (`/auth/...`).
  * - Auth rides in an HttpOnly session cookie set by the API (`credentials: 'include'`),
  *   so no token is ever readable from JavaScript.

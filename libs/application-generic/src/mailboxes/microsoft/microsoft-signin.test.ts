@@ -6,7 +6,7 @@ const app = {
   clientId: 'client-1',
   clientSecret: 'secret',
   tenant: 'common',
-  redirectUri: 'http://localhost:3001/mailboxes/microsoft/callback',
+  redirectUri: 'http://localhost:3003/mailboxes/microsoft/callback',
 };
 
 describe('signInUrl', () => {

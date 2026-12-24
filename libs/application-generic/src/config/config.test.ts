@@ -6,11 +6,11 @@ import { loadConfig } from './config.js';
 const validEnv = {
   NODE_ENV: 'development',
   APP_ENV: 'local',
-  API_PORT: '3001',
-  API_URL: 'http://localhost:3001',
+  API_PORT: '3003',
+  API_URL: 'http://localhost:3003',
   WEB_URL: 'http://localhost:3000',
-  CUSTOMER_URL: 'http://localhost:3002',
-  ADMIN_URL: 'http://localhost:3003',
+  CUSTOMER_URL: 'http://localhost:3001',
+  ADMIN_URL: 'http://localhost:3002',
   CORS_ORIGINS: 'http://localhost:3000, https://www.example.com',
   LOG_LEVEL: 'info',
   ENGINE_ROLES: 'scheduler,sender,worker',
@@ -22,7 +22,7 @@ const validEnv = {
   MAILBOX_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
   BETTER_AUTH_SECRET: randomBytes(32).toString('base64'),
   LINK_SIGNING_SECRET: randomBytes(32).toString('base64'),
-  BETTER_AUTH_URL: 'http://localhost:3001',
+  BETTER_AUTH_URL: 'http://localhost:3003',
   AUTH_COOKIE_DOMAIN: '',
   SYSTEM_EMAIL_FROM: 'Leadoko <hello@mail.example.com>',
   SYSTEM_EMAIL_PROVIDER: 'log',
@@ -48,7 +48,7 @@ describe('loadConfig', () => {
   it('parses lists, numbers and flags', () => {
     const config = loadConfig(validEnv);
 
-    expect(config.API_PORT).toBe(3001);
+    expect(config.API_PORT).toBe(3003);
     expect(config.CORS_ORIGINS).toEqual(['http://localhost:3000', 'https://www.example.com']);
     expect(config.SENDING_DISABLED).toBe(true);
     expect(config.PAID_CALLS_DISABLED).toBe(false);
@@ -159,7 +159,7 @@ describe('secrets and origins', () => {
   });
 
   it('lets APP_ENV=dev run on a laptop over plain http, but never with an address that leaves the machine', () => {
-    const laptop = { ...validEnv, APP_ENV: 'dev', CORS_ORIGINS: 'http://localhost:3000,http://127.0.0.1:3002' };
+    const laptop = { ...validEnv, APP_ENV: 'dev', CORS_ORIGINS: 'http://localhost:3000,http://127.0.0.1:3001' };
 
     expect(() => loadConfig(laptop)).not.toThrow();
     expect(() => loadConfig({ ...laptop, API_URL: 'http://localhost.example.com' })).toThrow(/API_URL: must use https/);

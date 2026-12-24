@@ -29,8 +29,8 @@ The frontend is three Next.js apps that share one kit:
 | App                | Folder          | Port | Routes                  | Component areas                                  |
 | ------------------ | --------------- | ---- | ----------------------- | ------------------------------------------------ |
 | Website            | `apps/web`      | 3000 | `(marketing)` `(legal)` | `home` `motion` `legal`                          |
-| Customer dashboard | `apps/customer` | 3002 | `(auth)` `(workspace)`  | `campaigns` `contacts` `mailboxes` `settings`... |
-| Admin dashboard    | `apps/admin`    | 3003 | `admin`                 | `workspaces` `mailboxes` `credits` `jobs`...     |
+| Customer dashboard | `apps/customer` | 3001 | `(auth)` `(workspace)`  | `campaigns` `contacts` `mailboxes` `settings`... |
+| Admin dashboard    | `apps/admin`    | 3002 | `admin`                 | `workspaces` `mailboxes` `credits` `jobs`...     |
 | Shared kit         | `libs/ui`       |      |                         | `auth` and everything below                      |
 
 Every app has the same folders under `src/`; there is no `features/` folder:

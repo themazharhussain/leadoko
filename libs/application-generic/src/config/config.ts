@@ -47,6 +47,8 @@ const configSchema = z
     NODE_ENV: z.enum(['development', 'production', 'test']),
     APP_ENV: z.enum(['local', 'dev', 'production']),
     API_PORT: z.coerce.number().int().positive(),
+    // The engine's own health check, answered on this machine only (apps/worker/src/health-server.ts).
+    WORKER_PORT: z.coerce.number().int().positive().default(3004),
     API_URL: z.url(),
     // The three web apps: the public website, the customer dashboard and the admin dashboard.
     WEB_URL: z.url(),

@@ -32,12 +32,12 @@ export function loadE2eEnv(): void {
     MICROSOFT_CLIENT_ID: 'e2e-microsoft-client',
     MICROSOFT_CLIENT_SECRET: 'e2e-microsoft-secret',
     MICROSOFT_TENANT: 'common',
-    MICROSOFT_REDIRECT_URI: 'http://localhost:3001/api/v1/mailboxes/microsoft/callback',
+    MICROSOFT_REDIRECT_URI: 'http://localhost:3003/api/v1/mailboxes/microsoft/callback',
     GOOGLE_DELEGATION_CLIENT_ID: 'e2e-google-delegation-client',
     GOOGLE_DELEGATION_KEY_FILE: 'e2e-google-delegation-key.json',
     GOOGLE_SIGNIN_CLIENT_ID: 'e2e-google-signin-client',
     GOOGLE_SIGNIN_CLIENT_SECRET: 'e2e-google-signin-secret',
-    GOOGLE_SIGNIN_REDIRECT_URI: 'http://localhost:3001/api/v1/mailbox-grants/google/callback',
+    GOOGLE_SIGNIN_REDIRECT_URI: 'http://localhost:3003/api/v1/mailbox-grants/google/callback',
   });
 
   // Vitest sets TEST=true, which Better Auth also reads as "switch off security checks" (see NODE_ENV above).

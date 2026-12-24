@@ -12,10 +12,10 @@ describe('toWebRequest', () => {
         url: '/api/v1/auth/magic-link/verify?token=abc',
         headers: { cookie: 'a=1', origin: 'http://x' },
       }),
-      'http://localhost:3001'
+      'http://localhost:3003'
     );
 
-    expect(request.url).toBe('http://localhost:3001/api/v1/auth/magic-link/verify?token=abc');
+    expect(request.url).toBe('http://localhost:3003/api/v1/auth/magic-link/verify?token=abc');
     expect(request.headers.get('cookie')).toBe('a=1');
     expect(request.headers.get('origin')).toBe('http://x');
     expect(request.body).toBeNull();
@@ -29,7 +29,7 @@ describe('toWebRequest', () => {
         headers: { 'content-type': 'application/json', 'content-length': '999' },
         body: { email: 'anna@acme.com' },
       }),
-      'http://localhost:3001'
+      'http://localhost:3003'
     );
 
     expect(request.headers.get('content-length')).toBeNull();

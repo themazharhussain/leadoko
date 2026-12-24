@@ -11,8 +11,8 @@ const trim = (url: string) => url.replace(/\/+$/, '');
 
 export const APP_URLS: Record<LeadokoApp, string> = {
   web: trim(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
-  customer: trim(process.env.NEXT_PUBLIC_CUSTOMER_URL ?? 'http://localhost:3002'),
-  admin: trim(process.env.NEXT_PUBLIC_ADMIN_URL ?? 'http://localhost:3003'),
+  customer: trim(process.env.NEXT_PUBLIC_CUSTOMER_URL ?? 'http://localhost:3001'),
+  admin: trim(process.env.NEXT_PUBLIC_ADMIN_URL ?? 'http://localhost:3002'),
 };
 
 const CURRENT_APP = (process.env.NEXT_PUBLIC_LEADOKO_APP ?? 'web') as LeadokoApp;

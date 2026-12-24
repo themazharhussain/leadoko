@@ -46,8 +46,8 @@ leave half a change behind.
 
 ## Webhooks
 
-Endpoint: `https://api.example.com/api/v1/webhooks/stripe` (local: an ngrok address to port 3001, or
-`stripe listen --forward-to localhost:3001/api/v1/webhooks/stripe`). Signing secret: `STRIPE_WEBHOOK_SECRET`.
+Endpoint: `https://api.example.com/api/v1/webhooks/stripe` (local: an ngrok address to port 3003, or
+`stripe listen --forward-to localhost:3003/api/v1/webhooks/stripe`). Signing secret: `STRIPE_WEBHOOK_SECRET`.
 
 | Event                                                                               | What it does                                                                                                                                                                                                                             |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
