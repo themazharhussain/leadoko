@@ -86,13 +86,16 @@ export class AdminWorkspaceFactsService {
     return {};
   }
 
-  /** The numbers on the pills: every workspace, on trial, payment failed. */
-  async counts(all: number): Promise<Record<'all' | WorkspaceFilter, number>> {
-    const [paying, failed] = await Promise.all([
-      this.workspaceIds({ status: { not: 'trial' } }),
-      this.workspaceIds({ status: 'past_due' }),
+  /** The numbers on the pills, each counted inside the same search as the list: every workspace, on trial, payment failed. */
+  async counts(search: Prisma.WorkspaceWhereInput): Promise<Record<'all' | WorkspaceFilter, number>> {
+    const countWhere = async (filter: WorkspaceFilter | undefined) =>
+      this.db.workspace.count({ where: { AND: [search, await this.filterFor(filter)] } });
+    const [all, trial, payment] = await Promise.all([
+      countWhere(undefined),
+      countWhere('trial'),
+      countWhere('payment'),
     ]);
-    return { all, trial: all - paying.length, payment: failed.length };
+    return { all, trial, payment };
   }
 
   private async workspaceIds(where: Prisma.BillingAccountWhereInput): Promise<string[]> {

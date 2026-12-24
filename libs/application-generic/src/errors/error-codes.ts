@@ -240,13 +240,9 @@ export const ERRORS = {
   WRITING_FAILED: { status: 502, message: 'We could not write that just now. Please try again.' },
 
   // Team (docs/portal.md, Team): one person belongs to one workspace.
-  MEMBER_NOT_INVITABLE: {
+  WORKSPACE_ALREADY_EXISTS: {
     status: 409,
-    message: 'This person can’t be added to a workspace. Try a different email address.',
-  },
-  MEMBER_HAS_WORKSPACE: {
-    status: 409,
-    message: 'This person already has their own Leadoko workspace. Each person can be in one workspace only.',
+    message: 'You already belong to a Leadoko workspace. Each person can be in one workspace only.',
   },
 
   // New campaign (docs/campaigns.md, Draft)

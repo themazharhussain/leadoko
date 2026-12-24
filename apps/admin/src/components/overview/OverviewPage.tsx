@@ -105,8 +105,8 @@ export default function OverviewPage() {
       <PageTitle title={`${formatGreeting()}${me ? `, ${firstName(me.user.name)}` : ''}.`}>
         {alerts.length ? (
           <>
-            <b className="text-warn">{formatNumber(alerts.length)} things need a look.</b> Everything else is running by
-            itself.
+            <b className="text-warn-ink">{formatNumber(alerts.length)} things need a look.</b> Everything else is
+            running by itself.
           </>
         ) : (
           'Nothing needs you right now.'

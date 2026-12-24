@@ -1,5 +1,5 @@
 import type { StatusTone } from '@leadoko/ui/components/ui/StatusTag';
-import type { CampaignStatus, Lead, LeadStatus, MailProvider, PersonState } from '@/types/types';
+import type { CampaignStatus, Lead, LeadStatus } from '@/types/types';
 
 /** A campaign's state in plain words, with its colour. */
 export const CAMPAIGN_STATE: Record<CampaignStatus, { label: string; tone: StatusTone }> = {
@@ -18,6 +18,11 @@ const LEAD_STATE: Record<LeadStatus, { label: string; tone: StatusTone }> = {
   finished: { label: 'No reply', tone: 'neutral' },
 };
 
+/** The choices in the Status filter above a campaign's people. */
+export const LEAD_FILTERS: readonly { value: LeadStatus; label: string }[] = (
+  ['queued', 'active', 'replied', 'finished', 'bounced', 'opted_out'] as const
+).map((value) => ({ value, label: LEAD_STATE[value].label }));
+
 /** A person's tag: "Opened it" once a person opened an email and nobody has replied yet. */
 export function leadState(lead: Pick<Lead, 'status' | 'openedAt'>): { label: string; tone: StatusTone } {
   if (lead.openedAt && (lead.status === 'active' || lead.status === 'finished')) {
@@ -25,23 +30,3 @@ export function leadState(lead: Pick<Lead, 'status' | 'openedAt'>): { label: str
   }
   return LEAD_STATE[lead.status];
 }
-
-/** Who handles a person's email, as the customer would say it. */
-export const MAIL_PROVIDER: Record<MailProvider, string> = {
-  google: 'Google',
-  microsoft: 'Microsoft',
-  zoho: 'Zoho',
-  yahoo: 'Yahoo',
-  other: 'Other',
-};
-
-/** Where one contact has got to (the contacts list). */
-export const PERSON_STATE: Record<PersonState, { label: string; tone: StatusTone }> = {
-  waiting: { label: 'Not emailed yet', tone: 'neutral' },
-  emailed: { label: 'Emailed', tone: 'neutral' },
-  opened: { label: 'Opened it', tone: 'info' },
-  replied: { label: 'Replied', tone: 'good' },
-  finished: { label: 'No reply', tone: 'neutral' },
-  bounced: { label: 'Email bounced', tone: 'neutral' },
-  opted_out: { label: 'Opted out', tone: 'neutral' },
-};

@@ -27,11 +27,9 @@ export const MORNING_HOUR = 8;
 // The scheduler looks for due mornings and short waiting lists this often.
 export const LEAD_SCHEDULE_EVERY_MS = 15 * MINUTE_MS;
 // outreach.md §6: at most one new person per company per day; §7 and §9: up to 10 people per search.
-export const PEOPLE_PER_COMPANY_PER_DAY = 1;
 export const PEOPLE_TRIED_PER_COMPANY_MAX = 10;
 // outreach.md §7: never the same person from two customers within 90 days.
 export const CONTACT_LOCK_DAYS = 90;
-export const CONTACT_LOCK_MS = CONTACT_LOCK_DAYS * DAY_MS;
 
 // outreach.md §8: a daily cap on company searches, so a mistake cannot spend a month of Hunter credits in one morning.
 export const DAILY_SEARCH_CAP = 150;

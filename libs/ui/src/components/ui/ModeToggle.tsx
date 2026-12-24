@@ -15,10 +15,10 @@ export default function ModeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg border border-line bg-panel px-2.5 font-medium text-ink text-sm leading-none shadow-card hover:bg-hover"
+      className="inline-flex size-8 shrink-0 items-center justify-center gap-2 rounded-md border border-line bg-transparent text-muted leading-none hover:bg-hover hover:text-ink"
     >
-      {isDark ? <SunIcon className="size-[17px] stroke-[1.8]" /> : <MoonIcon className="size-[17px] stroke-[1.8]" />}
-      <span className="max-[860px]:sr-only">{isDark ? 'Light' : 'Dark'}</span>
+      {isDark ? <SunIcon className="size-4 stroke-[1.8]" /> : <MoonIcon className="size-4 stroke-[1.8]" />}
+      <span className="sr-only">{isDark ? 'Light' : 'Dark'}</span>
     </button>
   );
 }

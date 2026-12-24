@@ -17,7 +17,7 @@ export default function FaqList() {
           </>
         }
       />
-      <Reveal className="mx-auto max-w-[800px] border-line border-t">
+      <Reveal className="max-w-[800px] border-line border-t">
         {FAQS.map((faq) => (
           <FaqItem key={faq.question} question={faq.question}>
             {faq.answer}
@@ -35,14 +35,14 @@ export default function FaqList() {
 function FaqItem({ question, children }: { question: string; children: ReactNode }) {
   return (
     <details className="group border-line border-b">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold text-lg [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-base [&::-webkit-details-marker]:hidden">
         {question}
         <span
           aria-hidden
           className="relative size-3 shrink-0 transition-transform duration-200 before:absolute before:top-1/2 before:left-0 before:h-[1.5px] before:w-3 before:-translate-y-1/2 before:bg-current before:content-[''] after:absolute after:top-0 after:left-1/2 after:h-3 after:w-[1.5px] after:-translate-x-1/2 after:bg-current after:content-[''] group-open:rotate-45"
         />
       </summary>
-      <p className="max-w-[62ch] pb-5 text-[17px] text-muted">{children}</p>
+      <p className="max-w-[62ch] pb-4 text-[15px] text-muted">{children}</p>
     </details>
   );
 }

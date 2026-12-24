@@ -43,7 +43,7 @@ export default function AccountStep({ initial, onDone }: AccountStepProps) {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="grid gap-7">
+    <form noValidate onSubmit={handleSubmit} className="grid gap-5">
       <AuthIntro title="Start your free trial">14 days free. No card needed today.</AuthIntro>
 
       <Field htmlFor={form.id('name')} label="Your name" error={form.errors.name}>

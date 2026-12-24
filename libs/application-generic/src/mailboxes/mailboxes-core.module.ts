@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { HealthModule } from '../health/health.module.js';
 import { WorkspacesModule } from '../workspaces/workspaces.module.js';
+import { ConnectLimiter } from './connect-limiter.js';
 import { DomainsService } from './domains/domains.service.js';
 import { MailProviderLookupService, MX_LOOKUP, realMxLookup } from './domains/mail-provider-lookup.service.js';
 import { GrantsService } from './grants/grants.service.js';
@@ -27,6 +28,7 @@ import { GMAIL_SIGNATURE_READER, readThroughDelegation, SignaturesService } from
     { provide: MX_LOOKUP, useValue: realMxLookup },
     LoginChecksService,
     OAuthStateStore,
+    ConnectLimiter,
     SignaturesService,
     { provide: GMAIL_SIGNATURE_READER, useValue: readThroughDelegation },
   ],
@@ -40,6 +42,7 @@ import { GMAIL_SIGNATURE_READER, readThroughDelegation, SignaturesService } from
     MailProviderLookupService,
     LoginChecksService,
     OAuthStateStore,
+    ConnectLimiter,
     SignaturesService,
     WorkspacesModule,
   ],

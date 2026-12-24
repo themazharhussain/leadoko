@@ -11,100 +11,94 @@
  * `data-mode` attribute on <html>, set by next-themes before first paint.
  * `data-mode="light"` or `"dark"` on any element re-themes just that part of the page.
  *
- * One violet brand colour (#5B3DF5) on near-white pages and deep indigo inks.
+ * Near-black zinc neutrals, hairline borders, and one accent: Leadoko violet (#5B3DF5 family).
  */
 
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
+/* Dark mode is the default look. */
 :root,
+[data-mode="dark"] {
+  --canvas: #09090b;
+  --panel: #111113;
+  --raised: #18181b;
+  --info: #17132e;
+  --side: #111113;
+  --field: #0c0c0e;
+
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #27272a;
+  --line-focus: #52525b;
+  --hover: #18181b;
+  --mute: rgba(250, 250, 250, 0.06);
+
+  --brand: #6d52f7;
+  --brand-strong: #b3a5ff;
+  --brand-soft: #1c1736;
+  --danger: #f87171;
+  --danger-ink: #fca5a5;
+  --danger-soft: #2a1315;
+  --ok: #34d399;
+  --ok-ink: #6ee7b7;
+  --ok-soft: #0e2a21;
+  --warn: #fbbf24;
+  --warn-ink: #fcd34d;
+  --warn-soft: #2b2210;
+  --welcome: #17132e;
+  --focus: #b3a5ff;
+  --focus-soft: rgba(179, 165, 255, 0.28);
+
+  color-scheme: dark;
+}
+
+/* Light mode: the same neutrals, inverted. */
 [data-mode="light"] {
   /* Surfaces */
-  --canvas: #f8f7fc;
+  --canvas: #fafafa;
   --panel: #ffffff;
-  /* The soft violet of explainer boxes */
-  --info: #eeeafe;
+  --raised: #f4f4f5;
+  --info: #f1eeff;
   --side: #ffffff;
-  --paper: #ffffff;
-  --field: #f3f1fa;
+  --field: #ffffff;
 
   /* Text and lines */
-  --ink: #0e0b24;
-  --muted: #5e5a78;
-  --line: #e8e6f1;
-  --line-focus: #a9a3c7;
-  --hover: #f1effa;
-  --mute: rgba(14, 11, 36, 0.06);
+  --ink: #09090b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --line-focus: #a1a1aa;
+  --hover: #f4f4f5;
+  --mute: rgba(9, 9, 11, 0.05);
 
   /* Brand violet: the main action, links and what is selected. White text goes on `brand`. */
   --brand: #5b3df5;
   --brand-strong: #4527d9;
-  --brand-soft: #eeeafe;
-  /* Pink: a light touch beside the brand, never a main action. */
-  --accent: #c026d3;
-  --accent-ink: #a21caf;
-  --accent-soft: #fae8ff;
+  --brand-soft: #f1eeff;
   /* Errors, and actions that delete */
-  --danger: #d63a40;
-  --danger-ink: #c4272d;
-  --danger-soft: #fdeaeb;
+  --danger: #dc2626;
+  --danger-ink: #b91c1c;
+  --danger-soft: #fef2f2;
   /* Positive: done, verified, connected */
-  --ok: #0b8579;
-  --ok-ink: #0f766e;
-  --ok-soft: #dcf6f2;
+  --ok: #059669;
+  --ok-ink: #047857;
+  --ok-soft: #ecfdf5;
   /* Warning: needs a look */
-  --warn: #a8650a;
-  --warn-ink: #8a5a00;
-  --warn-soft: #fdf1d6;
-  --welcome: #eeeafe;
+  --warn: #d97706;
+  --warn-ink: #92400e;
+  --warn-soft: #fffbeb;
+  --welcome: #f1eeff;
   --focus: #5b3df5;
-  --focus-soft: rgba(91, 61, 245, 0.18);
+  --focus-soft: rgba(91, 61, 245, 0.2);
 
   color-scheme: light;
-}
-
-[data-mode="dark"] {
-  --canvas: #0d0b1c;
-  --panel: #16132b;
-  --info: #201a45;
-  --side: #110e24;
-  --paper: #120f26;
-  --field: #1c1836;
-
-  --ink: #edebfa;
-  --muted: #a9a4c9;
-  --line: #2a2645;
-  --line-focus: #6d6699;
-  --hover: #201c3a;
-  --mute: rgba(237, 235, 250, 0.08);
-
-  --brand: #6d52f7;
-  --brand-strong: #b4a6ff;
-  --brand-soft: #251d58;
-  --accent: #d946ef;
-  --accent-ink: #f0abfc;
-  --accent-soft: #3a1b48;
-  --danger: #ef5a5f;
-  --danger-ink: #ff9a9e;
-  --danger-soft: #3b1a28;
-  --ok: #2dd4bf;
-  --ok-ink: #5eead4;
-  --ok-soft: #0f3338;
-  --warn: #fbbf24;
-  --warn-ink: #fcd34d;
-  --warn-soft: #382c14;
-  --welcome: #201a45;
-  --focus: #b4a6ff;
-  --focus-soft: rgba(180, 166, 255, 0.24);
-
-  color-scheme: dark;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-info: var(--info);
   --color-panel: var(--panel);
+  --color-raised: var(--raised);
   --color-side: var(--side);
-  --color-paper: var(--paper);
   --color-field: var(--field);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -115,9 +109,6 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-ink: var(--danger-ink);
@@ -131,65 +122,43 @@
   --color-focus: var(--focus);
   --color-focus-soft: var(--focus-soft);
 
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-body: var(--font-geist), system-ui, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
 /* Fixed colours that never follow the theme. */
 @theme {
-  /* The deep indigo the hero and closing band sit on */
-  --color-night: #0d0a26;
-  --color-night-mid: #24145f;
+  /* Small radii: 6px controls, 10px cards. Pills and dots use rounded-full. */
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
 
-  /* The hero and closing band: deep indigo rising to a violet glow, with a faint pink light on one side */
+  --color-night: #09090b;
+
+  /* The website's hero and closing band: a soft violet glow rising from the top edge of near-black */
   --background-image-hero:
-    radial-gradient(60% 55% at 85% 0%, rgb(217 70 239 / 0.2), transparent 70%),
-    radial-gradient(90% 70% at 50% 118%, rgb(91 61 245 / 0.9), transparent 70%),
-    linear-gradient(180deg, #0d0a26 0%, #24145f 64%, #3a20a8 100%);
-  --color-mint: #14b8a6;
-  --color-amber: #f59e0b;
-  --color-pink: #d946ef;
+    radial-gradient(60% 55% at 50% 0%, rgb(91 61 245 / 0.28), transparent 70%),
+    linear-gradient(180deg, #09090b, #09090b);
+  --color-mint: #34d399;
 
   /* Email previews always look like a real inbox: white, whatever the app theme */
   --color-mail: #ffffff;
   --color-mail-ink: #202124;
   --color-mail-muted: #5f6368;
-  --color-mail-avatar: #1a73e8;
   --color-mail-mark: #fff1b8;
-  --color-mail-line: #dadce0;
   /* …and a standard email font */
   --font-mail: Arial, Helvetica, sans-serif;
 
-  --color-scrim: rgba(13, 10, 38, 0.55);
+  --color-scrim: rgba(0, 0, 0, 0.6);
 
-  /* Panels and cards in the dashboards */
-  --shadow-card: 0 1px 2px rgb(14 11 36 / 0.05), 0 1px 3px rgb(14 11 36 / 0.04);
-  /* Floating things: windows, side panels, the tick bar */
-  --shadow-lift: 0 18px 40px -18px rgba(36, 20, 95, 0.28);
-
-  /* Sign-in providers' own brand colours */
-  --color-google: #1a73e8;
-  --color-microsoft: #0f6cbd;
+  /* Hairlines instead of shadows: cards have none. Only floating windows and side panels get a soft drop. */
+  --shadow-lift: 0 24px 48px -16px rgb(0 0 0 / 0.55);
 
   /* Motion: only to confirm things */
-  --animate-rise: rise 0.35s ease both;
-  --animate-drop: drop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-toast-in: toast-in 0.2s ease;
-  --animate-page-in: page-in 0.18s ease both;
-  --animate-arrive: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-aurora: aurora 18s ease-in-out infinite alternate;
-  --animate-aurora-slow: aurora 26s ease-in-out infinite alternate-reverse;
   --animate-marquee: marquee 38s linear infinite;
-
-  @keyframes aurora {
-    from {
-      transform: translate3d(-4%, -3%, 0) scale(1);
-    }
-    to {
-      transform: translate3d(5%, 4%, 0) scale(1.12);
-    }
-  }
 
   @keyframes marquee {
     to {
@@ -208,42 +177,10 @@
     }
   }
 
-  @keyframes rise {
-    from {
-      opacity: 0.2;
-      transform: translateY(4px);
-    }
-  }
-
-  @keyframes drop {
-    from {
-      opacity: 0;
-      transform: translateY(-14px);
-    }
-  }
-
   @keyframes toast-in {
     from {
       opacity: 0;
       transform: translateY(6px);
-    }
-  }
-
-  @keyframes page-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-      background: var(--accent-soft);
-    }
-    60% {
-      background: var(--accent-soft);
     }
   }
 }
@@ -270,6 +207,10 @@
     outline-offset: 2px;
   }
 
+  ::selection {
+    background: var(--focus-soft);
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
@@ -287,11 +228,25 @@
   letter-spacing: -0.02em;
 }
 
-/* Fraunces for the website's big headlines. Wrap one word in <em> for the italic accent. */
-@utility font-serif-display {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.03em;
+/* Tight, bold Geist for the website's big headlines. Wrap one word in <em> for the violet accent. */
+@utility font-display {
+  font-family: var(--font-geist), system-ui, "Segoe UI", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+/* A faint grid that fades out at the edges, for behind the hero. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+}
+
+/* A soft violet glow, for behind a headline or a key panel. Never moves. */
+@utility glow-violet {
+  background: radial-gradient(closest-side, rgb(91 61 245 / 0.3), transparent);
 }
 
 /* A loader that stays hidden for its first 300 ms: a fast load shows nothing at all, only a slow one shows it. */
@@ -310,9 +265,9 @@
 
 /* Small uppercase label above a section or in a footer column. */
 @utility eyebrow {
-  font-family: var(--font-geist), system-ui, "Segoe UI", sans-serif;
-  font-weight: 600;
-  font-size: 12.5px;
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  font-weight: 500;
+  font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

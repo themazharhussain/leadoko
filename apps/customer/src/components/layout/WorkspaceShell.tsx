@@ -4,6 +4,7 @@ import SignOutButton from '@leadoko/ui/auth/components/SignOutButton';
 import { isStaff } from '@leadoko/ui/auth/services/meApi';
 import { GearIcon, InboxIcon, ListIcon, MailIcon, SendIcon } from '@leadoko/ui/components/icons';
 import DashboardShell from '@leadoko/ui/components/layout/DashboardShell';
+import WorkspaceSwitcher from '@leadoko/ui/components/layout/WorkspaceSwitcher';
 import FooterLink from '@leadoko/ui/components/ui/FooterLink';
 import Notice from '@leadoko/ui/components/ui/Notice';
 import PageMessage from '@leadoko/ui/components/ui/PageMessage';
@@ -34,14 +35,21 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
     <DashboardShell
       home={ROUTES.interested}
       label={SITE.name}
-      width="narrow"
+      width="wide"
       phone="tabs"
+      switcher={
+        <WorkspaceSwitcher name={workspace.name} detail={me.supportSession ? 'Viewing as admin' : 'Customer workspace'}>
+          <FooterLink href={ROUTES.team}>Your team</FooterLink>
+          <FooterLink href={ROUTES.business}>Your business</FooterLink>
+          <FooterLink href={ROUTES.invoices}>Invoices</FooterLink>
+        </WorkspaceSwitcher>
+      }
       nav={(closeMenu) => <WorkspaceNav onNavigate={closeMenu} />}
       // Viewing a customer as admin: their workspace, not the admin's name, and no sign out (Back to admin ends it).
       account={
         me.supportSession
           ? { name: me.supportSession.workspaceName, detail: 'Viewing as admin' }
-          : { name: me.user.name, detail: workspace.name }
+          : { name: me.user.name, detail: me.user.email }
       }
       footerLinks={
         me.supportSession ? null : (
@@ -69,7 +77,7 @@ function WorkspaceNav({ onNavigate }: { onNavigate: () => void }) {
   const talk = useTalkCount();
   const help = useHelpCount();
 
-  const items = [
+  const outreach = [
     {
       href: ROUTES.interested,
       label: 'Interested',
@@ -82,6 +90,9 @@ function WorkspaceNav({ onNavigate }: { onNavigate: () => void }) {
     },
     { href: ROUTES.campaigns, label: 'Campaigns', icon: SendIcon },
     { href: ROUTES.contacts, label: 'Contacts', icon: ListIcon },
+  ];
+
+  const sending = [
     {
       href: ROUTES.emailAccounts,
       label: 'Email accounts',
@@ -95,8 +106,20 @@ function WorkspaceNav({ onNavigate }: { onNavigate: () => void }) {
         </NavBadge>
       ) : undefined,
     },
-    { href: ROUTES.settings, label: 'Settings', icon: GearIcon },
   ];
 
-  return <SidebarNav label="Main" phone="tabs" sections={[{ items }]} onNavigate={onNavigate} />;
+  const account = [{ href: ROUTES.settings, label: 'Settings', icon: GearIcon }];
+
+  return (
+    <SidebarNav
+      label="Main"
+      phone="tabs"
+      sections={[
+        { title: 'Outreach', items: outreach },
+        { title: 'Sending', items: sending },
+        { title: 'Account', items: account },
+      ]}
+      onNavigate={onNavigate}
+    />
+  );
 }

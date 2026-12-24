@@ -1,11 +1,8 @@
 import type { StatusTone } from '@leadoko/ui/components/ui/StatusTag';
 import type { Contact, PersonState } from '@/types/types';
 
-export type ContactFilter = PersonState | 'all';
-
-/** The filter pills above Contacts, in the design's order. */
-export const CONTACT_FILTERS: readonly { value: ContactFilter; label: string }[] = [
-  { value: 'all', label: 'Everyone' },
+/** The choices in Contacts' Status filter, in the design's order. */
+export const CONTACT_FILTERS: readonly { value: PersonState; label: string }[] = [
   { value: 'replied', label: 'Replied' },
   { value: 'opened', label: 'Opened it' },
   { value: 'emailed', label: 'Emailed' },

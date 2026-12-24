@@ -1,6 +1,7 @@
 'use client';
 
 import Checkbox from '@leadoko/ui/components/ui/Checkbox';
+import { LoadError } from '@leadoko/ui/components/ui/QueryState';
 import { MAX_PAGE_SIZE } from '@leadoko/ui/utils/paging';
 import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
@@ -17,7 +18,7 @@ type MailboxPickerProps = { value: string[]; onChange: (mailboxIds: string[]) =>
  */
 export default function MailboxPicker({ value, onChange }: MailboxPickerProps) {
   const id = useId();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: [...workspaceKeys.mailboxes(), 'picker'],
     queryFn: () => listMailboxes({ limit: MAX_PAGE_SIZE }),
   });
@@ -29,6 +30,7 @@ export default function MailboxPicker({ value, onChange }: MailboxPickerProps) {
     else onChange([...value, mailbox.id]);
   };
 
+  if (error) return <LoadError title="We couldn’t load your email accounts" error={error} onRetry={() => refetch()} />;
   if (isLoading) return <p className="text-muted text-sm">Loading your email accounts…</p>;
   if (!mailboxes.length) {
     return (

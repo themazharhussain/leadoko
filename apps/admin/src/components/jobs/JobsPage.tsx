@@ -3,6 +3,7 @@
 import Button from '@leadoko/ui/components/ui/Button';
 import ListSkeleton from '@leadoko/ui/components/ui/ListSkeleton';
 import Panel from '@leadoko/ui/components/ui/Panel';
+import QueryState from '@leadoko/ui/components/ui/QueryState';
 import Table, { type Column } from '@leadoko/ui/components/ui/Table';
 import { useAction } from '@leadoko/ui/hooks/useAction';
 import { formatDateTime, formatNumber } from '@leadoko/ui/utils/format';
@@ -11,7 +12,7 @@ import { getJobs, retryFailed } from '@/api/opsApi';
 import { adminKeys } from '@/api/queryKeys';
 import AdminPageHead from '@/components/layout/AdminPageHead';
 import Mono from '@/components/Mono';
-import type { FailureGroup, QueueStats } from '@/types/types';
+import type { FailureGroup, Jobs, QueueStats } from '@/types/types';
 
 function RetryButton({ queue }: { queue: string }) {
   const retry = useAction({
@@ -37,7 +38,7 @@ const QUEUE_COLUMNS: Column<QueueStats>[] = [
     key: 'failed',
     header: 'Failed',
     align: 'right',
-    cell: (q) => (q.failed ? <b className="text-warn">{formatNumber(q.failed)}</b> : '0'),
+    cell: (q) => (q.failed ? <b className="text-warn-ink">{formatNumber(q.failed)}</b> : '0'),
   },
   { key: 'retry', header: '', align: 'right', cell: (q) => (q.failed ? <RetryButton queue={q.name} /> : null) },
 ];
@@ -55,40 +56,42 @@ const isBusy = (queue: QueueStats) => queue.waiting || queue.active || queue.del
 
 /** What the engine is working through, and what broke, grouped by reason. */
 export default function JobsPage() {
-  const { data: jobs } = useQuery({ queryKey: adminKeys.jobs(), queryFn: getJobs });
-  const busy = jobs?.queues.filter(isBusy) ?? [];
-  const idle = (jobs?.queues.length ?? 0) - busy.length;
-
+  const query = useQuery({ queryKey: adminKeys.jobs(), queryFn: getJobs });
   return (
     <>
       <AdminPageHead group="system">
         What the engine is working through, and every failure, grouped by reason. Done jobs are kept a day, failed ones
         a week.
       </AdminPageHead>
-      {jobs ? (
-        <>
-          <Panel className="overflow-hidden">
-            <Table caption="Queues" density="dense" columns={QUEUE_COLUMNS} rows={busy} rowId={(q) => q.name} />
-            <p className="border-line border-t px-5 py-4 text-[15px] text-muted">
-              Only queues with work waiting or failures are shown. The other {formatNumber(idle)} are idle.
-            </p>
-          </Panel>
-          <Panel className="overflow-hidden">
-            <Table
-              caption="Failures"
-              density="dense"
-              columns={FAILURE_COLUMNS}
-              rows={jobs.failures}
-              rowId={(f) => `${f.queue}:${f.reason}`}
-            />
-            {jobs.failures.length === 0 ? (
-              <p className="px-5 py-4 text-[15px] text-muted">Nothing has failed.</p>
-            ) : null}
-          </Panel>
-        </>
-      ) : (
-        <ListSkeleton />
-      )}
+      <QueryState query={query} loading={<ListSkeleton />} failure="We couldn’t load the jobs">
+        {(jobs) => <JobsBody jobs={jobs} />}
+      </QueryState>
+    </>
+  );
+}
+
+function JobsBody({ jobs }: { jobs: Jobs }) {
+  const busy = jobs.queues.filter(isBusy);
+  const idle = jobs.queues.length - busy.length;
+
+  return (
+    <>
+      <Panel className="overflow-hidden">
+        <Table caption="Queues" density="dense" columns={QUEUE_COLUMNS} rows={busy} rowId={(q) => q.name} />
+        <p className="border-line border-t px-5 py-4 text-[15px] text-muted">
+          Only queues with work waiting or failures are shown. The other {formatNumber(idle)} are idle.
+        </p>
+      </Panel>
+      <Panel className="overflow-hidden">
+        <Table
+          caption="Failures"
+          density="dense"
+          columns={FAILURE_COLUMNS}
+          rows={jobs.failures}
+          rowId={(f) => `${f.queue}:${f.reason}`}
+        />
+        {jobs.failures.length === 0 ? <p className="px-5 py-4 text-[15px] text-muted">Nothing has failed.</p> : null}
+      </Panel>
     </>
   );
 }

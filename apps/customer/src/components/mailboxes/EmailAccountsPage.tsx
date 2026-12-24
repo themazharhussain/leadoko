@@ -1,13 +1,12 @@
 'use client';
 
 import Button from '@leadoko/ui/components/ui/Button';
+import FacetedFilter, { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import Notice from '@leadoko/ui/components/ui/Notice';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import SearchInput from '@leadoko/ui/components/ui/SearchInput';
-import SegmentedControl, { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
-import Toolbar from '@leadoko/ui/components/ui/Toolbar';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
 import { formatNumber } from '@leadoko/ui/utils/format';
 import { useState } from 'react';
@@ -54,7 +53,7 @@ const COLUMNS: Column<Mailbox>[] = [
 
 // What an empty list says, for each group. "All" empty means nothing is connected yet.
 const EMPTY_GROUP: Record<MailboxFilter, { title: string; text: string }> = {
-  all: {
+  '': {
     title: 'No email accounts yet',
     text: 'Press "Link an email account" and sign in with Google or Microsoft. It can send campaigns straight away.',
   },
@@ -65,7 +64,7 @@ const EMPTY_GROUP: Record<MailboxFilter, { title: string; text: string }> = {
 
 /** Every address we send from: filter, search, or open one. */
 export default function EmailAccountsPage() {
-  const [filter, setFilter] = useState<MailboxFilter>('all');
+  const [filter, setFilter] = useState<MailboxFilter>('');
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Mailbox | null>(null);
   const [adding, setAdding] = useState<AddMailboxStart | null>(null);
@@ -73,7 +72,7 @@ export default function EmailAccountsPage() {
   const list = usePagedList({
     queryKey: workspaceKeys.mailboxes(),
     fetchPage: listMailboxes,
-    filters: { status: filter === 'all' ? undefined : filter },
+    filters: { status: filter || undefined },
     search,
   });
 
@@ -107,16 +106,21 @@ export default function EmailAccountsPage() {
         </Button>
       </div>
 
-      <Toolbar>
-        <SegmentedControl
-          variant="pills"
-          label="Show"
-          options={withCounts(MAILBOX_FILTERS, list.counts)}
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find an email account' }}
+        active={Boolean(filter || search)}
+        onReset={() => {
+          setFilter('');
+          setSearch('');
+        }}
+      >
+        <FacetedFilter
+          title="Status"
+          options={withFilterCounts(MAILBOX_FILTERS, list.counts)}
           value={filter}
-          onChange={setFilter}
+          onChange={(value) => setFilter(value as MailboxFilter)}
         />
-        <SearchInput label="Find an email account" value={search} onChange={setSearch} />
-      </Toolbar>
+      </ListToolbar>
 
       <PagedTable
         caption="Email accounts"

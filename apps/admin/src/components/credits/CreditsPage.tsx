@@ -2,6 +2,7 @@
 
 import ListSkeleton from '@leadoko/ui/components/ui/ListSkeleton';
 import Panel from '@leadoko/ui/components/ui/Panel';
+import QueryState from '@leadoko/ui/components/ui/QueryState';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import Table, { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import { formatMonth, formatNumber, formatShortDate } from '@leadoko/ui/utils/format';
@@ -16,7 +17,7 @@ import type { CreditsProvider, ProviderCredits } from '@/types/types';
 const PROVIDER: Record<CreditsProvider, { name: string; does: string }> = {
   hunter: { name: 'Hunter', does: 'Finds people at a business' },
   millionverifier: { name: 'MillionVerifier', does: 'Checks email addresses' },
-  claude: { name: 'Claude (AI)', does: 'Writes and sorts' },
+  claude: { name: 'Writing assistant', does: 'Writes and sorts' },
 };
 
 const MISSING: Record<NonNullable<ProviderCredits['balanceMissing']>, string> = {
@@ -75,21 +76,27 @@ const COLUMNS: Column<ProviderCredits>[] = [
 
 /** What each paid provider has left, read from them now, and what we used this month from our own records. */
 export default function CreditsPage() {
-  const { data } = useQuery({ queryKey: adminKeys.credits(), queryFn: getCredits });
-  const month = data ? formatMonth(data.monthStart) : 'this month';
+  const query = useQuery({ queryKey: adminKeys.credits(), queryFn: getCredits });
+  const month = query.data ? formatMonth(query.data.monthStart) : 'this month';
 
   return (
     <>
       <AdminPageHead group="system">
         What each paid provider has left, and what we used in {month}. Free lookups came from our own store.
       </AdminPageHead>
-      {data ? (
-        <Panel className="overflow-hidden">
-          <Table caption="Credits" density="dense" columns={COLUMNS} rows={data.providers} rowId={(p) => p.provider} />
-        </Panel>
-      ) : (
-        <ListSkeleton />
-      )}
+      <QueryState query={query} loading={<ListSkeleton />} failure="We couldn’t load the credits">
+        {(data) => (
+          <Panel className="overflow-hidden">
+            <Table
+              caption="Credits"
+              density="dense"
+              columns={COLUMNS}
+              rows={data.providers}
+              rowId={(p) => p.provider}
+            />
+          </Panel>
+        )}
+      </QueryState>
     </>
   );
 }

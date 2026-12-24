@@ -25,7 +25,7 @@ export default function DoNotContactAddRow({ listId }: { listId: string }) {
     event.preventDefault();
     const entry = cleanDoNotContactValue(value);
     if (isDoNotContactValue(entry)) add.mutate(entry);
-    else showToast('Type a website, like smartertechnologies.com, or an email address.');
+    else showToast('Type a website, like smartertechnologies.com, or an email address.', 'error');
   };
 
   return (

@@ -1,9 +1,9 @@
 'use client';
 
 import Drawer from '@leadoko/ui/components/ui/Drawer';
+import { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
 import FactList from '@leadoko/ui/components/ui/FactList';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import { formatDateTime } from '@leadoko/ui/utils/format';
@@ -43,7 +43,7 @@ const COLUMNS: Column<AdminDomain>[] = [
       <span className="grid justify-items-start gap-0.5">
         <StatusTag {...tagProps(DOMAIN_STATE[d.dns.state])} />
         {d.dns.failingSince ? (
-          <span className="text-[13.5px] text-warn">
+          <span className="text-[13.5px] text-warn-ink">
             {daysSince(d.dns.failingSince)} d, stops at {STOP_AFTER_DAYS}
           </span>
         ) : null}
@@ -87,7 +87,12 @@ export default function AdminDomainsPage() {
     <AdminList
       group="sending"
       intro="Owned by the customer, checked every day. Sending stops for a domain after 3 days failing."
-      filters={{ options: withCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }}
+      filters={{
+        title: 'DNS checks',
+        options: withFilterCounts(FILTERS, page.list.counts),
+        value: page.status,
+        onChange: page.setStatus,
+      }}
       search={{ value: page.search, onChange: page.setSearch, label: 'Find a website address' }}
     >
       <PagedTable

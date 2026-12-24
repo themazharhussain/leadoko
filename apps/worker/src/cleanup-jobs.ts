@@ -6,7 +6,7 @@ import type { Queue } from 'bullmq';
 import { EngineWorkers } from './engine-workers.js';
 
 // One schedule in Valkey, so many engines run each cleanup once. Every ten minutes keeps expired invites and
-// contact locks from lingering much past their time, as MongoDB's TTL indexes did.
+// contact locks from lingering much past their time.
 const CLEANUP_EVERY_MS = 10 * 60 * 1000;
 
 @Injectable()

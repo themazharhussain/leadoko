@@ -67,7 +67,7 @@ export default function SignatureSection({ mailboxId, hasName }: { mailboxId: st
           <HtmlPreview title="Signature" html={signature.html} />
           <span className="text-muted text-sm">{whereFrom(signature)}</span>
           {!hasName && signature.source === 'default' ? (
-            <span className="text-sm text-warn">
+            <span className="text-sm text-warn-ink">
               This account has no name, so emails sign without one. Write a signature.
             </span>
           ) : null}

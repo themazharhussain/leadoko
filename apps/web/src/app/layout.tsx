@@ -1,7 +1,7 @@
 import ThemeProvider from '@leadoko/ui/components/providers/ThemeProvider';
 import Toaster from '@leadoko/ui/components/ui/Toaster';
 import { SITE } from '@leadoko/ui/constants/site';
-import { fraunces, geist, geistMono } from '@leadoko/ui/styles/fonts';
+import { geist, geistMono } from '@leadoko/ui/styles/fonts';
 import { BASE_OPEN_GRAPH, SHARE_IMAGE } from '@leadoko/ui/utils/seo';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
@@ -32,23 +32,18 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  // Light is the default whatever the phone's setting; dark is only ever chosen in the app.
-  // (Following the phone here turned the browser bar near-black above a light page.)
-  themeColor: '#0d0a26',
-  colorScheme: 'light',
+  // The website is dark from top to bottom.
+  themeColor: '#09090b',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     // next-themes writes data-mode before hydration, hence the warning suppression on <html> only.
-    <html
-      lang="en-US"
-      suppressHydrationWarning
-      className={`${fraunces.variable} ${geist.variable} ${geistMono.variable} h-full`}
-    >
+    <html lang="en-US" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} h-full`}>
       {/* Extensions such as Grammarly add attributes to <body> before React loads; this ignores only those. */}
       <body className="min-h-dvh" suppressHydrationWarning>
-        <ThemeProvider>
+        <ThemeProvider forced="dark">
           {children}
           <Toaster />
         </ThemeProvider>

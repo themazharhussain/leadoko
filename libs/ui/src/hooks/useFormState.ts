@@ -86,7 +86,7 @@ function keepCaret(input: HTMLInputElement | HTMLTextAreaElement) {
 }
 
 /** Move focus to the first field marked invalid, after React has painted the errors. */
-export function focusFirstInvalid(): void {
+function focusFirstInvalid(): void {
   requestAnimationFrame(() => {
     document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   });

@@ -139,7 +139,7 @@ export class AdminWorkspacesService {
     const users = await this.lookups.usersById(owners.map((owner) => owner.userId));
     const ownerOf = new Map(owners.map((owner) => [owner.workspaceId, owner.userId]));
     const facts = await this.facts.forPage(page.items.map((row) => ({ id: row.id, paused: Boolean(row.pause) })));
-    const counts = await this.facts.counts(await this.db.workspace.count({ where: search }));
+    const counts = await this.facts.counts(search);
 
     return {
       counts,

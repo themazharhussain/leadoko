@@ -12,7 +12,7 @@
  *   user-facing sentence. Show it as-is; branch on `status`, never on the text.
  */
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 
 const NETWORK_ERROR = 'We can’t reach Leadoko right now. Please try again in a moment.';
 const TIMEOUT_ERROR = 'This is taking too long. Please try again.';
@@ -107,5 +107,7 @@ async function readJson(response: Response): Promise<unknown> {
 
 /** The message to show for anything a service throws. `fallback` names the action that failed. */
 export function errorMessage(error: unknown, fallback: string): string {
+  // A TypeError or DOMException is the browser's own wording ("Failed to fetch"), never ours to show.
+  if (error instanceof TypeError || error instanceof DOMException) return fallback;
   return error instanceof Error && error.message ? error.message : fallback;
 }

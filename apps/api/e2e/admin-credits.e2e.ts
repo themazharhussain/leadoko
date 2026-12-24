@@ -28,7 +28,12 @@ let staff: Client;
 let customer: Client;
 
 beforeAll(async () => {
-  Object.assign(process.env, { HUNTER_API_KEY: 'test-key', MILLIONVERIFIER_API_KEY: 'test-key' });
+  // Every provider call is faked above, so the paid-call switch is on whatever the local settings say.
+  Object.assign(process.env, {
+    HUNTER_API_KEY: 'test-key',
+    MILLIONVERIFIER_API_KEY: 'test-key',
+    PAID_CALLS_DISABLED: 'false',
+  });
   api = await startTestApi([{ provide: HTTP_FETCH, useValue: fakeFetch }]);
   customer = await signIn(api, 'dora.credits@example.com', 'Dora Customer');
   staff = await signIn(api, 'credits.admin@example.com', 'Staff Person');

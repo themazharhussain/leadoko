@@ -13,6 +13,9 @@ const commaList = z.string().transform((value) =>
     .filter(Boolean)
 );
 
+// Kept as typed, empty entries included, so the origin check below can refuse "a,,b" instead of quietly dropping it.
+const originList = z.string().transform((value) => value.split(',').map((item) => item.trim()));
+
 const MIN_SECRET_CHARS = 32;
 
 export const EMAIL_PROVIDERS = ['log', 'resend', 'sendgrid'] as const;
@@ -43,7 +46,7 @@ const configSchema = z
     WEB_URL: z.url(),
     CUSTOMER_URL: z.url(),
     ADMIN_URL: z.url(),
-    CORS_ORIGINS: commaList,
+    CORS_ORIGINS: originList,
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']),
     // Both set: every log line is also shipped to Better Stack (libs/application-generic/src/logger). Left empty: logs stay on the machine.
     BETTERSTACK_SOURCE_TOKEN: optionalText,
@@ -131,6 +134,17 @@ const configSchema = z
     WEEKLY_SUMMARY_EMAIL: flag.default(true),
   })
   .superRefine((config, context) => {
+    // One leaked secret must not open both doors: a sign-in session and a signed link are different promises.
+    if (config.LINK_SIGNING_SECRET === config.BETTER_AUTH_SECRET) {
+      context.addIssue({
+        code: 'custom',
+        path: ['LINK_SIGNING_SECRET'],
+        message: 'must differ from BETTER_AUTH_SECRET',
+      });
+    }
+    checkCorsOrigins(context, config);
+  })
+  .superRefine((config, context) => {
     // A public map of every route helps attackers more than customers.
     if (config.SWAGGER_ENABLED && config.APP_ENV === 'production') {
       context.addIssue({ code: 'custom', path: ['SWAGGER_ENABLED'], message: 'cannot be true in production' });
@@ -168,6 +182,20 @@ const configSchema = z
   });
 
 export type AppConfig = z.infer<typeof configSchema>;
+
+// Every listed origin may make credentialed calls, so each must be one exact site: no wildcard, no blank entry, and
+// only https once the app is on a server (a laptop may use http://localhost).
+function checkCorsOrigins(
+  context: z.RefinementCtx,
+  config: { CORS_ORIGINS: string[]; APP_ENV: 'local' | 'dev' | 'production' }
+): void {
+  const refuse = (message: string) => context.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message });
+  if (config.CORS_ORIGINS.some((origin) => origin === '')) refuse('must not contain an empty entry');
+  if (config.CORS_ORIGINS.some((origin) => origin.includes('*'))) refuse('must not contain a wildcard');
+  if (config.APP_ENV !== 'local' && config.CORS_ORIGINS.some((origin) => origin && !origin.startsWith('https://'))) {
+    refuse('must use https outside local');
+  }
+}
 
 function requireAllOrNone(context: z.RefinementCtx, config: Record<string, unknown>, keys: string[]): void {
   const set = keys.filter((key) => Boolean(config[key]));

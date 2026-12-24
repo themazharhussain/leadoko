@@ -63,6 +63,7 @@ export function createAuth({ config, db, mailer, outbox, workspaces }: AuthDeps)
         create: {
           after: async (session) => {
             await stampSignIn(db, session.userId);
+            await joinInvitingWorkspace(db, workspaces, session.userId);
           },
         },
       },
@@ -162,5 +163,17 @@ async function stampSignIn(db: Db, userId: string): Promise<void> {
   } catch (error) {
     // Signing in must still work; the time is only for staff.
     logger.warn({ err: error, userId }, 'Could not record the sign-in time');
+  }
+}
+
+// An invite is accepted by signing in with its link, so a person with an account and no workspace joins here. Staff
+// never join a customer team.
+async function joinInvitingWorkspace(db: Db, workspaces: WorkspacesService, userId: string): Promise<void> {
+  try {
+    const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, role: true } });
+    if (!user || user.role === 'super_admin') return;
+    await workspaces.acceptInvitesFor(userId, user.email);
+  } catch (error) {
+    logger.error({ err: error, userId }, 'Could not accept the open invites');
   }
 }

@@ -64,7 +64,7 @@ export default function AuditLogPage({ workspaceId }: { workspaceId?: string }) 
     <AdminList
       group={workspaceId ? undefined : 'system'}
       intro="Every change by customers and staff, newest first."
-      filters={{ options: FILTERS, value: page.status, onChange: page.setStatus }}
+      filters={{ title: 'Action', options: FILTERS, value: page.status, onChange: page.setStatus }}
     >
       <PagedTable
         caption="Audit log"

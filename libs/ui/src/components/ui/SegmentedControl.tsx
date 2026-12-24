@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { cn } from '../../utils/cn';
-import { formatNumber } from '../../utils/format';
 
 export type SegmentOption<T extends string> = {
   value: T;
@@ -22,15 +21,15 @@ type SegmentedControlProps<T extends string> = {
 
 const VARIANTS = {
   compact: {
-    group: 'gap-0.5 rounded-full border border-line p-[3px]',
-    option: 'rounded-full px-3 py-1.5 font-mono text-[13px]',
-    on: 'bg-ink text-canvas',
+    group: 'gap-0.5 rounded-md border border-line p-[3px]',
+    option: 'rounded-[4px] px-2.5 py-1 font-mono text-xs',
+    on: 'bg-raised text-ink',
     off: 'text-muted hover:text-ink',
   },
   pills: {
     group: 'flex-wrap gap-2',
-    option: 'min-h-[34px] rounded-full border-[1.5px] px-3.5 font-bold text-sm',
-    on: 'border-ink bg-ink text-canvas',
+    option: 'min-h-8 rounded-full border px-3 font-medium text-[13px]',
+    on: 'border-brand/50 bg-brand-soft text-brand-strong',
     off: 'border-line bg-transparent text-muted hover:bg-hover hover:text-ink',
   },
 } as const;
@@ -59,7 +58,7 @@ export default function SegmentedControl<T extends string>({
             className={cn(
               styles.option,
               on ? styles.on : styles.off,
-              !on && option.attention && 'border-warn text-warn'
+              !on && option.attention && 'border-warn text-warn-ink'
             )}
           >
             {option.label}
@@ -71,16 +70,4 @@ export default function SegmentedControl<T extends string>({
       })}
     </fieldset>
   );
-}
-
-/**
- * Puts a count after every option's label once the API sent counts (`all` included), 0 included, so the filters
- * never appear or vanish as numbers change. Until the counts arrive the options show without numbers.
- */
-export function withCounts<T extends string>(
-  options: readonly SegmentOption<T>[],
-  counts: Record<string, number> | undefined
-): SegmentOption<T>[] {
-  if (!counts) return [...options];
-  return options.map((option) => ({ ...option, count: formatNumber(counts[option.value] ?? 0) }));
 }

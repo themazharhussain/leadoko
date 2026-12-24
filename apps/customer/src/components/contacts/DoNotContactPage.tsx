@@ -1,9 +1,9 @@
 'use client';
 
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import TextButton from '@leadoko/ui/components/ui/TextButton';
-import Toolbar from '@leadoko/ui/components/ui/Toolbar';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
 import { formatNumber, formatShortDate } from '@leadoko/ui/utils/format';
@@ -33,17 +33,20 @@ const COLUMNS: Column<DoNotContactList>[] = [
 export default function DoNotContactPage() {
   const router = useRouter();
   const [uploading, setUploading] = useState(false);
-  const list = usePagedList({ queryKey: workspaceKeys.doNotContact(), fetchPage: listDoNotContactLists });
+  const [search, setSearch] = useState('');
+  const list = usePagedList({ queryKey: workspaceKeys.doNotContact(), fetchPage: listDoNotContactLists, search });
   const openList = (listId: string) => router.push(ROUTES.doNotContactList(listId));
 
   return (
     <>
       <ContactsHeader />
       <DoNotContactCheck onOpenList={openList} />
-      <Toolbar>
-        <h2 className="font-bold font-heading text-[19px]">Your lists</h2>
-        <TextButton onClick={() => setUploading(true)}>Upload a list</TextButton>
-      </Toolbar>
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find a list' }}
+        active={Boolean(search)}
+        onReset={() => setSearch('')}
+        actions={<TextButton onClick={() => setUploading(true)}>Upload a list</TextButton>}
+      />
       <PagedTable
         caption="Do not contact lists"
         hideHeader
@@ -51,7 +54,11 @@ export default function DoNotContactPage() {
         columns={COLUMNS}
         rowId={(l) => l.id}
         onOpen={(l) => openList(l.id)}
-        empty={{ title: 'No lists yet', text: 'Upload your customers so we never email them.', art: 'blocked' }}
+        empty={
+          search
+            ? { title: 'No list matches', text: 'Check the spelling.', art: 'search' }
+            : { title: 'No lists yet', text: 'Upload your customers so we never email them.', art: 'blocked' }
+        }
       />
       <p className="text-muted text-sm">
         We check these before every email we send, from every campaign. Nobody on them is ever emailed.

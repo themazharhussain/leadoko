@@ -345,7 +345,7 @@ export async function sendCampaignStep(job: CampaignSendJob, deps: SendDeps): Pr
   conditional update (e.g. take credits only where enough remain), and a reclaimer finishes or walks back any step a
   crash left half-done. It keeps every step safe to retry and every lock short. Better Auth's Prisma adapter runs with
   transactions off
-- the database: libs/dal/CLAUDE.md (ids, the tenancy guard, json columns, MongoDB habits that do not carry over)
+- the database: libs/dal/CLAUDE.md (ids, the tenancy guard, json columns)
 - `type` over `interface`; no `any`; no default exports outside Nest modules
 - the project is ES modules (NestJS 12 ships only as ESM): relative imports end in `.js`, e.g.
   `import { loadConfig } from '../config/config.js'`

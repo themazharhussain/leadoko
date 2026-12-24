@@ -7,7 +7,7 @@
 // - enum-like fields are text, checked by the zod schemas and const lists in the code that writes them
 // - a nested object the code reads and writes as a whole is jsonb, typed through `/// [TypeName]` (src/json-types.ts)
 // - Better Auth ids and user ids are text: Better Auth makes them
-// - there are no foreign keys: records refer to each other by id, as they did in MongoDB, and the code checks that a
+// - there are no foreign keys: records refer to each other by id, and the code checks that a
 //   referenced record belongs to the same workspace before saving
 
 generator client {

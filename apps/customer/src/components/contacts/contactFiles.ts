@@ -15,10 +15,10 @@ export const SAMPLE_CSV = [
 // A do not contact list needs only an email address or a website per row; either column is enough.
 export const DO_NOT_CONTACT_SAMPLE_CSV = ['Email,Website', 'jane@example.com,', ',example.org'].join('\n');
 
-// The most entries one upload takes (backend CSV_MAX_ROWS).
-export const MAX_ENTRIES = 5000;
+// The most entries one upload takes.
+const MAX_ENTRIES = 5000;
 // Under the api's limit for one request; a sheet of 5,000 people fits easily.
-export const MAX_FILE_CHARS = 900_000;
+const MAX_FILE_CHARS = 900_000;
 
 // The header names the import reads as the email column (backend libs/leads/csv-import.ts, HEADERS.email).
 const EMAIL_HEADERS = ['email', 'emailaddress', 'e-mail', 'mail'];
@@ -27,7 +27,7 @@ const EMAIL_HEADERS = ['email', 'emailaddress', 'e-mail', 'mail'];
  * The email accounts file (Email accounts, Import) has a password column. Dropped here by mistake it would add the
  * customer's own inboxes, and send their passwords along, so it is refused before anything leaves the browser.
  */
-export function isEmailAccountsFile(csv: string): boolean {
+function isEmailAccountsFile(csv: string): boolean {
   const header = csv.split(/\r?\n/, 1)[0] ?? '';
   return header.split(/[,;\t]/).some((cell) => cell.trim().replace(/^"|"$/g, '').toLowerCase() === 'password');
 }
@@ -51,8 +51,8 @@ export function hasEmailHeader(csv: string): boolean {
     .some((cell) => EMAIL_HEADERS.includes(cell.trim().replace(/^"|"$/g, '').toLowerCase().replace(/[\s_]/g, '')));
 }
 
-/** The people a file would add to a campaign: rows under the header with an address, or every address in it. */
-export function peopleIn(csv: string): number {
+/** The people a file would add: rows under the header with an address, or every address in it. */
+function peopleIn(csv: string): number {
   if (!hasEmailHeader(csv)) return splitLines(csv).filter((line) => line.includes('@')).length;
   return csv
     .split(/\r?\n/)

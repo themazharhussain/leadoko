@@ -622,8 +622,8 @@ describe('card, failed payments and cancelling', () => {
     await deliverQueuedEmails(api.app, api.mailer);
     const sent = reminders();
     expect(sent).toHaveLength(1);
-    // The 5,000 plan: $299 plus 20% VAT.
-    expect(sent[0]?.subject).toMatch(/^Your next Leadoko payment: $358\.80 on \d{1,2} \w+ \d{4}$/);
+    // The 5,000 plan: $299 plus 20% tax.
+    expect(sent[0]?.subject).toMatch(/^Your next Leadoko payment: \$358\.80 on \w+ \d{1,2}, \d{4}$/);
     expect(sent[0]?.text).toContain('5,000 emails a month');
     expect(sent[0]?.text).toContain('Mastercard ending 4444');
     // Only owners are told; Mia is a member.

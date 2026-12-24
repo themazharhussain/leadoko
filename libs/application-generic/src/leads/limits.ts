@@ -11,7 +11,6 @@ export const DO_NOT_CONTACT_WINDOW_SECONDS = 15 * MINUTE_SECONDS;
 export const DO_NOT_CONTACT_SIMILAR_MAX = 8;
 // A close-match search needs at least this much to go on, or it would list everything.
 export const DO_NOT_CONTACT_STEM_MIN_CHARS = 2;
-// What a list is called when the customer uploads without naming it, and the one list for entries typed in.
-export const DO_NOT_CONTACT_UPLOAD_LIST_NAME = 'Uploaded list';
+// The one list for entries typed in.
 export const DO_NOT_CONTACT_HAND_LIST_NAME = 'Added by hand';
 export const DO_NOT_CONTACT_LIST_NAME_MAX = 80;

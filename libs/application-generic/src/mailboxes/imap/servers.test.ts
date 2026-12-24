@@ -73,6 +73,18 @@ describe('publicAddressFor', () => {
     expect(isPublicAddress('2606:4700::1111')).toBe(true);
     expect(isPublicAddress('not an ip')).toBe(false);
   });
+
+  it('refuses tunnel, translation and site-local ranges that carry an address inside', () => {
+    for (const address of [
+      '64:ff9b::a00:1',
+      '2002:7f00:1::1',
+      '2001:0:4136:e378:8000:63bf:3fff:fdd2',
+      'fec0::1',
+      '192.88.99.1',
+    ]) {
+      expect(isPublicAddress(address), address).toBe(false);
+    }
+  });
 });
 
 describe('presets', () => {

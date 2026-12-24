@@ -162,9 +162,9 @@ describe('Sign-in and sign-up emails', () => {
     }
   });
 
-  it('sends one link a minute to an address, and says how long to wait', async () => {
+  it('sends up to 10 links a minute to an address, and says how long to wait', async () => {
     const replies = [];
-    for (let attempt = 0; attempt < 7; attempt++) {
+    for (let attempt = 0; attempt < 13; attempt++) {
       replies.push(
         // From the sign-up page, so every request under the limit sends an email (signing in without an account sends
         // none); the limit itself counts both pages alike.
@@ -172,9 +172,9 @@ describe('Sign-in and sign-up emails', () => {
       );
     }
 
-    expect(api.mailer.sentTo('flood.auth@example.com')).toHaveLength(1);
-    expect(replies[0]?.status).toBe(200);
-    for (const reply of replies.slice(1)) {
+    expect(api.mailer.sentTo('flood.auth@example.com')).toHaveLength(10);
+    expect(replies.slice(0, 10).map((reply) => reply.status)).toEqual(Array(10).fill(200));
+    for (const reply of replies.slice(10)) {
       expect(reply.status).toBe(429);
       expect(reply.json.code).toBe('SIGN_IN_LINKS_LIMITED');
       expect(reply.json.message).toBe('Too many links asked for. Try again in 1 minute.');
@@ -193,13 +193,13 @@ describe('Sign-in and sign-up emails', () => {
     expect([known.status, known.json.code]).toEqual([unknown.status, unknown.json.code]);
   });
 
-  it('sends one link a minute from one IP', async () => {
+  it('sends up to 10 links a minute from one IP', async () => {
     const ip = testIp();
-    const emails = Array.from({ length: 7 }, (_, index) => `ip${index}.auth@example.com`);
+    const emails = Array.from({ length: 13 }, (_, index) => `ip${index}.auth@example.com`);
     const statuses = [];
     for (const email of emails) statuses.push((await requestLink(api, 'sign-up', { email, name: 'Ivy' }, ip)).status);
 
-    expect(statuses).toEqual([200, 429, 429, 429, 429, 429, 429]);
-    expect(emails.filter((email) => api.mailer.sentTo(email).length > 0)).toHaveLength(1);
+    expect(statuses).toEqual([...Array(10).fill(200), 429, 429, 429]);
+    expect(emails.filter((email) => api.mailer.sentTo(email).length > 0)).toHaveLength(10);
   });
 });

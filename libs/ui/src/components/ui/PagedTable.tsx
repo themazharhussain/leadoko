@@ -16,10 +16,11 @@ type PagedTableProps<T> = Omit<TableProps<T>, 'rows'> & {
 /** A table fed by `usePagedList`, in a card, with the pager under it. */
 export default function PagedTable<T>({ list, empty, pagerLead, ...table }: PagedTableProps<T>) {
   return (
-    <PagedList list={list} empty={empty} pagerLead={pagerLead}>
-      {(rows) => (
+    <PagedList list={list} empty={empty} pagerLead={pagerLead} pagerInside>
+      {(rows, pager) => (
         <Panel>
           <Table {...table} rows={rows} />
+          {pager}
         </Panel>
       )}
     </PagedList>

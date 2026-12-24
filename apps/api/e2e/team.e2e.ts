@@ -1,3 +1,4 @@
+import { acrossWorkspaces } from '@leadoko/application-generic/db/tenancy';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, openLink, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
@@ -38,30 +39,65 @@ describe('GET and POST /workspaces/current/members', () => {
     expect((await ben.get('/workspaces/current/members', { 'x-workspace-id': annaWorkspace })).status).toBe(404);
   });
 
-  it('refuses someone who already has their own workspace, and emails them nothing', async () => {
-    const before = api.mailer.sentTo('ben.team@example.com').length;
-    const refused = await anna.post('/workspaces/current/members', { email: 'Ben.Team@example.com', role: 'member' });
-
-    expect(refused.status).toBe(409);
-    expect(refused.json.code).toBe('MEMBER_HAS_WORKSPACE');
-    expect((await ben.get('/me')).json.workspaces).toEqual([expect.objectContaining({ id: benWorkspace })]);
-    expect(api.mailer.sentTo('ben.team@example.com')).toHaveLength(before);
-  });
-
-  it('never adds Leadoko staff to a customer team, without saying why, and emails them nothing', async () => {
+  it('answers every address the same way and emails each a link, so an invite never shows who has an account', async () => {
     await signIn(api, 'staff.team@example.com', 'Staff Person');
     await testDb(api).user.updateMany({ where: { email: 'staff.team@example.com' }, data: { role: 'super_admin' } });
-    const before = api.mailer.sentTo('staff.team@example.com').length;
+    const beforeBen = api.mailer.sentTo('ben.team@example.com').length;
+    const beforeStaff = api.mailer.sentTo('staff.team@example.com').length;
 
-    const refused = await anna.post('/workspaces/current/members', { email: 'staff.team@example.com', role: 'admin' });
-    expect(refused.status).toBe(409);
-    expect(refused.json).toMatchObject({
-      code: 'MEMBER_NOT_INVITABLE',
-      message: 'This person can’t be added to a workspace. Try a different email address.',
-    });
-    expect(api.mailer.sentTo('staff.team@example.com')).toHaveLength(before);
+    const known = await anna.post('/workspaces/current/members', { email: 'Ben.Team@example.com', role: 'member' });
+    const unknown = await anna.post('/workspaces/current/members', { email: 'zed.team@example.com', role: 'member' });
+    const staff = await anna.post('/workspaces/current/members', { email: 'staff.team@example.com', role: 'member' });
+
+    for (const reply of [known, unknown, staff]) {
+      expect(reply.status).toBe(201);
+      expect(Object.keys(reply.json).sort()).toEqual(['email', 'id', 'name', 'role', 'status']);
+      expect(reply.json).toMatchObject({ name: '', role: 'member', status: 'invited' });
+    }
+    expect(api.mailer.sentTo('ben.team@example.com')).toHaveLength(beforeBen + 1);
+    expect(api.mailer.sentTo('staff.team@example.com')).toHaveLength(beforeStaff);
     const emails = (await anna.get('/workspaces/current/members')).json.map((row: { email: string }) => row.email);
     expect(emails).not.toContain('staff.team@example.com');
+    await anna.delete(`/workspaces/current/invites/${known.json.id}`);
+    await anna.delete(`/workspaces/current/invites/${unknown.json.id}`);
+  });
+
+  it('refuses to invite someone already on the team, with no invite stored or emailed', async () => {
+    const before = api.mailer.sentTo('anna.team@example.com').length;
+    const reply = await anna.post('/workspaces/current/members', { email: 'Anna.Team@example.com', role: 'member' });
+
+    expect(reply.status).toBe(400);
+    expect(reply.json.message).toBe('That person is already on your team.');
+    expect(api.mailer.sentTo('anna.team@example.com')).toHaveLength(before);
+    const invited = (await anna.get('/workspaces/current/members')).json.filter(
+      (row: { status: string }) => row.status === 'invited'
+    );
+    expect(invited).toEqual([]);
+  });
+
+  it('keeps someone who already has a workspace in it when they open an invite link', async () => {
+    await anna.post('/workspaces/current/members', { email: 'ben.team@example.com', role: 'member' });
+    const again = await openLink(api, api.mailer.lastLinkTo('ben.team@example.com'));
+
+    expect((await again.get('/me')).json.workspaces).toEqual([expect.objectContaining({ id: benWorkspace })]);
+    const invite = (await anna.get('/workspaces/current/members')).json.find(
+      (row: { email: string }) => row.email === 'ben.team@example.com'
+    );
+    await anna.delete(`/workspaces/current/invites/${invite.id}`);
+  });
+
+  it('lets an existing account with no workspace join by signing in with the invite link', async () => {
+    const hal = await signIn(api, 'hal.team@example.com', 'Hal Team');
+    const halId = (await hal.get('/me')).json.user.userId;
+    await acrossWorkspaces('test: a person with no workspace', () =>
+      testDb(api).member.deleteMany({ where: { userId: halId } })
+    );
+    await anna.post('/workspaces/current/members', { email: 'hal.team@example.com', role: 'admin' });
+
+    const joined = await openLink(api, api.mailer.lastLinkTo('hal.team@example.com'));
+    expect((await joined.get('/me')).json.workspaces).toEqual([
+      expect.objectContaining({ id: annaWorkspace, role: 'admin' }),
+    ]);
   });
 
   it('invites someone new: their link creates the account inside this workspace, with no workspace of their own', async () => {
@@ -84,9 +120,9 @@ describe('GET and POST /workspaces/current/members', () => {
     );
     expect(team.filter((row: { status: string }) => row.status === 'invited')).toEqual([]);
 
-    // Added again: she is already in this workspace, so her role is kept and she just gets a fresh link.
-    const again = await anna.post('/workspaces/current/members', { email: 'cara.team@example.com', role: 'member' });
-    expect(again.json).toMatchObject({ role: 'admin', status: 'active' });
+    // Invited again: she is already in this workspace, so her role is kept and she just gets a fresh link.
+    await anna.post('/workspaces/current/members', { email: 'cara.team@example.com', role: 'member' });
+    expect((await cara.get('/me')).json.workspaces).toEqual([expect.objectContaining({ role: 'admin' })]);
   });
 
   it('a new person invited by two workspaces joins only the newest invite', async () => {
@@ -113,6 +149,15 @@ describe('GET and POST /workspaces/current/members', () => {
     expect(asMember.status).toBe(403);
     expect(api.mailer.sentTo('gus.team@example.com')).toEqual([]);
   });
+
+  it('lets a member read replies but not answer them, mark them handled or use the writing help', async () => {
+    const someReply = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+    expect((await dan.get('/replies')).status).toBe(200);
+    expect((await dan.post(`/replies/${someReply}/handled`)).status).toBe(403);
+    expect((await dan.post(`/replies/${someReply}/answer`, { body: 'Hello' })).status).toBe(403);
+    expect((await dan.post('/writing/email', {})).status).toBe(403);
+    expect((await dan.post('/writing/reply', { replyId: someReply })).status).toBe(403);
+  });
 });
 
 describe('DELETE /workspaces/current/members/:id and /invites/:id', () => {
@@ -138,7 +183,7 @@ describe('DELETE /workspaces/current/members/:id and /invites/:id', () => {
         select: { action: true },
       })
     ).map((entry) => entry.action);
-    expect(actions).toEqual(expect.arrayContaining(['member.added', 'member.invited', 'member.removed']));
+    expect(actions).toEqual(expect.arrayContaining(['member.invited', 'member.removed']));
   });
 
   it('withdraws an invite so the link no longer joins the workspace', async () => {

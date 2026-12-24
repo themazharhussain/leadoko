@@ -4,14 +4,14 @@ import { CurrentViewer, CurrentWorkspace, RequestId, type Viewer } from '../auth
 import { ApiErrors, ApiQueryFrom, apiSchema } from '../http/api-docs.js';
 import { pageReply } from '../http/paging.js';
 import { idParam, parseBody } from '../http/parse-body.js';
-import { WorkspaceGuard } from '../workspaces/workspace.guard.js';
+import { RequireRole, WorkspaceGuard } from '../workspaces/workspace.guard.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import { RepliesService } from './replies.service.js';
 import { ReplyAnswerService } from './reply-answer.service.js';
 import { answerBodySchema, replyListQuery, replySummarySchema, replyViewSchema } from './reply-dto.js';
 
-// docs/replies.md. Anyone in the workspace sees and answers replies: handing a reply to a person is the whole point,
-// and every member is such a person. Every id is loaded with the caller's workspace.
+// docs/replies.md. Every member reads replies; owners and admins answer them or mark them handled. Every id is loaded
+// with the caller's workspace.
 
 @ApiTags('Replies')
 @ApiCookieAuth()
@@ -43,9 +43,10 @@ export class RepliesController {
   }
 
   @Post(':id/handled')
+  @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiOperation({ summary: 'Mark a reply dealt with outside Leadoko' })
-  @ApiErrors(401, 404)
+  @ApiErrors(401, 403, 404)
   async handled(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
@@ -56,10 +57,11 @@ export class RepliesController {
   }
 
   @Post(':id/answer')
+  @RequireRole('owner', 'admin')
   @HttpCode(204)
   @ApiOperation({ summary: 'Answer the person from the inbox their reply arrived in, in the same thread' })
   @ApiBody({ schema: apiSchema(answerBodySchema) })
-  @ApiErrors(400, 401, 404, 409, 429)
+  @ApiErrors(400, 401, 403, 404, 409, 429)
   async answer(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,

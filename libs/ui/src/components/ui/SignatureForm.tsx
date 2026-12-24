@@ -9,7 +9,7 @@ import SegmentedControl from './SegmentedControl';
 import TextArea from './TextArea';
 
 /** The same placeholders the server fills in for each email account when it saves. */
-export const SIGNATURE_INSERTS: readonly EditorInsert[] = [
+const SIGNATURE_INSERTS: readonly EditorInsert[] = [
   { label: 'First name', text: '{{sender.firstName}}' },
   { label: 'Last name', text: '{{sender.lastName}}' },
   { label: 'Full name', text: '{{sender.fullName}}' },

@@ -102,10 +102,39 @@ describe('loadConfig', () => {
 
   it('loosens mail host checks for the local sandbox only, never in production', () => {
     const sandbox = { ...validEnv, MAIL_ALLOW_PRIVATE_HOSTS: 'true', MAIL_TLS_INSECURE: 'true' };
-    const production = { ...sandbox, APP_ENV: 'production', SYSTEM_EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k' };
+    const production = {
+      ...sandbox,
+      APP_ENV: 'production',
+      SYSTEM_EMAIL_PROVIDER: 'resend',
+      RESEND_API_KEY: 'k',
+      CORS_ORIGINS: 'https://www.example.com',
+    };
 
     expect(mailHostRulesFrom(loadConfig(validEnv))).toEqual({ allowPrivateHosts: false, checkCertificates: true });
     expect(mailHostRulesFrom(loadConfig(sandbox))).toEqual({ allowPrivateHosts: true, checkCertificates: false });
     expect(mailHostRulesFrom(loadConfig(production))).toEqual({ allowPrivateHosts: false, checkCertificates: true });
+  });
+});
+
+describe('secrets and origins', () => {
+  it('refuses one value used for both the sign-in secret and the link signing secret', () => {
+    const env = { ...validEnv, LINK_SIGNING_SECRET: validEnv.BETTER_AUTH_SECRET };
+
+    expect(() => loadConfig(env)).toThrow(/LINK_SIGNING_SECRET/);
+  });
+
+  it('refuses a wildcard origin and an empty entry', () => {
+    expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
+    expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: 'https://*.example.com' })).toThrow(/CORS_ORIGINS/);
+    expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: 'http://localhost:3000,,' })).toThrow(/CORS_ORIGINS/);
+    expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: '' })).toThrow(/CORS_ORIGINS/);
+  });
+
+  it('allows http origins only on a laptop', () => {
+    const plain = { ...validEnv, CORS_ORIGINS: 'http://app.example.com' };
+
+    expect(() => loadConfig(plain)).not.toThrow();
+    expect(() => loadConfig({ ...plain, APP_ENV: 'dev' })).toThrow(/https/);
+    expect(() => loadConfig({ ...plain, CORS_ORIGINS: 'https://app.example.com', APP_ENV: 'dev' })).not.toThrow();
   });
 });

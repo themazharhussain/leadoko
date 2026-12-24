@@ -103,7 +103,7 @@ export default function PlanStep({ plan, onChange, refine, onBack, onNext }: Pla
           statusId={`${id}refineStatus`}
           value={words}
           onValueChange={setWords}
-          placeholder="For example: call it Dorset salons, and make the email shorter"
+          placeholder="For example: call it Toronto salons, and make the email shorter"
         />
         <div>
           <Button

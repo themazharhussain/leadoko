@@ -11,7 +11,7 @@ import RepliesMini from './RepliesMini';
 export default function FeatureBento() {
   return (
     // biome-ignore lint/correctness/useUniqueElementIds: page anchor, linked from ROUTES.features.
-    <PageSection id="features" className="pt-8">
+    <PageSection id="features">
       <SectionHeader
         eyebrow="Features"
         title={
@@ -21,7 +21,7 @@ export default function FeatureBento() {
         }
         intro="From finding the right person to reading the replies, Leadoko handles the work in between."
       />
-      <RevealGroup stagger={0.1} className="grid gap-5 min-[860px]:grid-cols-6">
+      <RevealGroup stagger={0.1} className="grid gap-4 min-[860px]:grid-cols-6">
         <RevealItem className="min-[860px]:col-span-4">
           <BentoCard
             title="Finds the right people, verifies every email"

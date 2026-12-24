@@ -172,8 +172,3 @@ export const campaignViewSchema = z.object({
   updatedAt: z.string(),
 });
 export type CampaignView = z.infer<typeof campaignViewSchema>;
-
-/** The default sequence a new campaign starts with: an intro and the three follow-ups on day 3, 5 and 7. */
-export function defaultStepOffsets(): number[] {
-  return [0, ...FOLLOW_UP_OFFSET_DAYS];
-}

@@ -37,7 +37,7 @@ export default function ReconnectPanel({ mailbox, onDone }: { mailbox: Mailbox; 
   };
 
   return (
-    <div className="grid gap-3 rounded-xl bg-warn-soft px-5 py-4 text-warn">
+    <div className="grid gap-3 rounded-xl bg-warn-soft px-5 py-4 text-warn-ink">
       <b>We can’t get into this email account any more. The password was probably changed.</b>
       {microsoft ? (
         <>

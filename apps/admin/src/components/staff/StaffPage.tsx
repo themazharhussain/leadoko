@@ -8,6 +8,7 @@ import Field from '@leadoko/ui/components/ui/Field';
 import Input from '@leadoko/ui/components/ui/Input';
 import ListSkeleton from '@leadoko/ui/components/ui/ListSkeleton';
 import Panel from '@leadoko/ui/components/ui/Panel';
+import QueryState from '@leadoko/ui/components/ui/QueryState';
 import { useAction } from '@leadoko/ui/hooks/useAction';
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useId, useState } from 'react';
@@ -20,7 +21,7 @@ import AdminPageHead from '@/components/layout/AdminPageHead';
 
 /** The super admins: who they are, add one by email, or take the role back. Every change is in the audit log. */
 export default function StaffPage() {
-  const { data: staff } = useQuery({ queryKey: adminKeys.staff(), queryFn: listStaff });
+  const query = useQuery({ queryKey: adminKeys.staff(), queryFn: listStaff });
   const { data: me } = useMe();
   const [removing, setRemoving] = useState<StaffMember | null>(null);
 
@@ -46,21 +47,21 @@ export default function StaffPage() {
           They lose admin and are signed out straight away. Their own account and workspace stay.
         </ConfirmPanel>
       ) : null}
-      {staff ? (
-        <Panel className="overflow-hidden">
-          <ul className="m-0 grid list-none p-0">
-            {staff.map((member) => (
-              <StaffRow
-                key={member.userId}
-                member={member}
-                onRemove={member.userId === me?.user.userId ? undefined : () => setRemoving(member)}
-              />
-            ))}
-          </ul>
-        </Panel>
-      ) : (
-        <ListSkeleton />
-      )}
+      <QueryState query={query} loading={<ListSkeleton />} failure="We couldn’t load the super admins">
+        {(staff) => (
+          <Panel className="overflow-hidden">
+            <ul className="m-0 grid list-none p-0">
+              {staff.map((member) => (
+                <StaffRow
+                  key={member.userId}
+                  member={member}
+                  onRemove={member.userId === me?.user.userId ? undefined : () => setRemoving(member)}
+                />
+              ))}
+            </ul>
+          </Panel>
+        )}
+      </QueryState>
       <InviteForm />
     </>
   );

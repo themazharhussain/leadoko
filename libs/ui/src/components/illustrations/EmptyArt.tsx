@@ -23,11 +23,10 @@ const ACCENT = 'fill-brand';
 const ART: Record<EmptyArtName, ReactNode> = {
   campaigns: (
     <>
-      <path d="M80 18 104 50 80 82 56 50Z" className={SHAPE} />
-      <path d="M80 18 80 82M56 50h48" className={LINE} />
-      <path d="M80 18 104 50H80Z" className={ACCENT} />
-      <path d="M80 82c-6 8 6 12 0 20s6 10 2 14" className={LINE} />
-      <path d="m74 92 6 2-4 4ZM82 104l6-1-2 5Z" className={ACCENT} />
+      <path d="M44 58 112 30 94 94 76 72Z" className={SHAPE} />
+      <path d="M112 30 76 72 72 92 84 78" className={LINE} />
+      <path d="M112 30 76 72 44 58Z" className={ACCENT} />
+      <path d="M40 84c8-2 14-6 18-12M34 98c10-2 18-8 24-16" className={LINE} />
     </>
   ),
   people: (

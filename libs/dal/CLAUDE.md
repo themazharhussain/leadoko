@@ -44,32 +44,9 @@ Every model with a `workspaceId` (list in `src/tenancy.ts`) refuses a query whos
 - To clear a nullable jsonb column write `Prisma.DbNull`. Filter "is set" with `NOT: { col: { equals: Prisma.AnyNull } }`
   and "is empty" with `{ col: { equals: Prisma.AnyNull } }`. One key: `{ col: { path: ['key'], equals: value } }`.
 - A mailbox's `secretSealed` is omitted from every query unless it asks: `omit: { secretSealed: false }`.
-- A mailbox's lease is two columns, `leaseNode` and `leaseUntil` (MongoDB had `lease: { node, until }`).
+- A mailbox's lease is two columns, `leaseNode` and `leaseUntil`.
 - `String[]` columns (`blocklists`, `mailboxIds`, `references`, `openingLines`) take `{ push: value }`, `{ has: value }`,
   `{ hasSome: [...] }`.
-
-## MongoDB to Prisma
-
-| MongoDB                                                               | Prisma                                                                       |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `_id`, `String(doc._id)`, `a.equals(b)`                               | `id`, `row.id`, `a === b`                                                    |
-| `find(filter).sort().limit().lean()`                                  | `findMany({ where, orderBy, take })`                                         |
-| `findOne`, `findById`                                                 | `findFirst({ where })`, `findUnique` on shared models                        |
-| `countDocuments`, `exists`                                            | `count`, `findFirst({ select: { id: true } }) !== null`                      |
-| `$in`, `$nin`, `$ne`, `$gt`...                                        | `in`, `notIn`, `not`, `gt`...; `$or` is `OR: [...]`                          |
-| `{ field: { $exists: false } }` (top-level)                           | `{ field: null }`                                                            |
-| `$set`, `$unset`                                                      | `data: { field: value }`, `data: { field: null }` (`Prisma.DbNull` for json) |
-| `$inc`                                                                | `{ field: { increment: n } }`                                                |
-| `updateOne(filter, update)` + `matchedCount`                          | `updateMany({ where, data })` + `count`                                      |
-| `findOneAndUpdate(..., { returnDocument: 'after' })` with a condition | `updateManyAndReturn({ where, data })` then `[0]`                            |
-| `findOneAndUpdate` returning the old document                         | read with `findFirst`, then `updateMany` with the same condition             |
-| upsert with `$setOnInsert`                                            | `upsert({ where, create, update: {} })`; a race may still throw P2002        |
-| `insertMany(..., { ordered: false })` skipping duplicates             | `createMany({ data, skipDuplicates: true })`                                 |
-| error code 11000                                                      | `isUniqueViolation(error)` (P2002) from `@leadoko/dal/db`                    |
-| `distinct`                                                            | `findMany({ distinct: ['field'], select: { field: true } })`                 |
-| `aggregate([$match, $group])`                                         | `groupBy({ by, where, _count, _sum })`, or `$queryRaw` for anything more     |
-| regex search                                                          | `containsText(text)` / `startsWithText(text)` from `http/paging.ts`          |
-| TTL index                                                             | the worker's cleanup job deletes expired rows                                |
 
 `$queryRaw` is a tagged template, so values are parameters, never pasted into the SQL. Table names are the `@@map`
 names (`"mailboxes"`); column names are the camelCase field names, quoted (`"workspaceId"`); compare a uuid column with

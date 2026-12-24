@@ -9,14 +9,14 @@ export const metadata: Metadata = { title: 'Page not found', robots: { index: fa
 
 export default function NotFound() {
   return (
-    <main data-mode="dark" className="grid min-h-dvh place-items-center bg-hero px-4 py-16 text-center text-ink">
+    <main className="grid min-h-dvh place-items-center bg-hero px-4 py-16 text-center text-ink">
       <div className="grid justify-items-center gap-5">
-        <LogoMark className="size-14" />
-        <h1 className="font-normal font-serif-display text-[clamp(40px,6vw,72px)] leading-none">
-          Page not <em className="italic">found.</em>
+        <LogoMark className="size-12" />
+        <h1 className="font-display text-[clamp(36px,5.4vw,60px)] leading-none">
+          Page not <span className="text-brand-strong">found.</span>
         </h1>
         <p className="text-muted">The page you’re looking for doesn’t exist or has moved.</p>
-        <ButtonLink variant="light" href={ROUTES.home}>
+        <ButtonLink variant="primary" href={ROUTES.home}>
           Back to Leadoko
         </ButtonLink>
       </div>

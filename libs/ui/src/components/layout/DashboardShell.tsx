@@ -6,12 +6,15 @@ import Brand from '../ui/Brand';
 import Button from '../ui/Button';
 import ModeToggle from '../ui/ModeToggle';
 import SidebarAccount from './SidebarAccount';
+import TopBarCrumbs from './TopBarCrumbs';
 
 type DashboardShellProps = {
   /** Where the logo goes: the dashboard's first page. */
   home: string;
   /** Beside the logo, e.g. a "Staff" tag. */
   brandTag?: ReactNode;
+  /** Under the logo: a `WorkspaceSwitcher` saying where you are. */
+  switcher?: ReactNode;
   /** Names the sidebar for screen readers. */
   label: string;
   /** The sidebar's links. Gets `closeMenu` so following a link closes the phone menu. */
@@ -33,6 +36,7 @@ type DashboardShellProps = {
 export default function DashboardShell({
   home,
   brandTag,
+  switcher,
   label,
   nav,
   account,
@@ -50,10 +54,10 @@ export default function DashboardShell({
     <div
       data-dashboard
       className={cn(
-        'min-h-dvh bg-canvas text-[15px] leading-[1.55]',
+        'min-h-dvh bg-canvas text-sm leading-[1.5]',
         banner ? '[--banner:44px] pt-[var(--banner)]' : '[--banner:0px]',
         // Where sticky table headers stop: under the banner and the top bar.
-        'min-[761px]:[--sticky-top:calc(var(--banner)+56px)]',
+        'min-[761px]:[--sticky-top:calc(var(--banner)+48px)]',
         tabs
           ? 'max-[760px]:[--sticky-top:calc(var(--banner)+112px)]'
           : 'max-[760px]:[--sticky-top:calc(var(--banner)+60px)]'
@@ -61,7 +65,7 @@ export default function DashboardShell({
     >
       {banner ? <div className="fixed inset-x-0 top-0 z-50 h-[var(--banner)]">{banner}</div> : null}
 
-      <div className="min-[761px]:grid min-[761px]:grid-cols-[256px_minmax(0,1fr)]">
+      <div className="min-[761px]:grid min-[761px]:grid-cols-[232px_minmax(0,1fr)]">
         {menuOpen && !tabs ? (
           <button
             type="button"
@@ -74,17 +78,17 @@ export default function DashboardShell({
         <aside
           aria-label={label}
           className={cn(
-            'flex flex-col gap-6 border-line bg-side px-3.5 pt-[18px] pb-[calc(14px+env(safe-area-inset-bottom))]',
+            'flex flex-col gap-5 border-line bg-side px-3 pt-3.5 pb-[calc(12px+env(safe-area-inset-bottom))]',
             'min-[761px]:sticky min-[761px]:top-[var(--banner)] min-[761px]:h-[calc(100dvh-var(--banner))] min-[761px]:overflow-y-auto min-[761px]:border-r',
             tabs
               ? 'max-[760px]:sticky max-[760px]:top-[var(--banner)] max-[760px]:z-20 max-[760px]:gap-3 max-[760px]:border-b max-[760px]:px-4 max-[760px]:py-3'
               : cn(
-                  'max-[760px]:fixed max-[760px]:top-[var(--banner)] max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-[45] max-[760px]:w-[min(280px,86vw)] max-[760px]:overflow-y-auto max-[760px]:border-r max-[760px]:transition-transform',
+                  'max-[760px]:fixed max-[760px]:top-[var(--banner)] max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:z-[45] max-[760px]:w-[min(260px,86vw)] max-[760px]:overflow-y-auto max-[760px]:border-r max-[760px]:transition-transform',
                   menuOpen ? 'max-[760px]:shadow-lift' : 'max-[760px]:-translate-x-[102%]'
                 )
           )}
         >
-          <div className="flex min-h-9 items-center justify-between gap-2.5 px-1.5 max-[760px]:px-0">
+          <div className="flex min-h-8 items-center justify-between gap-2.5 px-1.5 max-[760px]:px-0">
             <span className="inline-flex items-center gap-2.5">
               <Brand href={home} size="sm" />
               {brandTag}
@@ -95,6 +99,7 @@ export default function DashboardShell({
               </span>
             ) : null}
           </div>
+          {switcher ? <div className={cn(tabs && 'max-[760px]:hidden')}>{switcher}</div> : null}
           {nav(closeMenu)}
           <div className={cn('mt-auto', tabs && 'max-[760px]:hidden')}>
             <SidebarAccount name={account.name} detail={account.detail} links={footerLinks} />
@@ -104,7 +109,7 @@ export default function DashboardShell({
         <div className="min-w-0">
           <div
             className={cn(
-              'sticky top-[var(--banner)] z-20 flex min-h-[60px] items-center gap-3 border-line border-b bg-canvas/85 px-4 backdrop-blur min-[761px]:min-h-14 min-[761px]:justify-end min-[761px]:px-8',
+              'sticky top-[var(--banner)] z-20 flex min-h-12 items-center gap-3 border-line border-b bg-canvas/85 px-4 backdrop-blur min-[761px]:px-8',
               tabs && 'max-[760px]:hidden'
             )}
           >
@@ -122,14 +127,15 @@ export default function DashboardShell({
                 <Brand href={home} size="sm" className="min-[761px]:hidden" />
               </>
             )}
+            <TopBarCrumbs />
             <span className="max-[760px]:ml-auto">
               <ModeToggle />
             </span>
           </div>
           <main
             className={cn(
-              'mx-auto grid min-w-0 content-start gap-6 px-8 pt-8 pb-[120px] max-[760px]:px-4 max-[760px]:pt-6',
-              width === 'narrow' ? 'max-w-[1040px]' : 'max-w-[1600px]'
+              'grid w-full min-w-0 content-start gap-5 px-8 pt-6 pb-[120px] max-[760px]:px-4 max-[760px]:pt-5',
+              width === 'narrow' ? 'max-w-[1280px]' : 'max-w-[1600px]'
             )}
           >
             {children}

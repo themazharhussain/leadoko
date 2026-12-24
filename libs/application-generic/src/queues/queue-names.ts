@@ -35,7 +35,7 @@ export const QUEUES = {
   SYSTEM_EMAIL: 'system.email',
   // One Stripe webhook event, acted on once by the worker (libs/application-generic/src/billing/billing-events.service.ts).
   BILLING_EVENT: 'billing.event',
-  // Deletes rows whose time is up (libs/application-generic/src/cleanup), as MongoDB's TTL indexes used to.
+  // Deletes rows whose time is up (libs/application-generic/src/cleanup).
   DB_CLEANUP: 'db.cleanup',
 } as const;
 

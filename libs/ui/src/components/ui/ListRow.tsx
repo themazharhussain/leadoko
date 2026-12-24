@@ -36,8 +36,3 @@ export default function ListRow({ title, detail, aside, onOpen, label }: ListRow
     </button>
   );
 }
-
-/** The card the rows sit in. */
-export function RowList({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-xl border border-line bg-panel">{children}</div>;
-}

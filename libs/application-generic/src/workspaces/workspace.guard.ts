@@ -12,6 +12,8 @@ import { type ActiveWorkspace, WorkspacesService } from './workspaces.service.js
 export const WORKSPACE_HEADER = 'x-workspace-id';
 const REQUIRED_ROLES = 'leadoko:requiredRoles';
 const READ_METHODS = new Set(['GET', 'HEAD']);
+// A download takes customer data out of the platform, so staff reads of it are recorded like a change (export.csv).
+const EXPORT_ROUTE = /\/export(\.[a-z]+)?$/;
 
 /** Limits a route to members with one of these roles. Only takes effect together with WorkspaceGuard. */
 export const RequireRole = (...roles: MemberRole[]) => SetMetadata(REQUIRED_ROLES, roles);
@@ -70,7 +72,7 @@ export class WorkspaceGuard implements CanActivate {
 
     request.support = { supportSessionId: support.id };
     // Recorded before the change runs, so an attempt that fails halfway is still on record. Never the body.
-    if (!READ_METHODS.has(request.method)) {
+    if (!READ_METHODS.has(request.method) || EXPORT_ROUTE.test(request.routeOptions.url ?? '')) {
       await this.audit.record({
         workspaceId,
         userId: viewer.userId,

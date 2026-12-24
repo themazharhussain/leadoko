@@ -6,6 +6,17 @@ packages:
 # @nestjs/swagger declares an older TypeScript peer; it works with the version the workspace uses.
 overrides:
   "@nestjs/swagger>typescript": "7.0.2"
+  # Transitive packages pinned to a patched release, each only where the installed one is older than the fix.
+  "effect@<3.22.1": "3.22.6"
+  "mysql2@<3.25.0": "3.27.0"
+  "semver@>=7.0.0 <7.8.6": "7.8.6"
+  "glob@>=13.0.5 <14.0.6": "15.0.10"
+  "minimatch@>=7.0.0 <11.0.8": "11.0.22"
+  "axios@<1.22.0": "1.23.0"
+  "follow-redirects@<1.16.2": "1.16.3"
+  "brace-expansion@>=4.0.0 <5.0.12": "5.1.6"
+  "smol-toml@<1.9.0": "1.9.1"
+  "es-toolkit@<1.53.1": "1.54.0"
 
 # Only these packages may run install scripts.
 allowBuilds:
@@ -16,3 +27,13 @@ allowBuilds:
   prisma: true
   prisma-json-types-generator: false
   "@scarf/scarf": false
+
+minimumReleaseAgeExclude:
+  - "@better-auth/core@1.7.32"
+  - "@better-auth/drizzle-adapter@1.7.32"
+  - "@better-auth/kysely-adapter@1.7.32"
+  - "@better-auth/memory-adapter@1.7.32"
+  - "@better-auth/mongo-adapter@1.7.32"
+  - "@better-auth/prisma-adapter@1.7.32"
+  - "@better-auth/telemetry@1.7.32"
+  - better-auth@1.7.32

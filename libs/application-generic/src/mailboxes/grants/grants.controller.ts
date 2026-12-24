@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiOkResponse, ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { CurrentViewer, CurrentWorkspace, RequestId, type Viewer } from '../../auth/request-context.js';
 import type { AppConfig } from '../../config/config.js';
@@ -11,6 +11,7 @@ import { pageQuerySchema, pageReply, searchParam } from '../../http/paging.js';
 import { idParam, parseBody } from '../../http/parse-body.js';
 import { RequireRole, WorkspaceGuard } from '../../workspaces/workspace.guard.js';
 import type { ActiveWorkspace } from '../../workspaces/workspaces.service.js';
+import { ConnectLimiter } from '../connect-limiter.js';
 import { googleSignIn, microsoftApp } from '../connect-methods.js';
 import { adminSignInUrl, newNonce } from '../google/google-admin-signin.js';
 import { MAX_IMPORT_ROWS } from '../imports/mailbox-import.schema.js';
@@ -61,6 +62,7 @@ export class GrantsController {
   constructor(
     private readonly grants: GrantsService,
     private readonly states: OAuthStateStore,
+    private readonly limiter: ConnectLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
 
@@ -169,14 +171,16 @@ export class GrantsController {
   @Post(':id/mailboxes')
   @ApiOperation({ summary: 'Connect picked staff inboxes (up to 50); each is tested' })
   @ApiBody({ schema: apiSchema(pickBody) })
-  @ApiErrors(400, 401, 403, 404)
-  connect(
+  @ApiErrors(400, 401, 403, 404, 429)
+  async connect(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Param('id') id: string,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countConnect(workspace.id, request.ip);
     const { addresses } = parseBody(pickBody, body);
     return this.grants.connectUsers(workspace, viewer.userId, idParam(id), addresses, requestId);
   }

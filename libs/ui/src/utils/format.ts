@@ -14,11 +14,6 @@ export function formatPrice(symbol: string, amount: number): string {
   return `${symbol}${formatNumber(amount)}`;
 }
 
-/** "$99.00". Used where a bill-style amount is expected. */
-export function formatPriceExact(symbol: string, amount: number): string {
-  return `${symbol}${amount.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
 /** Price per single unit in minor units: "9.9¢", "12¢". */
 export function formatPerUnit(total: number, units: number, minorUnit: string): string {
   const minor = (total / units) * 100;
@@ -57,11 +52,6 @@ export function formatShortDate(iso: string): string {
 /** "Oct 14, 9:42 AM" from an ISO date-time string. */
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-}
-
-/** "9:42 AM" from an ISO date-time string. */
-export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
 }
 
 /** A rate already in percent: 2.4 → "2.4%", 0.125 → "0.13%". */

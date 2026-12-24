@@ -1,5 +1,7 @@
 'use client';
 
+import FacetedFilter from '@leadoko/ui/components/ui/FacetedFilter';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import Notice from '@leadoko/ui/components/ui/Notice';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
@@ -36,11 +38,23 @@ const COLUMNS: Column<Domain>[] = [
   },
 ];
 
+const CHECK_OPTIONS = [
+  { value: 'failing', label: 'Needs a change', attention: true },
+  { value: 'passing', label: 'All good' },
+];
+
 /** The website addresses behind the email accounts, and whether email providers will trust them. */
 export default function DomainsPage() {
   const [open, setOpen] = useState<Domain | null>(null);
   const failing = usePeekCount(workspaceKeys.domains(), listDomains, { status: 'failing' });
-  const list = usePagedList({ queryKey: workspaceKeys.domains(), fetchPage: listDomains });
+  const [status, setStatus] = useState('');
+  const [search, setSearch] = useState('');
+  const list = usePagedList({
+    queryKey: workspaceKeys.domains(),
+    fetchPage: listDomains,
+    filters: { status: status || undefined },
+    search,
+  });
 
   return (
     <>
@@ -56,18 +70,31 @@ export default function DomainsPage() {
           Without it, more of your emails go to spam.
         </Notice>
       ) : null}
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find a website address' }}
+        active={Boolean(status || search)}
+        onReset={() => {
+          setStatus('');
+          setSearch('');
+        }}
+      >
+        <FacetedFilter title="Checks" options={CHECK_OPTIONS} value={status} onChange={setStatus} />
+      </ListToolbar>
       <PagedTable
         caption="Website addresses"
-        hideHeader
         list={list}
         columns={COLUMNS}
         rowId={(d) => d.id}
         onOpen={setOpen}
-        empty={{
-          title: 'No website addresses yet',
-          text: 'They appear here when you add an email account.',
-          art: 'websites',
-        }}
+        empty={
+          status || search
+            ? { title: 'No website address matches', text: 'Check the spelling, or clear the filter.', art: 'search' }
+            : {
+                title: 'No website addresses yet',
+                text: 'They appear here when you add an email account.',
+                art: 'websites',
+              }
+        }
       />
       {open ? <DomainDrawer domain={open} onClose={() => setOpen(null)} /> : null}
     </>

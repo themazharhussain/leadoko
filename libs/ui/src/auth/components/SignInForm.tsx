@@ -39,7 +39,7 @@ export default function SignInForm() {
   if (sentTo) return <CheckYourEmail email={sentTo} signingIn onChangeEmail={() => setSentTo(null)} />;
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="grid gap-7">
+    <form noValidate onSubmit={handleSubmit} className="grid gap-5">
       <AuthIntro title="Sign in">We’ll email you a link. No password to remember.</AuthIntro>
 
       {/* A failed send shows under the email box, like any other problem with it, so the form keeps its spacing. */}

@@ -21,7 +21,7 @@ type CheckYourEmailProps = {
 /** After the form: the link is on its way, and where to look for it. */
 export default function CheckYourEmail({ email, onChangeEmail, signingIn = false }: CheckYourEmailProps) {
   return (
-    <div className="grid gap-7">
+    <div className="grid gap-5">
       <span aria-hidden className="grid size-14 place-items-center rounded-full bg-hover text-ink">
         <MailIcon className="size-7" />
       </span>

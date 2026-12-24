@@ -1,14 +1,30 @@
 'use client';
 
 import SignOutButton from '@leadoko/ui/auth/components/SignOutButton';
-import { BuildingIcon, GearIcon, HomeIcon, SendIcon } from '@leadoko/ui/components/icons';
+import {
+  BuildingIcon,
+  EyeIcon,
+  GearIcon,
+  GlobeIcon,
+  HomeIcon,
+  type IconProps,
+  KeyIcon,
+  ListIcon,
+  MailIcon,
+  PulseIcon,
+  SendIcon,
+  SparkIcon,
+  ToggleIcon,
+} from '@leadoko/ui/components/icons';
 import DashboardShell from '@leadoko/ui/components/layout/DashboardShell';
+import WorkspaceSwitcher from '@leadoko/ui/components/layout/WorkspaceSwitcher';
+import FooterLink from '@leadoko/ui/components/ui/FooterLink';
 import PageMessage from '@leadoko/ui/components/ui/PageMessage';
 import PageSpinner from '@leadoko/ui/components/ui/PageSpinner';
 import SidebarNav, { NavBadge } from '@leadoko/ui/components/ui/SidebarNav';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { formatNumber } from '@leadoko/ui/utils/format';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useAdminCounts } from '@/hooks/useAdminCounts';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { ADMIN_GROUPS, type AdminGroup, type AdminGroupKey } from './adminGroups';
@@ -29,9 +45,14 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         </span>
       }
       label="Leadoko admin"
+      switcher={
+        <WorkspaceSwitcher name="Leadoko admin" detail="Staff only">
+          <FooterLink href={ROUTES.interested}>Customer dashboard</FooterLink>
+        </WorkspaceSwitcher>
+      }
       width="wide"
       nav={(closeMenu) => <AdminNav onNavigate={closeMenu} />}
-      account={{ name: me.user.name, detail: 'Super admin' }}
+      account={{ name: me.user.name, detail: me.user.email }}
       footerLinks={<SignOutButton />}
     >
       {children}
@@ -39,29 +60,44 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   );
 }
 
-const GROUP_ICONS = { today: HomeIcon, customers: BuildingIcon, sending: SendIcon, system: GearIcon } as const;
+const PAGE_ICONS: Record<string, ComponentType<IconProps>> = {
+  [ROUTES.admin]: HomeIcon,
+  [ROUTES.adminAlerts]: PulseIcon,
+  [ROUTES.adminWorkspaces]: BuildingIcon,
+  [ROUTES.adminCampaigns]: SendIcon,
+  [ROUTES.adminMailboxes]: MailIcon,
+  [ROUTES.adminDomains]: GlobeIcon,
+  [ROUTES.adminJobs]: ListIcon,
+  [ROUTES.adminSwitches]: ToggleIcon,
+  [ROUTES.adminCredits]: SparkIcon,
+  [ROUTES.adminAuditLog]: EyeIcon,
+  [ROUTES.adminSuperAdmins]: KeyIcon,
+};
 
-/** Four places, each opening its first page and staying current on all of its pages. */
+/** One sidebar section per group, one link per page, each with the count of what needs a look. */
 function AdminNav({ onNavigate }: { onNavigate: () => void }) {
   const counts = useAdminCounts();
 
-  const items = (Object.keys(ADMIN_GROUPS) as AdminGroupKey[]).map((key) => {
+  const sections = (Object.keys(ADMIN_GROUPS) as AdminGroupKey[]).map((key) => {
     const group: AdminGroup = ADMIN_GROUPS[key];
-    const [first, ...rest] = group.pages.map((page) => page.href);
-    const count = counts.group(group);
     return {
-      href: first,
-      label: group.label,
-      icon: GROUP_ICONS[key],
-      exact: key === 'today',
-      activeFor: rest,
-      badge: count ? (
-        <NavBadge tone="attention" meaning="need a look">
-          {formatNumber(count)}
-        </NavBadge>
-      ) : undefined,
+      title: group.label,
+      items: group.pages.map((page) => {
+        const count = counts.of(page.count);
+        return {
+          href: page.href,
+          label: page.label,
+          icon: PAGE_ICONS[page.href] ?? GearIcon,
+          exact: page.href === ROUTES.admin,
+          badge: count ? (
+            <NavBadge tone="attention" meaning="need a look">
+              {formatNumber(count)}
+            </NavBadge>
+          ) : undefined,
+        };
+      }),
     };
   });
 
-  return <SidebarNav label="Admin" sections={[{ items }]} onNavigate={onNavigate} />;
+  return <SidebarNav label="Admin" sections={sections} onNavigate={onNavigate} />;
 }

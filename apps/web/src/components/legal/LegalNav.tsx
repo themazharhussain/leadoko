@@ -18,7 +18,7 @@ export default function LegalNav() {
   return (
     <nav
       aria-label="Legal documents"
-      className="flex min-w-0 flex-wrap content-start gap-1.5 text-[15px] md:sticky md:top-28 md:grid md:self-start"
+      className="flex min-w-0 flex-wrap content-start gap-1.5 text-[13px] md:sticky md:top-24 md:grid md:self-start"
     >
       {DOCUMENTS.map((doc) => {
         const current = pathname === doc.href;
@@ -29,9 +29,9 @@ export default function LegalNav() {
             href={doc.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 no-underline md:border-transparent',
+              'inline-flex min-h-8 items-center whitespace-nowrap rounded-md border px-3 no-underline md:border-transparent',
               current
-                ? 'border-transparent bg-brand font-semibold text-white'
+                ? 'border-brand/30 bg-brand-soft font-medium text-ink'
                 : 'border-line text-muted hover:bg-hover hover:text-ink'
             )}
           >

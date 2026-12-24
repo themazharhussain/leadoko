@@ -1,10 +1,8 @@
 'use client';
 
 import PageTitle from '@leadoko/ui/components/ui/PageTitle';
-import Tabs from '@leadoko/ui/components/ui/Tabs';
-import { formatNumber } from '@leadoko/ui/utils/format';
-import type { ReactNode } from 'react';
-import { useAdminCounts } from '@/hooks/useAdminCounts';
+import { usePathname } from 'next/navigation';
+import { type ReactNode, Suspense } from 'react';
 import { ADMIN_GROUPS, type AdminGroup, type AdminGroupKey } from './adminGroups';
 
 type AdminPageHeadProps = {
@@ -13,28 +11,19 @@ type AdminPageHeadProps = {
   children: ReactNode;
 };
 
-/** The group's name as the title, one sentence, then the group's pages as tabs. */
+/** The current page's name as the title, then one sentence. The sidebar lists every page, so no tabs here. */
 export default function AdminPageHead({ group, children }: AdminPageHeadProps) {
-  const counts = useAdminCounts();
-  const { label, pages }: AdminGroup = ADMIN_GROUPS[group];
-
   return (
-    <>
-      <PageTitle title={label}>{children}</PageTitle>
-      {pages.length > 1 ? (
-        <Tabs
-          label={label}
-          items={pages.map((page) => {
-            const count = counts.of(page.count);
-            return {
-              href: page.href,
-              label: page.label,
-              count: count ? formatNumber(count) : undefined,
-              attention: true,
-            };
-          })}
-        />
-      ) : null}
-    </>
+    <Suspense fallback={<PageTitle title={ADMIN_GROUPS[group].label}>{children}</PageTitle>}>
+      <Head group={group}>{children}</Head>
+    </Suspense>
   );
+}
+
+function Head({ group, children }: AdminPageHeadProps) {
+  const pathname = usePathname();
+  const { label, pages }: AdminGroup = ADMIN_GROUPS[group];
+  const current = pages.find((page) => pathname === page.href || pathname.startsWith(`${page.href}/`));
+
+  return <PageTitle title={current?.label ?? label}>{children}</PageTitle>;
 }

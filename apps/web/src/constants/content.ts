@@ -15,14 +15,6 @@ export const LIMITS = {
   sendingHours: 10,
 } as const;
 
-export const EXAMPLE_PROMPTS = [
-  'Independent gyms in Denver',
-  'Dental clinics in Phoenix',
-  'Heads of HR at law firms in Chicago',
-] as const;
-
-export const DEFAULT_PROMPT = 'Every vegan café in Austin';
-
 export const STEPS = [
   {
     title: 'Connect your inboxes',
@@ -76,21 +68,6 @@ export const FAQS = [
     answer:
       'Yes. Upload a CSV from Excel, Google Sheets or your CRM and add the contacts to any campaign. You can export your contacts any time too.',
   },
-] as const;
-
-/** Fake "people found" for the preview. Clearly labelled as an example on screen. */
-export const PREVIEW_PEOPLE = [
-  { name: 'Sam Hollis', role: 'Owner' },
-  { name: 'Priya Shah', role: 'Owner' },
-  { name: 'Tom Reeves', role: 'General Manager' },
-  { name: 'Ella Moore', role: 'Founder' },
-  { name: 'Marcus Bell', role: 'Operations Manager' },
-] as const;
-
-export const PREVIEW_REPLIES = [
-  'Thanks for getting in touch. This sounds like something we’d be up for. Are you free for a call next week?',
-  'Good timing, we were just talking about this. Can you send over some more details?',
-  'Happy to chat. What does it cost and how quickly could we start?',
 ] as const;
 
 /** Example leads that tick over to "Verified" in the feature cards. */

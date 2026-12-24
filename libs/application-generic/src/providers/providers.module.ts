@@ -7,7 +7,13 @@ import { HTTP_FETCH, realFetch } from './http-fetch.js';
 import { HunterClient } from './hunter/hunter.client.js';
 import { MillionVerifierClient } from './millionverifier/millionverifier.client.js';
 import { PaidCallGate } from './paid-call-gate.js';
-import { RESOLVE_HOST, resolveHost, WebsiteCheckService } from './website/website-check.service.js';
+import {
+  PIN_CONNECTION,
+  pinConnection,
+  RESOLVE_HOST,
+  resolveHost,
+  WebsiteCheckService,
+} from './website/website-check.service.js';
 
 /**
  * The paid providers lead finding uses (CLAUDE.md, Paid Providers): Hunter, MillionVerifier and Claude, each behind
@@ -27,6 +33,7 @@ import { RESOLVE_HOST, resolveHost, WebsiteCheckService } from './website/websit
     MillionVerifierClient,
     LeadAiService,
     { provide: RESOLVE_HOST, useValue: resolveHost },
+    { provide: PIN_CONNECTION, useValue: pinConnection },
     WebsiteCheckService,
   ],
   exports: [PaidCallGate, HunterClient, MillionVerifierClient, LeadAiService, WebsiteCheckService],

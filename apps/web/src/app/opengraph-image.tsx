@@ -13,17 +13,17 @@ export const alt = `${SITE.name}: ${SITE.homeTitle}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const INK = '#edebfa';
-const MUTED = '#b9b4dc';
-const NIGHT = '#0d0a26';
-const NIGHT_MID = '#24145f';
+const INK = '#fafafa';
+const MUTED = '#a1a1aa';
+const NIGHT = '#09090b';
+const LINE = '#27272a';
 const BRAND = '#5b3df5';
-const ACCENT = '#c9b8ff';
+const ACCENT = '#b3a5ff';
 
 const fontFile = (name: string) => readFile(join(process.cwd(), 'src/app/_og', name));
 
 export default async function OpenGraphImage() {
-  const [display, body] = await Promise.all([fontFile('fraunces-500.ttf'), fontFile('geist-400.ttf')]);
+  const body = await fontFile('geist-400.ttf');
 
   return new ImageResponse(
     <div
@@ -34,7 +34,8 @@ export default async function OpenGraphImage() {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '72px 80px',
-        background: `radial-gradient(900px 500px at 90% 110%, ${BRAND}, transparent), linear-gradient(180deg, ${NIGHT} 0%, ${NIGHT_MID} 100%)`,
+        background: `radial-gradient(800px 420px at 50% -10%, rgba(91, 61, 245, 0.45), transparent), ${NIGHT}`,
+        border: `1px solid ${LINE}`,
         color: INK,
         fontFamily: 'Geist',
       }}
@@ -52,7 +53,13 @@ export default async function OpenGraphImage() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div
-          style={{ display: 'flex', flexDirection: 'column', fontSize: 80, fontFamily: 'Fraunces', lineHeight: 1.04 }}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            fontSize: 84,
+            letterSpacing: '-0.045em',
+            lineHeight: 1.02,
+          }}
         >
           <span>Say who you want to reach.</span>
           <span style={{ color: ACCENT }}>Leadoko does the rest.</span>
@@ -65,10 +72,7 @@ export default async function OpenGraphImage() {
     </div>,
     {
       ...size,
-      fonts: [
-        { name: 'Fraunces', data: display, weight: 500, style: 'normal' },
-        { name: 'Geist', data: body, weight: 400, style: 'normal' },
-      ],
+      fonts: [{ name: 'Geist', data: body, weight: 400, style: 'normal' }],
     }
   );
 }

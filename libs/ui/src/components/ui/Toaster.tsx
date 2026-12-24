@@ -2,42 +2,58 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { cn } from '../../utils/cn';
-import { getCurrentToast, subscribeToToasts } from '../../utils/toast';
+import { dismissToast, getServerToasts, getToasts, subscribeToToasts, type ToastTone } from '../../utils/toast';
+import { CloseIcon } from '../icons';
 
-/** Renders the current toast. Mounted once in the root layout; call `showToast` to use it. */
+const TONES: Record<ToastTone, string> = {
+  info: 'border-line bg-raised text-ink',
+  success: 'border-ok/30 bg-ok-soft text-ok-ink',
+  error: 'border-danger/30 bg-danger-soft text-danger-ink',
+};
+
+/** Renders the toast stack. Mounted once in the root layout; call `showToast` to use it. */
 export default function Toaster() {
-  const toast = useSyncExternalStore(subscribeToToasts, getCurrentToast, () => null);
+  const toasts = useSyncExternalStore(subscribeToToasts, getToasts, getServerToasts);
   const box = useRef<HTMLDivElement>(null);
+  const count = toasts.length;
 
-  // Modals are native <dialog>s in the browser's top layer, above any z-index. The toast is a popover so it joins
-  // that layer, and is shown again for each toast so it lands above whichever modal is open now.
+  // Modals are native <dialog>s in the browser's top layer, above any z-index. The stack is a popover so it joins
+  // that layer, and is shown again for each change so it lands above whichever modal is open now.
   useEffect(() => {
     const element = box.current;
     if (!element?.showPopover) return;
     if (element.matches(':popover-open')) element.hidePopover();
-    if (toast) element.showPopover();
-  }, [toast]);
+    if (count > 0) element.showPopover();
+  }, [count]);
 
   return (
-    // Bottom centre, clear of the phone's home bar; never wider than the screen minus the gutters. The popover's own
-    // browser styles (centred, border, background) are reset so it looks as it did.
+    // Bottom right, clear of the sidebar, the top bar and the phone's home bar; never wider than the screen minus the
+    // gutters. The popover's own browser styles are reset so it is just a column of cards.
     <div
       ref={box}
       popover="manual"
-      aria-live="polite"
-      className="pointer-events-none fixed top-auto right-auto bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 m-0 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 justify-center overflow-visible border-0 bg-transparent p-0 text-center"
+      className="pointer-events-none fixed top-auto right-[max(16px,env(safe-area-inset-right))] bottom-[max(16px,env(safe-area-inset-bottom))] left-auto m-0 flex w-[min(380px,calc(100vw-32px))] flex-col items-stretch gap-2 overflow-visible border-0 bg-transparent p-0"
     >
-      {toast ? (
+      {toasts.map((toast) => (
         <div
           key={toast.id}
+          role={toast.tone === 'error' ? 'alert' : 'status'}
           className={cn(
-            'animate-toast-in rounded-lg bg-ink px-4 py-[11px] text-canvas text-sm shadow-[0_10px_30px_-10px_rgba(0,0,0,0.4)]',
-            toast.tone === 'error' && 'bg-warn'
+            'pointer-events-auto flex animate-toast-in items-start gap-3 rounded-lg border py-2.5 pr-2 pl-4 text-sm shadow-lift',
+            TONES[toast.tone]
           )}
         >
-          {toast.message}
+          <span className="min-w-0 flex-1 py-0.5 [overflow-wrap:anywhere]">{toast.message}</span>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => dismissToast(toast.id)}
+            className="grid size-7 shrink-0 place-items-center rounded-md opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <CloseIcon className="size-4" />
+          </button>
         </div>
-      ) : null}
+      ))}
     </div>
   );
 }

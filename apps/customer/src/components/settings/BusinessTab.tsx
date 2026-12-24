@@ -3,6 +3,7 @@
 import Button from '@leadoko/ui/components/ui/Button';
 import Field from '@leadoko/ui/components/ui/Field';
 import Input from '@leadoko/ui/components/ui/Input';
+import QueryState from '@leadoko/ui/components/ui/QueryState';
 import TextArea from '@leadoko/ui/components/ui/TextArea';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { useAction } from '@leadoko/ui/hooks/useAction';
@@ -17,10 +18,18 @@ import SettingsSkeleton from './SettingsSkeleton';
 
 /** What we say about them when we write for them. */
 export default function BusinessTab() {
-  const { data: business } = useBusiness();
-  if (!business)
-    return <SettingsSkeleton blocks={['h-[68px] w-full', 'h-[150px] w-full', 'h-11 w-72 max-w-full', 'h-10 w-20']} />;
-  return <BusinessForm key={business.name} business={business} />;
+  const query = useBusiness();
+  return (
+    <QueryState
+      query={query}
+      loading={
+        <SettingsSkeleton blocks={['h-[68px] w-full', 'h-[150px] w-full', 'h-11 w-72 max-w-full', 'h-10 w-20']} />
+      }
+      failure="We couldn’t load your business details"
+    >
+      {(business) => <BusinessForm key={business.name} business={business} />}
+    </QueryState>
+  );
 }
 
 function BusinessForm({ business }: { business: Business }) {

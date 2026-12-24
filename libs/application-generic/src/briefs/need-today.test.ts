@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { monthOf } from '../allowance/plans.js';
 import { needToday } from './need-today.js';
 import { verifyOutcome } from './verification-rules.js';
 
@@ -15,10 +14,6 @@ describe('needToday', () => {
     expect(needToday({ readySlots: 0, emailsLeft: 300, searchesToday: 0 })).toBe(0);
     expect(needToday({ readySlots: 10, emailsLeft: 0, searchesToday: 0 })).toBe(0);
     expect(needToday({ readySlots: 10, emailsLeft: 10, searchesToday: 200 })).toBe(0);
-  });
-
-  it('names the billing month of a local day', () => {
-    expect(monthOf('2026-11-03')).toBe('2026-11');
   });
 });
 

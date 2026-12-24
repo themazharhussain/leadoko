@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 const PARTS = [
   ['The kind of business', '“dental practices”, not “businesses”'],
-  ['Where they are', 'a city or area, like Leeds or Dorset'],
+  ['Where they are', 'a city, region or country, like Lagos, Texas or Worldwide'],
   ['Who to email', 'the owner, or the practice manager'],
   ['What you offer', 'eco-friendly packaging, a free trial'],
 ] as const;
@@ -42,10 +42,10 @@ export default function GoodRequestTips() {
             </ul>
             <div className="grid gap-2">
               <p>
-                <b className="text-ok">Good:</b> “Owners of dental practices in Leeds. I sell teeth whitening kits.”
+                <b className="text-ok">Good:</b> “Owners of dental practices in Dallas. I sell teeth whitening kits.”
               </p>
               <p>
-                <b className="text-warn">Too vague:</b> “Everyone in London” or “Small businesses”.
+                <b className="text-warn-ink">Too vague:</b> “Everyone in London” or “Small businesses”.
               </p>
             </div>
           </div>

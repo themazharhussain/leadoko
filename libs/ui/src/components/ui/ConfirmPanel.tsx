@@ -22,7 +22,7 @@ export default function ConfirmPanel({
   onCancel,
 }: ConfirmPanelProps) {
   return (
-    <div className="grid gap-3 rounded-[10px] bg-warn-soft p-4 text-warn">
+    <div className="grid gap-3 rounded-[10px] bg-warn-soft p-4 text-warn-ink">
       <b>{title}</b>
       {children ? <span>{children}</span> : null}
       <div className="flex flex-wrap gap-2">

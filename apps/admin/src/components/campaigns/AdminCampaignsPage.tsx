@@ -1,9 +1,9 @@
 'use client';
 
 import Drawer from '@leadoko/ui/components/ui/Drawer';
+import { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
 import FactList from '@leadoko/ui/components/ui/FactList';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import { formatDateTime, formatNumber, formatRate } from '@leadoko/ui/utils/format';
@@ -37,7 +37,7 @@ const COLUMNS: Column<AdminCampaign>[] = [
     align: 'right',
     cell: (c) =>
       c.bounceRate > BOUNCE_WARN_PERCENT ? (
-        <b className="text-warn">{formatRate(c.bounceRate)}</b>
+        <b className="text-warn-ink">{formatRate(c.bounceRate)}</b>
       ) : (
         formatRate(c.bounceRate)
       ),
@@ -55,7 +55,7 @@ export default function AdminCampaignsPage({ workspaceId }: { workspaceId?: stri
     <AdminList
       group={workspaceId ? undefined : 'customers'}
       intro="Every campaign across every customer, newest first. Bounces above 3% are marked."
-      filters={{ options: withCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }}
+      filters={{ options: withFilterCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }}
       search={{ value: page.search, onChange: page.setSearch, label: 'Find a campaign' }}
     >
       <PagedTable

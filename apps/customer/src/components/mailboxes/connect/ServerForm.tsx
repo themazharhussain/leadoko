@@ -90,7 +90,7 @@ export default function ServerForm({ onDone }: { onDone: () => void }) {
       </Field>
 
       {elsewhere ? (
-        <p className="font-bold text-[15px] text-warn">
+        <p className="font-bold text-[15px] text-danger-ink">
           This is a {elsewhere === 'google' ? 'Google' : 'Microsoft'} email account. Go back and choose{' '}
           {elsewhere === 'google' ? 'Google' : 'Microsoft'} instead.
         </p>

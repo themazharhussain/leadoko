@@ -6,18 +6,18 @@ import { Reveal } from '@/components/motion/Reveal';
 /** One section of the home page, in the page column. */
 export function PageSection({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
   return (
-    <section id={id} className={cn('scroll-mt-4 py-16 min-[860px]:py-24', className)}>
+    <section id={id} className={cn('scroll-mt-4 py-14 min-[860px]:py-20', className)}>
       <Container>{children}</Container>
     </section>
   );
 }
 
-/** A small label, a big serif title (wrap one word in <em> for the italic accent) and an optional intro. */
+/** A mono label, a tight bold title (wrap one word in <em> for the violet accent) and an optional intro. */
 export function SectionHeader({
   eyebrow,
   title,
   intro,
-  center = true,
+  center = false,
 }: {
   eyebrow: string;
   title: ReactNode;
@@ -27,15 +27,15 @@ export function SectionHeader({
   return (
     <Reveal
       className={cn(
-        'mb-12 grid gap-4 min-[860px]:mb-16',
+        'mb-10 grid gap-3 min-[860px]:mb-14',
         center && 'mx-auto max-w-[760px] justify-items-center text-center'
       )}
     >
-      <span className="eyebrow rounded-full bg-brand-soft px-3 py-1.5 text-brand-strong">{eyebrow}</span>
-      <h2 className="font-normal font-serif-display text-[clamp(34px,4.6vw,56px)] leading-[1.06] [&_em]:text-brand [&_em]:italic">
+      <span className="eyebrow text-brand-strong">{eyebrow}</span>
+      <h2 className="max-w-[22ch] font-display text-[clamp(30px,4vw,46px)] leading-[1.08] [&_em]:text-brand-strong [&_em]:not-italic">
         {title}
       </h2>
-      {intro ? <p className="max-w-[56ch] text-lg text-muted">{intro}</p> : null}
+      {intro ? <p className="max-w-[56ch] text-base text-muted">{intro}</p> : null}
     </Reveal>
   );
 }

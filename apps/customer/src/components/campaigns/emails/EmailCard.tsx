@@ -56,11 +56,11 @@ export default function EmailCard({ email, index, version, onShow, children }: E
       ) : null}
       {index === 0 ? (
         <h3 className="font-bold font-heading text-lg">
-          {shown.subject ? plainTags(shown.subject) : <span className="text-warn">No subject yet</span>}
+          {shown.subject ? plainTags(shown.subject) : <span className="text-warn-ink">No subject yet</span>}
         </h3>
       ) : null}
       <p className="line-clamp-3 whitespace-pre-wrap text-muted">
-        {shown.body ? plainTags(shown.body) : <span className="text-warn">Nothing written yet</span>}
+        {shown.body ? plainTags(shown.body) : <span className="text-warn-ink">Nothing written yet</span>}
       </p>
       {several ? (
         <>

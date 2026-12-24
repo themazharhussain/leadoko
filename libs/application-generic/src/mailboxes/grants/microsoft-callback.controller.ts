@@ -1,12 +1,15 @@
 import { Controller, Get, Inject, Logger, Query, Req, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { Redis } from 'ioredis';
 import type { Auth } from '../../auth/auth.js';
 import { AUTH } from '../../auth/auth.tokens.js';
 import { Public } from '../../auth/public.decorator.js';
 import type { AppConfig } from '../../config/config.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import { AppError } from '../../errors/error-codes.js';
+import { refuseOverPublicLimit } from '../../http/public-route-limit.js';
+import { VALKEY } from '../../queues/valkey.module.js';
 import { WorkspacesService } from '../../workspaces/workspaces.service.js';
 import { microsoftApp } from '../connect-methods.js';
 import { MailboxesService } from '../mailboxes.service.js';
@@ -51,6 +54,7 @@ export class MicrosoftCallbackController {
     private readonly workspaces: WorkspacesService,
     private readonly states: OAuthStateStore,
     @Inject(AUTH) private readonly auth: Auth,
+    @Inject(VALKEY) private readonly valkey: Redis,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
 
@@ -76,6 +80,7 @@ export class MicrosoftCallbackController {
   }
 
   private async handle(query: CallbackQuery, request: FastifyRequest): Promise<Record<string, string>> {
+    await refuseOverPublicLimit(this.valkey, 'microsoft-callback', request.ip);
     // An admin who approved from the link we gave a customer: nothing to save, just thank them.
     if (query.state === 'admin-approval') {
       return query.admin_consent === 'True' ? { approved: 'microsoft' } : { error: 'MICROSOFT_ADMIN_APPROVAL_NEEDED' };

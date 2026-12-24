@@ -1,16 +1,14 @@
 'use client';
 
+import FacetedFilter, { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import SearchInput from '@leadoko/ui/components/ui/SearchInput';
-import SegmentedControl, { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
-import Select from '@leadoko/ui/components/ui/Select';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import TextButton from '@leadoko/ui/components/ui/TextButton';
-import Toolbar from '@leadoko/ui/components/ui/Toolbar';
 import { useAction } from '@leadoko/ui/hooks/useAction';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
 import { saveFile } from '@leadoko/ui/utils/saveFile';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { downloadContacts, listContacts } from '@/api/contactsApi';
 import { useCampaignChoices } from '@/api/queries';
 import { workspaceKeys } from '@/api/queryKeys';
@@ -18,7 +16,7 @@ import type { Contact } from '@/types/types';
 import ContactDrawer from './ContactDrawer';
 import ContactStatus from './ContactStatus';
 import ContactsHeader from './ContactsHeader';
-import { CONTACT_FILTERS, type ContactFilter } from './contactWords';
+import { CONTACT_FILTERS } from './contactWords';
 
 const COLUMNS: Column<Contact>[] = [
   { key: 'who', header: 'Person', cell: (c) => <CellText title={c.name} detail={c.email} /> },
@@ -33,8 +31,7 @@ const COLUMNS: Column<Contact>[] = [
 
 /** Everyone, filtered by where they're up to and which campaign found them. */
 export default function ContactsPage() {
-  const id = useId();
-  const [filter, setFilter] = useState<ContactFilter>('all');
+  const [filter, setFilter] = useState('');
   const [campaign, setCampaign] = useState('');
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Contact | null>(null);
@@ -42,7 +39,7 @@ export default function ContactsPage() {
   const list = usePagedList({
     queryKey: workspaceKeys.contacts(),
     fetchPage: listContacts,
-    filters: { status: filter === 'all' ? undefined : filter, campaign: campaign || undefined },
+    filters: { status: filter || undefined, campaign: campaign || undefined },
     search,
   });
 
@@ -56,34 +53,29 @@ export default function ContactsPage() {
   return (
     <>
       <ContactsHeader />
-      <Toolbar>
-        <SegmentedControl
-          variant="pills"
-          label="Show"
-          options={withCounts(CONTACT_FILTERS, list.counts)}
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find someone' }}
+        active={Boolean(filter || campaign || search)}
+        onReset={() => {
+          setFilter('');
+          setCampaign('');
+          setSearch('');
+        }}
+      >
+        <FacetedFilter
+          title="Status"
+          options={withFilterCounts(CONTACT_FILTERS, list.counts)}
           value={filter}
           onChange={setFilter}
         />
-      </Toolbar>
-      <Toolbar>
-        <SearchInput label="Find someone" value={search} onChange={setSearch} />
-        <label htmlFor={id} className="sr-only">
-          Campaign
-        </label>
-        <Select
-          id={id}
+        <FacetedFilter
+          title="Campaign"
+          searchable
+          options={campaigns.map((c) => ({ value: c.id, label: c.name }))}
           value={campaign}
-          onChange={(event) => setCampaign(event.target.value)}
-          className="w-auto min-w-[220px]"
-        >
-          <option value="">From every campaign</option>
-          {campaigns.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
-      </Toolbar>
+          onChange={setCampaign}
+        />
+      </ListToolbar>
       <PagedTable
         caption="Contacts"
         hideHeader
@@ -96,7 +88,15 @@ export default function ContactsPage() {
             Download this list
           </TextButton>
         }
-        empty={{ title: 'Nobody matches', text: 'Check the spelling, or choose Everyone above.', art: 'search' }}
+        empty={
+          filter || campaign || search
+            ? { title: 'Nobody matches', text: 'Check the spelling, or press Reset to see everyone.', art: 'search' }
+            : {
+                title: 'No contacts yet',
+                text: 'People your campaigns find show up here, and so does anyone you add yourself.',
+                art: 'people',
+              }
+        }
       />
       {open ? <ContactDrawer contact={open} onClose={() => setOpen(null)} /> : null}
     </>

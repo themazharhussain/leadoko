@@ -9,13 +9,13 @@ export const MAILBOX_STATUS: Record<MailboxStatus, { label: string; tone: Status
 };
 
 export const MAILBOX_FILTERS = [
-  { value: 'all', label: 'All' },
   { value: 'ready', label: 'Ready to send' },
   { value: 'reconnect', label: 'Needs a look', attention: true },
   { value: 'paused', label: 'Paused' },
 ] as const;
 
-export type MailboxFilter = (typeof MAILBOX_FILTERS)[number]['value'];
+/** The chosen Status; '' is every account. */
+export type MailboxFilter = (typeof MAILBOX_FILTERS)[number]['value'] | '';
 
 export const PROVIDER_NAME: Record<Mailbox['provider'] | Domain['provider'], string> = {
   google: 'Google',

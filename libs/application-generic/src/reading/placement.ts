@@ -48,24 +48,6 @@ export function findJunkFolder(folders: readonly ImapFolderInfo[]): string | und
   return undefined;
 }
 
-const TRASH_FOLDER_NAMES = ['trash', 'deleted items', 'deleted messages', 'bin', 'deleted'];
-
-/** The bin: the folder marked \Trash, else a well-known name, at the top level or under INBOX. */
-export function findTrashFolder(folders: readonly ImapFolderInfo[]): string | undefined {
-  const marked = folders.find((folder) => folder.specialUse === '\\Trash');
-  if (marked) return marked.path;
-  for (const name of TRASH_FOLDER_NAMES) {
-    const named = folders.find((folder) => folderName(folder.path) === name);
-    if (named) return named.path;
-  }
-  return undefined;
-}
-
-/** A folder by its name, at the top level or under INBOX on servers that nest everything there. */
-export function findFolderNamed(folders: readonly ImapFolderInfo[], name: string): string | undefined {
-  return folders.find((folder) => folderName(folder.path) === name.toLowerCase())?.path;
-}
-
 // "INBOX.Junk" and "INBOX/Junk" are the same folder as "Junk" on servers that nest everything under INBOX.
 function folderName(path: string): string {
   return path.toLowerCase().replace(/^inbox[./]/, '');

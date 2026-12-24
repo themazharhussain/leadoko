@@ -20,6 +20,8 @@ export type PagedList<T> = {
   /** True only before the first page arrives. Later pages keep showing the previous one while loading. */
   isLoading: boolean;
   error: Error | null;
+  /** Asks again after a failed read. */
+  retry: () => void;
   /** 1-based. */
   page: number;
   pageSize: number;
@@ -72,6 +74,7 @@ export function usePagedList<T>({
     items: query.data?.items ?? [],
     isLoading: query.isPending,
     error: query.error,
+    retry: () => void query.refetch(),
     page: cursors.length,
     pageSize: limit,
     hasPrevious: cursors.length > 1,

@@ -5,7 +5,7 @@ import { formatNumber } from '@leadoko/ui/utils/format';
 import { MAX_PAGE_SIZE } from '@leadoko/ui/utils/paging';
 import { useQuery } from '@tanstack/react-query';
 import { getBilling, listPlans } from './billingApi';
-import { getCredits, listBriefs } from './briefsApi';
+import { listBriefs } from './briefsApi';
 import { getCampaign, listCampaigns } from './campaignsApi';
 import { listDoNotContactLists } from './doNotContactApi';
 import { getConnectMethods, listMailboxes } from './mailboxesApi';
@@ -32,9 +32,6 @@ export const useBilling = () => useQuery({ queryKey: workspaceKeys.billing(), qu
 /** The plans on sale, read from Stripe; they change rarely, so they are kept for 5 minutes. */
 export const usePlans = ({ enabled = true } = {}) =>
   useQuery({ queryKey: workspaceKeys.plans(), queryFn: listPlans, staleTime: 5 * 60_000, enabled });
-
-/** The current period's emails. */
-export const useCredits = () => useQuery({ queryKey: workspaceKeys.credits(), queryFn: getCredits });
 
 export const useTemplate = (templateId: string | undefined) =>
   useQuery({

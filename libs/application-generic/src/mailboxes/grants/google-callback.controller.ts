@@ -1,12 +1,15 @@
 import { Controller, Get, Inject, Logger, Query, Req, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { Redis } from 'ioredis';
 import type { Auth } from '../../auth/auth.js';
 import { AUTH } from '../../auth/auth.tokens.js';
 import { Public } from '../../auth/public.decorator.js';
 import type { AppConfig } from '../../config/config.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import { AppError } from '../../errors/error-codes.js';
+import { refuseOverPublicLimit } from '../../http/public-route-limit.js';
+import { VALKEY } from '../../queues/valkey.module.js';
 import { WorkspacesService } from '../../workspaces/workspaces.service.js';
 import { googleSignIn } from '../connect-methods.js';
 import { adminSignIn } from '../google/google-admin-signin.js';
@@ -30,6 +33,7 @@ export class GoogleCallbackController {
     private readonly workspaces: WorkspacesService,
     private readonly states: OAuthStateStore,
     @Inject(AUTH) private readonly auth: Auth,
+    @Inject(VALKEY) private readonly valkey: Redis,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
 
@@ -52,6 +56,7 @@ export class GoogleCallbackController {
   }
 
   private async handle(query: CallbackQuery, request: FastifyRequest): Promise<Record<string, string>> {
+    await refuseOverPublicLimit(this.valkey, 'google-callback', request.ip);
     const state = query.state ? await this.states.consume(query.state) : null;
     if (state?.purpose !== 'google_admin') {
       throw new AppError('CONNECT_EXPIRED', undefined, 'link already used, older than 10 minutes, or not ours');

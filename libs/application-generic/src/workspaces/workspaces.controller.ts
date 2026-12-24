@@ -80,10 +80,10 @@ export class WorkspacesController {
   }
 
   @Post('workspaces')
-  @ApiOperation({ summary: 'Create a workspace with the caller as its owner' })
+  @ApiOperation({ summary: 'Create a workspace with the caller as its owner (one workspace per person)' })
   @ApiBody({ schema: apiSchema(nameBody) })
   @ApiOkResponse({ schema: apiSchema(workspaceSummary) })
-  @ApiErrors(400, 401, 403)
+  @ApiErrors(400, 401, 409)
   create(
     @CurrentViewer() viewer: Viewer,
     @Body() body: unknown,

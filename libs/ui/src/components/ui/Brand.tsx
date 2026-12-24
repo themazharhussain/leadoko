@@ -19,12 +19,12 @@ export default function Brand({ href = ROUTES.home, size = 'md', hideNameOnMobil
       href={href}
       aria-label={`${SITE.name} home`}
       className={cn(
-        'inline-flex items-center gap-2.5 font-heading font-semibold text-ink leading-none no-underline tracking-[-0.03em]',
-        size === 'md' ? 'text-[21px]' : 'text-lg',
+        'inline-flex items-center gap-2 font-heading font-semibold text-ink leading-none no-underline tracking-[-0.03em]',
+        size === 'md' ? 'text-[18px]' : 'text-base',
         className
       )}
     >
-      <LogoMark className={size === 'md' ? 'size-8' : 'size-7'} />
+      <LogoMark className={size === 'md' ? 'size-7' : 'size-6'} />
       <span className={cn(hideNameOnMobile && 'max-[820px]:hidden')}>{SITE.name}</span>
     </Link>
   );

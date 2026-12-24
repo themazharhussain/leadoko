@@ -24,19 +24,19 @@ export default function StatStrip({ stats }: { stats: readonly Stat[] }) {
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="grid min-w-0 content-start gap-1 rounded-2xl border border-line bg-panel px-5 py-4 shadow-card"
+          className="grid min-w-0 content-start gap-1 rounded-xl border border-line bg-panel px-4 py-3.5"
         >
-          <dt className="text-[13px] text-muted">{stat.label}</dt>
+          <dt className="eyebrow text-muted">{stat.label}</dt>
           <dd
             className={cn(
-              'm-0 font-medium font-mono text-[28px] tabular-nums leading-[1.1] tracking-[-0.03em]',
+              'm-0 font-medium font-mono text-2xl tabular-nums leading-[1.15] tracking-[-0.03em]',
               stat.hot && 'text-brand-strong',
               stat.quiet && 'text-muted'
             )}
           >
             {stat.value}
           </dd>
-          {stat.note ? <dd className="m-0 text-[13px] text-muted">{stat.note}</dd> : null}
+          {stat.note ? <dd className="m-0 text-xs text-muted">{stat.note}</dd> : null}
         </div>
       ))}
     </dl>

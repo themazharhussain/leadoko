@@ -14,6 +14,7 @@ import { startTestApi, type TestApi } from './test-api.js';
 const MX: Record<string, string[]> = {
   'acme.com': ['aspmx.l.google.com'],
   'bolt.co.uk': ['bolt-co-uk.mail.protection.outlook.com'],
+  'fernway.co': ['fernway-co.mail.protection.outlook.com'],
 };
 const fakeMx = async (domain: string) => ({ hosts: MX[domain] ?? ['mx.somewhere.net'], transient: false });
 
@@ -303,11 +304,11 @@ describe('leads', () => {
 
     const csv = [
       'first name,last name,title,company,website,email',
-      'Jane,Cooper,Ops,Acme,acme.com,Jane@Acme.com',
-      'Jane,Cooper,Ops,Acme,acme.com,jane@acme.com',
+      'Jane,Cooper,Ops,Acme,acme.com,Juno@Acme.com',
+      'Jane,Cooper,Ops,Acme,acme.com,juno@acme.com',
       'Bob,Blocked,,Acme,acme.com,blocked@acme.com',
       'Tom,Taken,,Bolt,bolt.co.uk,taken@bolt.co.uk',
-      'Mia,Moss,CEO,Bolt,https://www.bolt.co.uk,mia@bolt.co.uk',
+      'Mia,Moss,CEO,Fernway,https://www.fernway.co,maeve@fernway.co',
       'bad row,,,,,not-an-email',
     ].join('\n');
     const imported = await anna.post(`/campaigns/${id}/leads/import`, { csv });
@@ -315,21 +316,21 @@ describe('leads', () => {
 
     const list = await anna.get(`/campaigns/${id}/leads`);
     const byEmail = Object.fromEntries(list.json.items.map((lead: { email: string }) => [lead.email, lead]));
-    expect(byEmail['jane@acme.com']).toMatchObject({
+    expect(byEmail['juno@acme.com']).toMatchObject({
       firstName: 'Jane',
       companyDomain: 'acme.com',
       mailProvider: 'google',
       status: 'queued',
       source: 'csv',
     });
-    expect(byEmail['mia@bolt.co.uk']).toMatchObject({ companyDomain: 'bolt.co.uk', mailProvider: 'microsoft' });
+    expect(byEmail['maeve@fernway.co']).toMatchObject({ companyDomain: 'fernway.co', mailProvider: 'microsoft' });
     expect((await anna.get(`/campaigns/${id}`)).json.counts.queued).toBe(2);
     expect((await anna.get(`/campaigns/${id}/leads?status=replied`)).json.items).toEqual([]);
-    expect((await anna.get(`/campaigns/${id}/leads?search=mia`)).json.items).toHaveLength(1);
+    expect((await anna.get(`/campaigns/${id}/leads?search=maeve`)).json.items).toHaveLength(1);
 
     // The lock now belongs to Anna, so Ben cannot take the same person for 90 days.
     const bens = (await ben.post('/campaigns', { name: 'Ben import', steps })).json.id;
-    expect((await ben.post(`/campaigns/${bens}/leads/import`, { csv: 'email\njane@acme.com' })).json.locked).toBe(1);
+    expect((await ben.post(`/campaigns/${bens}/leads/import`, { csv: 'email\njuno@acme.com' })).json.locked).toBe(1);
 
     expect((await ben.get(`/campaigns/${id}/leads`)).status).toBe(404);
     expect((await ben.post(`/campaigns/${id}/leads/import`, { csv })).status).toBe(404);

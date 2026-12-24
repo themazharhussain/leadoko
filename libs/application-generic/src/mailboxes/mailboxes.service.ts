@@ -7,7 +7,7 @@ import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
 import { MailboxNewsService } from '../health/mailbox-news.service.js';
 import { type Page, pageQuery, toPage } from '../http/paging.js';
-import { cleanDisplayName } from '../text/display-name.js';
+import { cleanDisplayName, displayNameOrFallback } from '../text/display-name.js';
 import { AuditService } from '../workspaces/audit.service.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import { DomainsService } from './domains/domains.service.js';
@@ -334,7 +334,8 @@ export class MailboxesService {
 
   /** The one place a mailbox is created or updated, so every method gets the same rules (docs/connect.md). */
   private async save(input: SaveInput): Promise<MailboxSummary> {
-    const displayName = input.displayName ? cleanDisplayName(input.displayName, 'person') : undefined;
+    // Names from Google, Microsoft or a CSV are cleaned, not refused: the person typed nothing we can ask them to fix.
+    const displayName = input.displayName ? displayNameOrFallback(input.displayName, 'person', '') : undefined;
     // Addresses are unique across all workspaces, so this lookup has to look across them.
     const existing = await acrossWorkspaces('an address can belong to one workspace only', () =>
       this.db.mailbox.findFirst({

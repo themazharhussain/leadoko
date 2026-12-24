@@ -90,8 +90,6 @@ export const OPEN_AUTO_WITHIN_MS = 60 * SECOND_MS;
 // The open pixel: a person's mail client fetches it a few times; hundreds from one address is a scanner or a flood.
 export const OPEN_PIXEL_MAX_PER_WINDOW = 120;
 export const OPEN_PIXEL_WINDOW_SECONDS = 15 * 60;
-export const CLICK_AUTO_WITHIN_MS = 30 * SECOND_MS;
-export const MULTI_CLICK_AUTO_WITHIN_MS = 5 * SECOND_MS;
 
 // ── Email versions (docs/campaigns.md, Versions). Each email can have up to three wordings, A, B and C. New people
 // are shared evenly until every version has gone to this many; then each new person gets the best reply rate.

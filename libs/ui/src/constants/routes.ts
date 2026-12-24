@@ -15,7 +15,7 @@ export const APP_URLS: Record<LeadokoApp, string> = {
   admin: trim(process.env.NEXT_PUBLIC_ADMIN_URL ?? 'http://localhost:3003'),
 };
 
-export const CURRENT_APP = (process.env.NEXT_PUBLIC_LEADOKO_APP ?? 'web') as LeadokoApp;
+const CURRENT_APP = (process.env.NEXT_PUBLIC_LEADOKO_APP ?? 'web') as LeadokoApp;
 
 const inApp =
   (app: LeadokoApp) =>

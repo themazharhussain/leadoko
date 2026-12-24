@@ -10,7 +10,7 @@ export default function LegalLayout({ children }: { children: ReactNode }) {
       <AccountHeader />
       <Container
         as="main"
-        className="grid gap-9 pt-6 pb-16 md:grid-cols-[240px_minmax(0,1fr)] md:gap-20 md:pt-16 md:pb-28"
+        className="grid gap-8 pt-6 pb-16 md:grid-cols-[220px_minmax(0,1fr)] md:gap-16 md:pt-14 md:pb-24"
       >
         <LegalNav />
         {children}

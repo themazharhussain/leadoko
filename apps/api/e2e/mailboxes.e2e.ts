@@ -144,7 +144,12 @@ describe('GET /mailboxes paging', () => {
       items: [expect.objectContaining({ id: ids[0] })],
       nextCursor: null,
       // Other tests' leftovers also count, so only the shape is pinned here.
-      counts: expect.objectContaining({ ready: 0 }),
+      counts: {
+        all: expect.any(Number),
+        ready: expect.any(Number),
+        paused: expect.any(Number),
+        reconnect: expect.any(Number),
+      },
     });
 
     expect((await anna.get('/mailboxes?search=page&status=reconnect')).json.items).toEqual([]);
@@ -470,7 +475,7 @@ describe('Domain records', () => {
       expect.objectContaining({ name: 'example.com', dns: expect.objectContaining({ state: 'unknown' }) }),
     ]);
     expect((await anna.get('/domains?status=failing')).json.items).toEqual([]);
-    expect((await anna.get('/domains?search=KITE')).json.items).toHaveLength(1);
+    expect((await anna.get('/domains?search=EXAMPLE')).json.items).toHaveLength(1);
     expect((await ben.get('/domains')).json).toEqual({ items: [], nextCursor: null });
     expect((await ben.post(`/domains/${first}/check`)).status).toBe(404);
   });

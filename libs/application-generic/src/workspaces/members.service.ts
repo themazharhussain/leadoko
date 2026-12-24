@@ -1,4 +1,5 @@
 import { DB, type Db } from '@leadoko/dal/db';
+import { newId } from '@leadoko/dal/ids';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import { AdminLookups } from '../admin/admin-lookups.js';
@@ -8,7 +9,6 @@ import { INVITE_EMAIL_METADATA, LINK_EMAIL_METADATA_KEY } from '../auth/link-ema
 import { isOverLimit } from '../auth/link-rate-limit.js';
 import type { AppConfig } from '../config/config.js';
 import { APP_CONFIG } from '../config/config.module.js';
-import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
 import { VALKEY } from '../queues/valkey.module.js';
 import { AuditService } from './audit.service.js';
@@ -18,6 +18,8 @@ import type { ActiveWorkspace } from './workspaces.service.js';
 
 // Invites send mail, so a workspace may send at most this many an hour: plenty for a team, too few to spam.
 export const INVITES_PER_HOUR = 20;
+// A person who runs several workspaces' invites still sends at most this many an hour in all.
+export const INVITES_PER_PERSON_PER_HOUR = 40;
 const INVITE_WINDOW_SECONDS = 60 * 60;
 const DAY_MS = 86_400_000;
 // Where an invited person lands once their link is opened.
@@ -79,9 +81,8 @@ export class MembersService {
   }
 
   /**
-   * Adds a person by email. Someone with an account becomes a member at once, unless they already belong to another
-   * workspace (one person, one workspace); anyone else gets an invite that their sign-in link turns into a membership. Both are told by email, through the same sign-in link path as the sign-in
-   * page, so the invite email is the only way in and nothing else about the account is revealed.
+   * Invites a person by email. Every address gets the same reply and the same emailed sign-in link whether or not it
+   * has an account, so an invite never reveals who has one; the person joins by signing in (acceptInvitesFor).
    */
   async invite(
     workspace: ActiveWorkspace,
@@ -91,23 +92,21 @@ export class MembersService {
     requestId?: string
   ): Promise<TeamRow> {
     const email = input.email.trim().toLowerCase();
-    if (await isOverLimit(this.valkey, `invites:${workspace.id}`, INVITES_PER_HOUR, INVITE_WINDOW_SECONDS)) {
-      throw new AppError('RATE_LIMITED');
-    }
+    await this.enforceInviteLimits(workspace.id, inviter.userId);
     const named = await this.db.workspace.findUnique({ where: { id: workspace.id }, select: { name: true } });
     const workspaceName = named?.name ?? 'Leadoko';
-    const user = await this.findUser(email);
-    // Leadoko staff never join a customer's team: they open a workspace only through an audited support session
-    // (docs/admin.md). The reply does not say why, so a customer cannot use invites to find out who is staff.
-    if (user?.role === 'super_admin') throw new AppError('MEMBER_NOT_INVITABLE');
-    if (user && (await this.inAnotherWorkspace(workspace, user.id))) throw new AppError('MEMBER_HAS_WORKSPACE');
-    const row = user
-      ? await this.addMember(workspace, user, input.role)
-      : await this.storeInvite(workspace, email, input.role, inviter.userId);
+    // Leadoko staff never join a customer team: they open a workspace only through an audited support session
+    // (docs/admin.md). The reply is the same as for anyone, so a customer cannot use invites to find out who is staff.
+    if (await this.isStaff(email)) return { id: newId(), name: '', email, role: input.role, status: 'invited' };
+    // The team list already shows who is in this workspace, so saying so reveals nothing new.
+    if (await this.isMemberHere(workspace.id, email)) {
+      throw new AppError('VALIDATION_FAILED', 'That person is already on your team.');
+    }
+    const row = await this.storeInvite(workspace, email, input.role, inviter.userId);
     await this.audit.record({
       workspaceId: workspace.id,
       userId: inviter.userId,
-      action: user ? 'member.added' : 'member.invited',
+      action: 'member.invited',
       targetId: row.id,
       details: { email, role: input.role },
       requestId,
@@ -182,30 +181,20 @@ export class MembersService {
     });
   }
 
-  private async addMember(workspace: ActiveWorkspace, user: FoundUser, role: MemberRole): Promise<TeamRow> {
-    // Already a member: their role is left alone, and the email below is just a fresh sign-in link.
-    const member = await this.db.member.upsert({
-      where: { workspaceId_userId: { workspaceId: workspace.id, userId: user.id }, workspaceId: workspace.id },
-      create: { workspaceId: workspace.id, userId: user.id, role },
-      update: {},
-    });
-    return {
-      id: member.id,
-      userId: user.id,
-      name: user.name,
-      email: user.email,
-      role: member.role as MemberRole,
-      status: 'active',
-    };
-  }
-
-  // A membership of this workspace is fine (the invite just sends a fresh link); any other one is not.
-  private async inAnotherWorkspace(workspace: ActiveWorkspace, userId: string): Promise<boolean> {
-    const elsewhere = await acrossWorkspaces(
-      'one person belongs to one workspace, so an invite checks the others',
-      () => this.db.member.findFirst({ where: { userId, NOT: { workspaceId: workspace.id } }, select: { id: true } })
+  private async enforceInviteLimits(workspaceId: string, userId: string): Promise<void> {
+    const overWorkspace = await isOverLimit(
+      this.valkey,
+      `invites:${workspaceId}`,
+      INVITES_PER_HOUR,
+      INVITE_WINDOW_SECONDS
     );
-    return elsewhere !== null;
+    const overPerson = await isOverLimit(
+      this.valkey,
+      `invites:user:${userId}`,
+      INVITES_PER_PERSON_PER_HOUR,
+      INVITE_WINDOW_SECONDS
+    );
+    if (overWorkspace || overPerson) throw new AppError('RATE_LIMITED');
   }
 
   private async storeInvite(
@@ -223,12 +212,17 @@ export class MembersService {
     return { id: invite.id, name: '', email, role, status: 'invited' };
   }
 
-  private async findUser(email: string): Promise<FoundUser | null> {
+  private async isMemberHere(workspaceId: string, email: string): Promise<boolean> {
     const context = await this.auth.$context;
     const found = await context.internalAdapter.findUserByEmail(email);
-    if (!found) return null;
-    const role = (found.user as { role?: string }).role;
-    return { id: found.user.id, email: found.user.email, name: found.user.name, role };
+    if (!found) return false;
+    return (await this.db.member.count({ where: { workspaceId, userId: found.user.id } })) > 0;
+  }
+
+  private async isStaff(email: string): Promise<boolean> {
+    const context = await this.auth.$context;
+    const found = await context.internalAdapter.findUserByEmail(email);
+    return (found?.user as { role?: string } | undefined)?.role === 'super_admin';
   }
 
   // Better Auth mints and checks the token; the metadata picks the invite email (libs/application-generic/src/auth/auth.ts).
@@ -250,7 +244,5 @@ export class MembersService {
     }
   }
 }
-
-type FoundUser = { id: string; email: string; name: string; role?: string };
 
 const ROLE_ORDER: Record<MemberRole, number> = { owner: 0, admin: 1, member: 2 };

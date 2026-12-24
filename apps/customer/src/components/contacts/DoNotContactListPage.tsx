@@ -3,11 +3,11 @@
 import BackLink from '@leadoko/ui/components/ui/BackLink';
 import Button from '@leadoko/ui/components/ui/Button';
 import ConfirmPanel from '@leadoko/ui/components/ui/ConfirmPanel';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import Loading from '@leadoko/ui/components/ui/Loading';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
 import PageTitle from '@leadoko/ui/components/ui/PageTitle';
-import SearchInput from '@leadoko/ui/components/ui/SearchInput';
-import Toolbar from '@leadoko/ui/components/ui/Toolbar';
+import { LoadError } from '@leadoko/ui/components/ui/QueryState';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { useAction } from '@leadoko/ui/hooks/useAction';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
@@ -34,7 +34,11 @@ export default function DoNotContactListPage({ listId }: { listId: string }) {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const keys = [workspaceKeys.doNotContact(), workspaceKeys.contacts()];
-  const { data: list, error } = useQuery({
+  const {
+    data: list,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: workspaceKeys.doNotContactList(listId),
     queryFn: () => getDoNotContactList(listId),
   });
@@ -53,7 +57,7 @@ export default function DoNotContactListPage({ listId }: { listId: string }) {
     onSuccess: () => router.push(ROUTES.doNotContact),
   });
 
-  if (error) return <p className="text-muted">{error.message}</p>;
+  if (error) return <LoadError title="We couldn’t load this list" error={error} onRetry={() => refetch()} />;
   if (!list) return <Loading />;
 
   const count = `${formatNumber(list.entries)} ${list.entries === 1 ? 'entry' : 'entries'}`;
@@ -71,10 +75,12 @@ export default function DoNotContactListPage({ listId }: { listId: string }) {
       >
         {count}. {list.how} on {formatShortDate(list.addedAt)}.
       </PageTitle>
-      <Toolbar>
-        <SearchInput label="Find in this list" value={search} onChange={setSearch} />
-        <DoNotContactAddRow listId={listId} />
-      </Toolbar>
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find in this list' }}
+        active={Boolean(search)}
+        onReset={() => setSearch('')}
+        actions={<DoNotContactAddRow listId={listId} />}
+      />
       <PagedTable
         caption={list.name}
         hideHeader

@@ -21,30 +21,30 @@ export default function GuardrailsMini() {
   return (
     <div ref={ref} className="grid gap-3.5">
       <div className="grid gap-1.5">
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between text-[13px]">
           <span className="text-muted">Daily limit, one inbox</span>
-          <b className="font-mono font-semibold tabular-nums">
+          <b className="font-mono tabular-nums">
             {SENT} of {SAFE_DAILY_PER_MAILBOX}
           </b>
         </div>
-        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-line">
+        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-line">
           <motion.div className="h-full origin-left rounded-full bg-brand" {...fill(SENT / SAFE_DAILY_PER_MAILBOX)} />
         </div>
       </div>
 
       <div className="grid gap-1.5">
-        <div className="flex justify-between text-sm">
+        <div className="flex justify-between text-[13px]">
           <span className="text-muted">Sending hours, weekdays</span>
-          <b className="font-mono font-semibold">
+          <b className="font-mono">
             {LIMITS.hoursStart} to {LIMITS.hoursEnd}
           </b>
         </div>
-        <div aria-hidden className="relative h-2 rounded-full bg-line">
+        <div aria-hidden className="relative h-1.5 rounded-full bg-line">
           <motion.div className="absolute inset-y-0 left-1/3 w-5/12 origin-left rounded-full bg-ok" {...fill(1)} />
         </div>
       </div>
 
-      <ul className="grid gap-1.5 text-[13.5px]">
+      <ul className="grid gap-1.5 text-[13px]">
         {RULES.map((rule) => (
           <li key={rule} className="flex items-center gap-2">
             <TickIcon className="size-4 stroke-[2.4] text-ok-ink" />

@@ -8,11 +8,11 @@ import HeroSection from './hero/HeroSection';
 import PricingSection from './PricingSection';
 import StatsRow from './StatsRow';
 
-/** The marketing home page: a dark hero, then a light page of steps, features, pricing and questions. */
+/** The marketing home page: dark from top to bottom, a hero then steps, features, pricing and questions. */
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-canvas text-[17px] leading-[1.6]">
-      <AccountHeader overHero />
+    <div className="min-h-dvh bg-canvas text-base leading-[1.6]">
+      <AccountHeader />
       <main>
         <HeroSection />
         <StatsRow />

@@ -4,6 +4,7 @@ import Button from '@leadoko/ui/components/ui/Button';
 import ConfirmPanel from '@leadoko/ui/components/ui/ConfirmPanel';
 import Modal from '@leadoko/ui/components/ui/Modal';
 import Notice from '@leadoko/ui/components/ui/Notice';
+import { LoadError } from '@leadoko/ui/components/ui/QueryState';
 import { useAction } from '@leadoko/ui/hooks/useAction';
 import { formatLongDate, formatNumber } from '@leadoko/ui/utils/format';
 import { showToast } from '@leadoko/ui/utils/toast';
@@ -26,7 +27,8 @@ import SettingsSkeleton from './SettingsSkeleton';
 type Step = { kind: 'none' } | { kind: 'pick' } | { kind: 'pay'; lookupKey: string } | { kind: 'cancel' };
 
 export default function PlanTab() {
-  const { data: billing } = useBilling();
+  const billingQuery = useBilling();
+  const billing = billingQuery.data;
   const { role } = useWorkspaceSession();
   const isOwner = role === 'owner';
   // Read with the page, so "Choose your subscription" opens with the plans already there. Only owners can choose one.
@@ -36,6 +38,14 @@ export default function PlanTab() {
   useEffect(() => {
     if (publishableKey) void stripeFor(publishableKey);
   }, [publishableKey]);
+  if (billingQuery.error) {
+    return (
+      <LoadError title="We couldn’t load your plan" error={billingQuery.error} onRetry={() => billingQuery.refetch()} />
+    );
+  }
+  if (isOwner && plans.error) {
+    return <LoadError title="We couldn’t load the plans" error={plans.error} onRetry={() => plans.refetch()} />;
+  }
   if (!billing || (isOwner && plans.isPending)) {
     return (
       <SettingsSkeleton blocks={['h-6 w-64 max-w-full', 'h-5 w-80 max-w-full', 'h-8 w-full', 'h-[100px] w-full']} />

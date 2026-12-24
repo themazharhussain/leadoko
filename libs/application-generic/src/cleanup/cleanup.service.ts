@@ -7,7 +7,7 @@ export type CleanupTally = Record<'invites' | 'contactLocks' | 'inbound' | 'supp
 
 /**
  * Deletes rows whose time is up: expired invites and contact locks, old mailbox
- * errors and support sessions. Postgres has no expiring rows, so this job does what MongoDB's TTL indexes did.
+ * errors and support sessions. Postgres has no expiring rows, so this job removes them.
  * Safe to run twice and from many engines: each delete only removes what is already past.
  */
 @Injectable()

@@ -18,17 +18,17 @@ One workspace per company, and one workspace per person; people are added by ema
 | `DELETE /workspaces/current/members/:id`     | owner, admin | only an owner removes an owner, never the last one                   |
 | `DELETE /workspaces/current/invites/:id`     | owner, admin | withdraws an invite not yet opened                                   |
 
-Roles: **Owner** (everything, including billing), **Admin** (campaigns and email accounts), **Member** (reads and
-answers replies). An invite is Admin or Member only; ownership is given later, on purpose, with "Make owner", so a
+Roles: **Owner** (everything, including billing), **Admin** (campaigns and email accounts), **Member** (reads replies and
+the team). An invite is Admin or Member only; ownership is given later, on purpose, with "Make owner", so a
 mistyped or forwarded invite can never hand a stranger the workspace.
 
-An address whose account already belongs to another workspace is refused (`MEMBER_HAS_WORKSPACE`, 409): one person,
-one workspace, so nobody lands in the wrong one. An address already in this workspace just gets a fresh sign-in link.
-Any other address with an account becomes a member at once. Any other address gets a `workspace_invites` row (14 days)
-and the same emailed sign-in link as the sign-in page, worded as an invite (`notify/templates/invite.ts`). Opening
-it creates the account; the sign-up hook (`libs/application-generic/src/auth/auth.ts`) then turns the newest open invite for that address
-into a membership instead of making a workspace of their own (older invites from other workspaces expire).
-Audit: `member.added`, `member.invited`, `member.made_owner`, `member.removed`, `member.invite_removed`.
+Every address gets the same reply and the same emailed sign-in link, worded as an invite (`notify/templates/invite.ts`),
+and a `workspace_invites` row (14 days), whether or not it has an account, so an invite never says who has one. The
+person joins by signing in: the sign-in hook (`libs/application-generic/src/auth/auth.ts`) turns the newest open invite
+for their address into a membership when they have no workspace yet (older invites from other workspaces expire). Someone
+who already belongs to a workspace joins nothing: one person, one workspace. Leadoko staff are never added to a team.
+Invites are limited per workspace (20 an hour) and per inviting person across workspaces (40 an hour).
+Audit: `member.invited`, `member.made_owner`, `member.removed`, `member.invite_removed`.
 
 ## Overview, per inbox, export
 

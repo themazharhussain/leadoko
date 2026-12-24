@@ -1,12 +1,12 @@
 import { SITE } from '@leadoko/ui/constants/site';
 import type { ReactNode } from 'react';
 
-/** Title, last-updated line and the readable column every legal page shares. */
+/** Title, last-updated line and the readable prose column every legal page shares. */
 export default function LegalArticle({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <article className="grid max-w-[68ch] gap-3.5 text-[17px] leading-[1.65] [&_li]:text-muted [&_p]:text-muted">
-      <h1 className="font-normal font-serif-display text-[clamp(36px,5vw,56px)] leading-[1.06]">{title}</h1>
-      <p className="mb-3 border-line border-b pb-6 text-[15px]">Last updated: {SITE.legalUpdated}</p>
+    <article className="grid max-w-[68ch] gap-3.5 text-base leading-[1.7] [&_li]:text-muted [&_p]:text-muted">
+      <h1 className="font-display text-[clamp(32px,4.4vw,44px)] leading-[1.08]">{title}</h1>
+      <p className="mb-3 border-line border-b pb-6 font-mono text-muted text-xs">Last updated: {SITE.legalUpdated}</p>
       {children}
     </article>
   );
@@ -14,7 +14,7 @@ export default function LegalArticle({ title, children }: { title: string; child
 
 /** A section heading inside a legal page. */
 export function LegalHeading({ children }: { children: ReactNode }) {
-  return <h2 className="mt-7 font-heading font-semibold text-[22px] text-ink leading-tight">{children}</h2>;
+  return <h2 className="mt-7 font-heading font-semibold text-xl text-ink leading-tight">{children}</h2>;
 }
 
 export function LegalList({ items }: { items: readonly string[] }) {

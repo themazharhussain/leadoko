@@ -20,7 +20,7 @@ export default function FieldError({ id, message }: FieldErrorProps) {
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="block overflow-hidden text-[13px] text-warn"
+          className="block overflow-hidden text-[13px] text-danger-ink"
         >
           {message}
         </motion.span>

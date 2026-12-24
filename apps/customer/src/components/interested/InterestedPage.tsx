@@ -1,11 +1,12 @@
 'use client';
 
 import { useMe } from '@leadoko/ui/auth/hooks/useMe';
+import FacetedFilter from '@leadoko/ui/components/ui/FacetedFilter';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import PagedList, { type PagedEmpty } from '@leadoko/ui/components/ui/PagedList';
 import PageTitle from '@leadoko/ui/components/ui/PageTitle';
 import Panel from '@leadoko/ui/components/ui/Panel';
 import StatStrip from '@leadoko/ui/components/ui/StatStrip';
-import TextButton from '@leadoko/ui/components/ui/TextButton';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
 import { usePeekCount } from '@leadoko/ui/hooks/usePeekCount';
 import { firstName, formatGreeting, formatNumber } from '@leadoko/ui/utils/format';
@@ -18,11 +19,17 @@ import { getOverview } from '@/api/statsApi';
 import type { Reply, ReplyFilter } from '@/types/types';
 import YesCard from './YesCard';
 
+const STATUS_OPTIONS = [
+  { value: 'new', label: 'Waiting for you' },
+  { value: 'handled', label: 'Already replied to' },
+];
+
 /** Everyone who wants to talk, one card each. Reply in place, or say you've dealt with it. */
 export default function InterestedPage() {
   const { data: me } = useMe();
   const talk = useTalkCount();
   const done = usePeekCount(workspaceKeys.replies(), listReplies, { status: 'handled' });
+  const [status, setStatus] = useState<ReplyFilter>('new');
 
   return (
     <>
@@ -39,11 +46,27 @@ export default function InterestedPage() {
         )}
       </PageTitle>
       <Summary handled={done.count} />
+      <ListToolbar active={status !== 'new'} onReset={() => setStatus('new')}>
+        <FacetedFilter
+          title="Status"
+          options={STATUS_OPTIONS.map((option) => ({
+            ...option,
+            count: option.value === 'new' ? (talk.label ?? undefined) : (done.label ?? undefined),
+          }))}
+          value={status}
+          // Clearing the filter goes back to the people waiting for an answer.
+          onChange={(value) => setStatus(value === 'handled' ? 'handled' : 'new')}
+        />
+      </ListToolbar>
       <Replies
-        status="new"
-        empty={{ title: 'You’re all caught up', text: 'We’ll tell you the moment someone says yes.', art: 'inbox' }}
+        key={status}
+        status={status}
+        empty={
+          status === 'new'
+            ? { title: 'You’re all caught up', text: 'We’ll tell you the moment someone says yes.', art: 'inbox' }
+            : { title: 'Nobody yet', text: 'People you reply to appear here.', art: 'inbox' }
+        }
       />
-      <AlreadyReplied count={done.count} label={done.label} />
       <MonthNote />
     </>
   );
@@ -86,25 +109,6 @@ function Replies({ status, empty }: RepliesProps) {
         </div>
       )}
     </PagedList>
-  );
-}
-
-function AlreadyReplied({ count, label }: { count: number; label: string | null }) {
-  const [shown, setShown] = useState(false);
-  if (!count) return null;
-
-  return (
-    <>
-      <TextButton onClick={() => setShown(!shown)}>
-        {shown ? 'Hide' : 'Show'} people you’ve already replied to ({label})
-      </TextButton>
-      {shown ? (
-        <Replies
-          status="handled"
-          empty={{ title: 'Nobody yet', text: 'People you reply to appear here.', art: 'inbox' }}
-        />
-      ) : null}
-    </>
   );
 }
 

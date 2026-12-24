@@ -1,7 +1,7 @@
 'use client';
 
+import { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import { formatNumber, formatShortDate } from '@leadoko/ui/utils/format';
@@ -73,7 +73,12 @@ export default function WorkspacesPage() {
     <AdminList
       group="customers"
       intro="Every customer. Click one for a quick look, then View details for everything."
-      filters={{ options: withCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }}
+      filters={{
+        title: 'Account',
+        options: withFilterCounts(FILTERS, page.list.counts),
+        value: page.status,
+        onChange: page.setStatus,
+      }}
       search={{ value: page.search, onChange: page.setSearch, label: 'Find a customer' }}
     >
       <PagedTable

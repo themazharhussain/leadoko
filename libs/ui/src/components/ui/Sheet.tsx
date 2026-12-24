@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { cn } from '../../utils/cn';
-import { ArrowLeftIcon } from '../icons';
+import { ArrowLeftIcon, CloseIcon } from '../icons';
 import Button from './Button';
 
 export type SheetProps = {
@@ -23,9 +23,9 @@ const PLACEMENT = {
   side: 'inset-y-0 right-0 w-[min(520px,100%)] border-l',
   sideWide: 'inset-y-0 right-0 w-[min(620px,100%)] border-l',
   centre:
-    'top-1/2 left-1/2 max-h-[calc(100dvh-32px)] w-[min(620px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border',
+    'top-1/2 left-1/2 max-h-[calc(100dvh-32px)] w-[min(620px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border',
   centreWide:
-    'top-1/2 left-1/2 max-h-[calc(100dvh-32px)] w-[min(760px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border',
+    'top-1/2 left-1/2 max-h-[calc(100dvh-32px)] w-[min(760px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 rounded-xl border',
 } as const;
 
 /**
@@ -69,8 +69,8 @@ export default function Sheet({
       }}
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent"
     >
-      <section className={cn('fixed z-[1] flex flex-col border-line bg-panel shadow-lift', PLACEMENT[placement])}>
-        <header className="flex shrink-0 items-start gap-3 border-line border-b px-[22px] py-5">
+      <section className={cn('fixed z-[1] flex flex-col border-line bg-raised shadow-lift', PLACEMENT[placement])}>
+        <header className="flex shrink-0 items-start gap-3 border-line border-b px-5 py-4">
           {onBack ? (
             <Button variant="ghost" size="sm" onClick={onBack}>
               <ArrowLeftIcon className="size-4" />
@@ -79,20 +79,25 @@ export default function Sheet({
           ) : null}
           {leading}
           <div className="min-w-0 self-center">
-            <h2 id={titleId} className="font-heading font-semibold text-xl leading-tight [overflow-wrap:anywhere]">
+            <h2 id={titleId} className="font-heading font-semibold text-base leading-tight [overflow-wrap:anywhere]">
               {title}
             </h2>
-            {subtitle ? <p className="mt-1 text-muted">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p> : null}
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} disabled={locked} className="ml-auto">
-            Close
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            disabled={locked}
+            aria-label="Close"
+            className="ml-auto size-8 min-h-0 border-transparent px-0"
+          >
+            <CloseIcon className="size-4" />
           </Button>
         </header>
-        <div className="grid min-h-0 flex-1 content-start gap-[22px] overflow-y-auto p-[22px] max-[600px]:p-[18px]">
-          {children}
-        </div>
+        <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5 max-[600px]:p-4">{children}</div>
         {footer ? (
-          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-line border-t px-[22px] py-4">
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-line border-t px-5 py-3">
             {footer}
           </footer>
         ) : null}

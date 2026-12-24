@@ -58,17 +58,17 @@ function TabRow({ items, label, pathname }: TabsProps & { pathname: string | nul
             href={item.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'inline-flex h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 font-medium text-[15px] no-underline',
-              current ? 'border-brand text-brand-strong' : 'border-transparent text-muted hover:text-ink'
+              'inline-flex h-9 items-center gap-2 whitespace-nowrap border-b-2 px-3 font-medium text-[13px] no-underline',
+              current ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
             )}
           >
             {item.label}
             {item.count ? (
               <span
                 className={cn(
-                  'inline-grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs tabular-nums',
+                  'inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 font-mono text-[11px] tabular-nums',
                   // The design's hover grey vanished on the page background; the line grey keeps it readable.
-                  item.attention ? 'bg-warn-soft text-warn' : 'bg-line text-ink'
+                  item.attention ? 'bg-warn-soft text-warn-ink' : 'bg-raised text-ink'
                 )}
               >
                 {item.count}

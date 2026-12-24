@@ -29,21 +29,21 @@ export default function LeadsMini() {
           <div
             key={lead.email}
             className={cn(
-              'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-canvas px-3.5 py-2.5 transition-[opacity,transform] duration-500',
+              'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-line bg-canvas px-3 py-2 transition-[opacity,transform] duration-500',
               seen ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
             )}
             style={{ transitionDelay: reduced ? '0ms' : `${index * 120}ms` }}
           >
             <div className="min-w-0">
-              <div className="truncate font-semibold text-sm">
+              <div className="truncate font-medium text-[13px]">
                 {lead.name} <span className="font-normal text-muted">· {lead.role}</span>
               </div>
               <div className="truncate font-mono text-muted text-xs">{lead.email}</div>
             </div>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold text-xs transition-colors duration-300',
-                done ? 'bg-ok-soft text-ok-ink' : 'bg-hover text-muted'
+                'inline-flex items-center gap-1 rounded-full border px-2 py-px font-medium text-xs transition-colors duration-300',
+                done ? 'border-ok/35 bg-ok-soft text-ok-ink' : 'border-line text-muted'
               )}
             >
               {done ? <TickIcon className="size-3.5 stroke-[2.6]" /> : null}

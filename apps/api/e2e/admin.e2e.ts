@@ -185,6 +185,28 @@ describe('Admin lists and support access', () => {
     expect(supportOnly.every((entry: { action: string }) => entry.action.startsWith('support.session'))).toBe(true);
   });
 
+  it('records a staff download of customer data in the audit trail, and a plain read not at all', async () => {
+    const asCarolWorkspace = { 'x-workspace-id': carolWorkspace };
+    await staff.post(`/admin/workspaces/${carolWorkspace}/support-session`, {
+      reason: 'Customer asked for their numbers',
+    });
+
+    expect((await staff.get('/mailboxes', asCarolWorkspace)).status).toBe(200);
+    expect((await staff.get('/stats/export.csv', asCarolWorkspace)).status).toBe(200);
+    await staff.delete('/admin/support-session');
+
+    const requests = (await staff.get(`/admin/audit-log?workspaceId=${carolWorkspace}&action=support.request`)).json
+      .items;
+    const downloads = requests.filter((entry: { details: { route: string } }) =>
+      entry.details.route.endsWith('/export.csv')
+    );
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0].details).toEqual({ method: 'GET', route: '/api/v1/stats/export.csv' });
+    expect(requests.some((entry: { details: { route: string } }) => entry.details.route.endsWith('/mailboxes'))).toBe(
+      false
+    );
+  });
+
   it('ends the previous support session when a new one starts', async () => {
     // One click, no reason: still opened, still audited.
     const noReason = await staff.post(`/admin/workspaces/${carolWorkspace}/support-session`, {});

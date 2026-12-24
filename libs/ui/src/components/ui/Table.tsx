@@ -34,24 +34,21 @@ export type TableProps<T> = {
   onOpen?: (row: T) => void;
   /** Tick boxes for bulk actions. */
   ticks?: TableTicks;
-  /** `roomy` for customers, `dense` for staff (more rows, uppercase headings). */
+  /** `roomy` (40px rows) for customers, `dense` (36px rows) for staff. */
   density?: 'roomy' | 'dense';
   hideHeader?: boolean;
 };
 
 const DENSITY = {
-  roomy: { cell: 'h-[68px] px-5 text-[15px]', head: 'px-5 py-3 text-[13px]' },
-  dense: {
-    cell: 'h-[52px] px-[18px] text-sm',
-    head: 'px-[18px] py-3 text-xs uppercase tracking-[0.06em]',
-  },
+  roomy: { cell: 'h-10 px-4 text-[13px]', head: 'px-4 py-2' },
+  dense: { cell: 'h-9 px-4 text-[13px]', head: 'px-4 py-2' },
 } as const;
 
 const WIDE_ONLY = 'max-[760px]:hidden';
 
-/** Muted heading cells that stay under the top bar while the rows scroll. */
+/** Mono uppercase heading cells that stay under the top bar while the rows scroll. */
 const HEAD_CELL =
-  'sticky top-[var(--sticky-top,0px)] z-[2] whitespace-nowrap border-line border-b bg-field font-medium text-muted first:rounded-tl-2xl last:rounded-tr-2xl';
+  'eyebrow sticky top-[var(--sticky-top,0px)] z-[2] whitespace-nowrap border-line border-b bg-side text-[11px] text-muted first:rounded-tl-xl last:rounded-tr-xl';
 
 /** The one table. Takes plain columns and rows; the page decides what goes in each cell. */
 export default function Table<T>({
@@ -75,7 +72,7 @@ export default function Table<T>({
         <thead className={hideHeader ? 'sr-only' : undefined}>
           <tr>
             {ticks ? (
-              <th scope="col" className={cn('w-14 pl-[18px]', HEAD_CELL)}>
+              <th scope="col" className={cn('w-12 pl-4', HEAD_CELL)}>
                 <Checkbox
                   aria-label="Tick every row on this page"
                   checked={ticks.pageState === 'all'}
@@ -110,12 +107,12 @@ export default function Table<T>({
               <tr
                 key={id}
                 className={cn(
-                  'relative border-line border-b transition-colors last:border-b-0 hover:bg-hover',
+                  'relative border-line border-b transition-colors last:border-b-0 hover:bg-raised',
                   ticked && 'bg-info hover:bg-info'
                 )}
               >
                 {ticks ? (
-                  <td className="relative z-[1] pl-[18px]">
+                  <td className="relative z-[1] pl-4">
                     <Checkbox aria-label="Tick this row" checked={ticked} onChange={() => ticks.onTick(id)} />
                   </td>
                 ) : null}
@@ -138,7 +135,7 @@ export default function Table<T>({
                 ))}
                 {onOpen ? (
                   // As narrow as the arrow even when the header row (which sizes it) is hidden, so it sits at the edge.
-                  <td aria-hidden className="w-px pr-[18px] text-muted">
+                  <td aria-hidden className="w-px pr-4 text-muted">
                     <ChevronRightIcon />
                   </td>
                 ) : null}
@@ -169,8 +166,8 @@ type CellTextProps = { title: ReactNode; detail?: ReactNode };
 export function CellText({ title, detail }: CellTextProps) {
   return (
     <span className="grid min-w-0 gap-0.5 leading-tight">
-      <b className="truncate font-semibold">{title}</b>
-      {detail ? <span className="truncate text-[0.875em] text-muted">{detail}</span> : null}
+      <b className="truncate font-medium">{title}</b>
+      {detail ? <span className="truncate text-[0.92em] text-muted">{detail}</span> : null}
     </span>
   );
 }

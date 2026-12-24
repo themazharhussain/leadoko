@@ -20,18 +20,18 @@ export default function SearchInput({ value, onChange, label, placeholder, class
   const id = useId();
 
   return (
-    <div className={cn('relative min-w-[220px] max-w-[360px] flex-1', className)}>
+    <div className={cn('relative min-w-[180px] max-w-[360px] flex-1', className)}>
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted" />
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted" />
       <Input
         id={id}
         type="search"
         value={value}
         placeholder={placeholder ?? label}
         onChange={(event) => onChange(event.target.value)}
-        className="pl-11"
+        className="min-h-8 py-1 pl-8 text-[13px]"
       />
     </div>
   );

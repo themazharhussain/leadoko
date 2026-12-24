@@ -1,6 +1,7 @@
 'use client';
 
 import Button from '@leadoko/ui/components/ui/Button';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
 import PageTitle from '@leadoko/ui/components/ui/PageTitle';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
@@ -10,6 +11,7 @@ import { useAction } from '@leadoko/ui/hooks/useAction';
 import { usePagedList } from '@leadoko/ui/hooks/usePagedList';
 import { formatPer100 } from '@leadoko/ui/utils/format';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { workspaceKeys } from '@/api/queryKeys';
 import { createTemplate, listTemplates } from '@/api/templatesApi';
 import CampaignsTabs from '@/components/campaigns/CampaignsTabs';
@@ -53,7 +55,8 @@ const COLUMNS: Column<Template>[] = [
 /** Emails people can reuse in any campaign, each with up to three versions. */
 export default function SavedEmailsPage() {
   const router = useRouter();
-  const list = usePagedList({ queryKey: workspaceKeys.templates(), fetchPage: listTemplates });
+  const [search, setSearch] = useState('');
+  const list = usePagedList({ queryKey: workspaceKeys.templates(), fetchPage: listTemplates, search });
 
   const create = useAction({
     run: () => createTemplate('New saved email'),
@@ -75,14 +78,22 @@ export default function SavedEmailsPage() {
         Reuse them in any campaign, with up to three versions each.
       </PageTitle>
       <CampaignsTabs />
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, label: 'Find a saved email' }}
+        active={Boolean(search)}
+        onReset={() => setSearch('')}
+      />
       <PagedTable
         caption="Saved emails"
-        hideHeader
         list={list}
         columns={COLUMNS}
         rowId={(t) => t.id}
         onOpen={(t) => router.push(ROUTES.savedEmail(t.id))}
-        empty={{ title: 'No saved emails yet', text: 'Press New saved email to write one.', art: 'emails' }}
+        empty={
+          search
+            ? { title: 'No saved email matches', text: 'Check the spelling.', art: 'search' }
+            : { title: 'No saved emails yet', text: 'Press New saved email to write one.', art: 'emails' }
+        }
       />
     </>
   );

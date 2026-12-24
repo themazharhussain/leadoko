@@ -25,8 +25,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   // Light is the default whatever the phone's setting; Dark is only ever chosen in the app.
   // (Following the phone here turned the browser bar near-black above a light page.)
-  themeColor: '#f8f7fc',
-  colorScheme: 'light',
+  themeColor: '#09090b',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

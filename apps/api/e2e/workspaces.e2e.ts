@@ -1,5 +1,6 @@
+import { acrossWorkspaces } from '@leadoko/application-generic/db/tenancy';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Client, signIn } from './client.js';
+import { Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
 let api: TestApi;
@@ -41,11 +42,36 @@ describe('Workspaces', () => {
 
   it('asks which workspace when a person has two and did not say', async () => {
     const carl = await signIn(api, 'carl.ws@example.com');
-    await carl.post('/workspaces', { name: 'Second Co' });
+    const carlId = (await carl.get('/me')).json.user.userId;
+    const other = await testDb(api).workspace.create({ data: { name: 'Second Co', createdBy: carlId } });
+    await testDb(api).member.create({ data: { workspaceId: other.id, userId: carlId, role: 'member' } });
 
     const reply = await carl.get('/workspaces/current');
     expect(reply.json.code).toBe('VALIDATION_FAILED');
     expect(reply.json.message).toContain('Choose a workspace');
+  });
+
+  it('refuses a second workspace for someone who already belongs to one, and changes nothing', async () => {
+    const dora = await signIn(api, 'dora.ws@example.com');
+    const before = (await dora.get('/me')).json.workspaces;
+
+    const refused = await dora.post('/workspaces', { name: 'Another Co' });
+
+    expect(refused.status).toBe(409);
+    expect(refused.json.code).toBe('WORKSPACE_ALREADY_EXISTS');
+    expect((await dora.get('/me')).json.workspaces).toEqual(before);
+  });
+
+  it('creates a first workspace for a person who has none', async () => {
+    const eli = await signIn(api, 'eli.ws@example.com');
+    const eliId = (await eli.get('/me')).json.user.userId;
+    await acrossWorkspaces('test: a person with no workspace', () =>
+      testDb(api).member.deleteMany({ where: { userId: eliId } })
+    );
+
+    const made = await eli.post('/workspaces', { name: 'Eli Ltd' });
+
+    expect(made.json).toMatchObject({ name: 'Eli Ltd', role: 'owner' });
   });
 
   it('refuses everything without a session', async () => {

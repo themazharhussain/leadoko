@@ -15,7 +15,7 @@ export default function ConnectMini() {
         <span
           key={name}
           className={cn(
-            'inline-flex items-center gap-2 rounded-full border px-3.5 py-2 font-medium text-sm transition-[opacity,transform,background-color,border-color] duration-500',
+            'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-xs transition-[opacity,transform,background-color,border-color] duration-500',
             seen ? 'translate-y-0 border-ok/40 bg-ok-soft opacity-100' : 'translate-y-2 border-line bg-canvas opacity-0'
           )}
           style={{ transitionDelay: reduced ? '0ms' : `${index * 160}ms` }}

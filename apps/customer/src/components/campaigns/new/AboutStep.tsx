@@ -13,9 +13,9 @@ import type { CampaignDraftMessage } from '@/types/types';
 import GoodRequestTips from './GoodRequestTips';
 
 const EXAMPLES = [
-  'I sell organic skincare and want to get into independent beauty salons in Dorset. I’d like to speak to the owner and offer them a free sample box.',
-  'Commercial managers at every League One football club, about matchday sponsorship for next season.',
-  'Owners of vegan cafés in Bristol. We make barista oat milk and want to offer them a free case to try.',
+  'I sell organic skincare and want to get into independent beauty salons in Toronto. I’d like to speak to the owner and offer them a free sample box.',
+  'Marketing managers at software companies anywhere in the world with 50 to 200 staff, about our video editing service.',
+  'Owners of vegan cafés in Melbourne. We make barista oat milk and want to offer them a free case to try.',
 ] as const;
 
 const THINK = [

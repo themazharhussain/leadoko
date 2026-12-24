@@ -27,6 +27,17 @@ export function loadE2eEnv(): void {
     ENGINE_NODE_ID: 'engine-e2e',
     // Unsubscribe tickets are minted and checked inside the tests only, so any 32+ character value will do.
     LINK_SIGNING_SECRET: process.env.LINK_SIGNING_SECRET || 'e2e-link-signing-secret-at-least-32-chars',
+    // Every connect method is switched on with stand-in app settings, so the tests never depend on what a
+    // developer's .env.local happens to hold. Calls to Microsoft and Google are faked inside the tests.
+    MICROSOFT_CLIENT_ID: 'e2e-microsoft-client',
+    MICROSOFT_CLIENT_SECRET: 'e2e-microsoft-secret',
+    MICROSOFT_TENANT: 'common',
+    MICROSOFT_REDIRECT_URI: 'http://localhost:3001/api/v1/mailboxes/microsoft/callback',
+    GOOGLE_DELEGATION_CLIENT_ID: 'e2e-google-delegation-client',
+    GOOGLE_DELEGATION_KEY_FILE: 'e2e-google-delegation-key.json',
+    GOOGLE_SIGNIN_CLIENT_ID: 'e2e-google-signin-client',
+    GOOGLE_SIGNIN_CLIENT_SECRET: 'e2e-google-signin-secret',
+    GOOGLE_SIGNIN_REDIRECT_URI: 'http://localhost:3001/api/v1/mailbox-grants/google/callback',
   });
 
   // Vitest sets TEST=true, which Better Auth also reads as "switch off security checks" (see NODE_ENV above).

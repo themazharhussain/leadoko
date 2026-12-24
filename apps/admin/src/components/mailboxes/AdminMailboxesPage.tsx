@@ -1,7 +1,7 @@
 'use client';
 
+import { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
 import PagedTable from '@leadoko/ui/components/ui/PagedTable';
-import { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import { CellText, type Column } from '@leadoko/ui/components/ui/Table';
 import { ROUTES } from '@leadoko/ui/constants/routes';
@@ -36,9 +36,9 @@ const COLUMNS: Column<AdminMailbox>[] = [
     cell: (m) => (
       <span className="grid justify-items-start gap-0.5">
         <StatusTag {...tagProps(MAILBOX_STATE[m.displayStatus])} />
-        {m.failingChecks ? <span className="text-[13.5px] text-warn">failing {m.failingChecks} checks</span> : null}
+        {m.failingChecks ? <span className="text-[13.5px] text-warn-ink">failing {m.failingChecks} checks</span> : null}
         {m.health && m.health !== 'normal' ? (
-          <span className="text-[13.5px] text-warn">
+          <span className="text-[13.5px] text-warn-ink">
             {m.healthReason ?? `Sending ${m.health === 'slow' ? 'slowed' : 'paused'}`}
           </span>
         ) : null}
@@ -87,7 +87,7 @@ export default function AdminMailboxesPage({ workspaceId: only }: { workspaceId?
           ) : null}
         </>
       }
-      filters={[{ options: withCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }]}
+      filters={[{ options: withFilterCounts(FILTERS, page.list.counts), value: page.status, onChange: page.setStatus }]}
       search={{ value: page.search, onChange: page.setSearch, label: 'Find an email account' }}
     >
       <PagedTable

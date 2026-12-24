@@ -10,11 +10,11 @@ export default function RepliesMini() {
       {EXAMPLE_REPLIES.slice(0, 3).map((reply) => (
         <RevealItem
           key={reply.name}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-canvas px-3 py-2.5"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-line bg-canvas px-3 py-2"
         >
           <Avatar name={reply.name} tone="hot" />
           <div className="min-w-0">
-            <div className="truncate font-semibold text-sm">
+            <div className="truncate font-medium text-[13px]">
               {reply.name} <span className="font-normal text-muted">· {reply.org}</span>
             </div>
             <div className="truncate text-muted text-xs">{reply.text}</div>

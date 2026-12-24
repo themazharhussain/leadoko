@@ -16,10 +16,10 @@ type EmptyStateProps = {
 /** What a list says when there is nothing in it, and the one thing to do about it. */
 export default function EmptyState({ title, children, action, mark = false, art }: EmptyStateProps) {
   return (
-    <Panel className="grid justify-items-center gap-2 border-dashed px-6 py-12 text-center text-muted shadow-none">
-      {art ? <EmptyArt name={art} /> : mark ? <LogoMark className="size-10" /> : null}
-      <h2 className="mt-1 font-heading font-semibold text-ink text-lg">{title}</h2>
-      {children ? <p className="max-w-[46ch] text-[15px]">{children}</p> : null}
+    <Panel className="grid justify-items-center gap-2 px-6 py-10 text-center text-muted">
+      {art ? <EmptyArt name={art} /> : mark ? <LogoMark className="size-9" /> : null}
+      <h2 className="mt-1 font-heading font-semibold text-base text-ink">{title}</h2>
+      {children ? <p className="max-w-[46ch] text-sm">{children}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </Panel>
   );

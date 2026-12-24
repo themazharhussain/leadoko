@@ -10,11 +10,12 @@ import {
   Post,
   Put,
   Query,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiOkResponse, ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { CurrentViewer, CurrentWorkspace, RequestId, type Viewer } from '../auth/request-context.js';
 import type { AppConfig } from '../config/config.js';
@@ -27,6 +28,7 @@ import { pageQuerySchema, pageReply, searchParam } from '../http/paging.js';
 import { idParam, parseBody } from '../http/parse-body.js';
 import { RequireRole, WorkspaceGuard } from '../workspaces/workspace.guard.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
+import { ConnectLimiter } from './connect-limiter.js';
 import { connectMethods, microsoftApp } from './connect-methods.js';
 import { OAuthStateStore } from './grants/oauth-state.js';
 import { PRESETS } from './imap/mail-servers.js';
@@ -102,6 +104,7 @@ export class MailboxesController {
     private readonly mailboxes: MailboxesService,
     private readonly imports: ImportsService,
     private readonly states: OAuthStateStore,
+    private readonly limiter: ConnectLimiter,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
 
@@ -126,13 +129,15 @@ export class MailboxesController {
   @ApiOperation({ summary: 'Connect a Gmail or Google Workspace inbox with an app password (tested first)' })
   @ApiBody({ schema: apiSchema(appPasswordBody) })
   @ApiOkResponse({ schema: apiSchema(mailboxSummary) })
-  @ApiErrors(400, 401, 403, 404)
-  connectAppPassword(
+  @ApiErrors(400, 401, 403, 404, 429)
+  async connectAppPassword(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countConnect(workspace.id, request.ip);
     return this.mailboxes.connectAppPassword(workspace, viewer.userId, parseBody(appPasswordBody, body), requestId);
   }
 
@@ -141,14 +146,16 @@ export class MailboxesController {
   @ApiOperation({ summary: 'Reconnect an inbox with a new app password, keeping its history' })
   @ApiBody({ schema: apiSchema(reconnectBody) })
   @ApiOkResponse({ schema: apiSchema(mailboxSummary) })
-  @ApiErrors(400, 401, 403, 404)
-  reconnectAppPassword(
+  @ApiErrors(400, 401, 403, 404, 429)
+  async reconnectAppPassword(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Param('id') id: string,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countConnect(workspace.id, request.ip);
     const { appPassword } = parseBody(reconnectBody, body);
     return this.mailboxes.reconnectAppPassword(workspace, viewer.userId, idParam(id), appPassword, requestId);
   }
@@ -173,13 +180,15 @@ export class MailboxesController {
   })
   @ApiBody({ schema: apiSchema(serverBody) })
   @ApiOkResponse({ schema: apiSchema(mailboxSummary) })
-  @ApiErrors(400, 401, 403, 404, 409, 502)
-  connectServer(
+  @ApiErrors(400, 401, 403, 404, 409, 502, 429)
+  async connectServer(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countConnect(workspace.id, request.ip);
     return this.mailboxes.connectServer(workspace, viewer.userId, parseBody(serverBody, body), requestId);
   }
 
@@ -205,14 +214,16 @@ export class MailboxesController {
   @ApiOperation({ summary: 'Reconnect an other-provider inbox with a new password, keeping its history' })
   @ApiBody({ schema: apiSchema(serverReconnectBody) })
   @ApiOkResponse({ schema: apiSchema(mailboxSummary) })
-  @ApiErrors(400, 401, 403, 404, 502)
-  reconnectServer(
+  @ApiErrors(400, 401, 403, 404, 502, 429)
+  async reconnectServer(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Param('id') id: string,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countConnect(workspace.id, request.ip);
     const input = parseBody(serverReconnectBody, body);
     return this.mailboxes.reconnectServer(workspace, viewer.userId, idParam(id), input, requestId);
   }
@@ -285,13 +296,15 @@ export class MailboxesController {
   @RequireRole('owner', 'admin')
   @ApiOperation({ summary: 'Import the ready rows of a CSV of up to 500 inboxes; runs in the background' })
   @ApiBody({ schema: apiSchema(importBody) })
-  @ApiErrors(400, 401, 403, 404)
-  startImport(
+  @ApiErrors(400, 401, 403, 404, 429)
+  async startImport(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Body() body: unknown,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countImport(workspace.id, request.ip);
     return this.imports.start(workspace, viewer.userId, parseBody(importBody, body).csv, requestId);
   }
 

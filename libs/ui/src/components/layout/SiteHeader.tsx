@@ -7,8 +7,6 @@ import SiteMenu from './SiteMenu';
 import { HEADER_PILL, MENU_ROW } from './siteHeaderStyles';
 
 type SiteHeaderProps = {
-  /** The page opens on a dark hero: light text until the bar lifts off the top. */
-  overHero?: boolean;
   /** The right end: who is signed in, or the way to sign in. Passed in, as shared code knows nothing of accounts. */
   account: ReactNode;
   /** The account's link inside the phone menu. */
@@ -23,12 +21,12 @@ const SECTION_LINKS = [
 ] as const;
 
 /** The website's bar: logo, section links and the one main button. On phones the links fold into a menu. */
-export default function SiteHeader({ overHero = false, account, menuAccount }: SiteHeaderProps) {
+export default function SiteHeader({ account, menuAccount }: SiteHeaderProps) {
   return (
-    <SiteHeaderBar overHero={overHero}>
+    <SiteHeaderBar>
       <Brand />
 
-      <nav aria-label="Main" className="flex items-center gap-1 text-[15px] max-[860px]:hidden">
+      <nav aria-label="Main" className="flex items-center gap-1 max-[860px]:hidden">
         {SECTION_LINKS.map((link) => (
           <Link key={link.href} href={link.href} className={HEADER_PILL}>
             {link.label}
@@ -36,7 +34,7 @@ export default function SiteHeader({ overHero = false, account, menuAccount }: S
         ))}
       </nav>
 
-      <div className="flex items-center gap-1.5 justify-self-end text-[15px]">
+      <div className="flex items-center gap-1.5 justify-self-end">
         {account}
         <SiteMenu>
           {SECTION_LINKS.map((link) => (

@@ -1,12 +1,12 @@
 'use client';
 
 import EmptyState from '@leadoko/ui/components/ui/EmptyState';
+import FacetedFilter, { withFilterCounts } from '@leadoko/ui/components/ui/FacetedFilter';
+import ListToolbar from '@leadoko/ui/components/ui/ListToolbar';
 import Panel from '@leadoko/ui/components/ui/Panel';
 import QueryState from '@leadoko/ui/components/ui/QueryState';
-import SegmentedControl, { withCounts } from '@leadoko/ui/components/ui/SegmentedControl';
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
 import Table, { CellText, type Column } from '@leadoko/ui/components/ui/Table';
-import Toolbar from '@leadoko/ui/components/ui/Toolbar';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import { formatDateTime } from '@leadoko/ui/utils/format';
 import { useQuery } from '@tanstack/react-query';
@@ -19,7 +19,6 @@ import type { AdminAlert, AdminAlerts } from '@/types/types';
 import { ALERT_KIND, tagProps } from '@/utils/words';
 
 const FILTERS = [
-  { value: 'all', label: 'All' },
   { value: 'mailbox_paused', label: 'Paused', attention: true },
   { value: 'mailbox_slowed', label: 'Slowed' },
   { value: 'blocklisted', label: 'Blocklisted', attention: true },
@@ -54,7 +53,7 @@ const counts = (alerts: AdminAlerts) => ({ all: alerts.items.length, ...alerts.c
 /** Everything across every customer that a person should look at, newest first. */
 export default function AlertsPage() {
   const query = useQuery({ queryKey: adminKeys.alerts(), queryFn: getAlerts });
-  const [kind, setKind] = useState('all');
+  const [kind, setKind] = useState('');
 
   return (
     <>
@@ -64,18 +63,17 @@ export default function AlertsPage() {
       </AdminPageHead>
       <QueryState query={query} failure="We couldn’t load the alerts">
         {(alerts) => {
-          const rows = alerts.items.filter((alert) => kind === 'all' || alert.kind === kind);
+          const rows = alerts.items.filter((alert) => kind === '' || alert.kind === kind);
           return (
             <>
-              <Toolbar>
-                <SegmentedControl
-                  variant="pills"
-                  label="Show"
-                  options={withCounts(FILTERS, counts(alerts))}
+              <ListToolbar active={kind !== ''} onReset={() => setKind('')}>
+                <FacetedFilter
+                  title="Kind"
+                  options={withFilterCounts(FILTERS, counts(alerts))}
                   value={kind}
                   onChange={setKind}
                 />
-              </Toolbar>
+              </ListToolbar>
               {rows.length ? (
                 <Panel className="overflow-hidden">
                   <Table

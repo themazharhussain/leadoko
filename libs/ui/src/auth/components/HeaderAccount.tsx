@@ -18,7 +18,7 @@ export default function HeaderAccount() {
   const dashboard = home.state === 'signed-in' ? home.home : home.state === 'checking' ? hint : null;
   if (dashboard) {
     return (
-      <ButtonLink href={dashboard} variant="primary" size="sm" className="min-h-11 px-[18px]">
+      <ButtonLink href={dashboard} variant="primary" size="sm">
         Dashboard
       </ButtonLink>
     );
@@ -31,7 +31,7 @@ export default function HeaderAccount() {
       <Link href={ROUTES.signIn} className={cn(HEADER_PILL, 'max-[860px]:hidden')}>
         Log in
       </Link>
-      <ButtonLink href={ROUTES.signUp} variant="primary" size="sm" className="min-h-11 px-[18px]">
+      <ButtonLink href={ROUTES.signUp} variant="primary" size="sm">
         Start free trial
       </ButtonLink>
     </span>

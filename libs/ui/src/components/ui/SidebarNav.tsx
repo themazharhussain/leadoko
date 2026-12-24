@@ -58,14 +58,21 @@ function NavList({
   pathname,
 }: SidebarNavProps & { pathname: string | null }) {
   return (
-    <nav aria-label={label} className={cn('grid gap-1.5', phone === 'tabs' && 'max-[760px]:flex max-[760px]:gap-0.5')}>
+    <nav aria-label={label} className={cn('grid gap-0.5', phone === 'tabs' && 'max-[760px]:flex max-[760px]:gap-0.5')}>
       {sections.map((section, index) => (
         <div
           key={section.title ?? index}
-          className={cn('grid gap-1', phone === 'tabs' && 'max-[760px]:flex max-[760px]:flex-1 max-[760px]:gap-0.5')}
+          className={cn('grid gap-0.5', phone === 'tabs' && 'max-[760px]:flex max-[760px]:flex-1 max-[760px]:gap-0.5')}
         >
           {section.title ? (
-            <span className="px-3 pt-4 pb-1.5 font-medium text-muted text-xs">{section.title}</span>
+            <span
+              className={cn(
+                'eyebrow px-2.5 pt-4 pb-1 text-[10.5px] text-muted',
+                phone === 'tabs' && 'max-[760px]:hidden'
+              )}
+            >
+              {section.title}
+            </span>
           ) : null}
           {section.items.map((item) => {
             const current = isCurrent(item, pathname);
@@ -77,17 +84,19 @@ function NavList({
                 onClick={onNavigate}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 font-medium text-[15px] no-underline transition-colors',
-                  current ? 'bg-brand-soft text-brand-strong' : 'text-muted hover:bg-hover hover:text-ink',
+                  'relative flex min-h-8 items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 font-medium text-[13px] no-underline transition-colors',
+                  current
+                    ? 'bg-brand-soft text-ink before:absolute before:top-1.5 before:bottom-1.5 before:-left-0.5 before:w-0.5 before:rounded-full before:bg-brand max-[760px]:before:hidden'
+                    : 'text-muted hover:bg-hover hover:text-ink',
                   phone === 'tabs' &&
-                    'max-[760px]:min-h-10 max-[760px]:flex-auto max-[760px]:justify-center max-[760px]:gap-[5px] max-[760px]:px-2 max-[760px]:text-[13px]'
+                    'max-[760px]:min-h-9 max-[760px]:flex-auto max-[760px]:justify-center max-[760px]:gap-[5px] max-[760px]:px-2 max-[760px]:text-[13px]'
                 )}
               >
                 {Icon ? (
                   <Icon
                     className={cn(
-                      'size-[18px] stroke-[1.8]',
-                      current ? 'text-brand' : 'text-muted',
+                      'size-4 stroke-[1.8]',
+                      current ? 'text-brand-strong' : 'text-muted',
                       phone === 'tabs' && 'max-[760px]:hidden'
                     )}
                   />
@@ -118,8 +127,8 @@ export function NavBadge({ tone, meaning, children }: NavBadgeProps) {
   return (
     <span
       className={cn(
-        'inline-grid h-[22px] min-w-[22px] place-items-center rounded-full px-[7px] font-medium font-mono text-xs tabular-nums',
-        tone === 'hot' ? 'bg-brand text-white' : 'bg-warn-soft text-warn-ink'
+        'inline-grid h-[18px] min-w-[18px] place-items-center rounded-full px-1.5 font-medium font-mono text-[11px] tabular-nums',
+        tone === 'hot' ? 'bg-brand text-white' : 'border border-warn/30 bg-warn-soft text-warn-ink'
       )}
     >
       {children}
