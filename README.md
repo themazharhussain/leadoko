@@ -18,13 +18,13 @@ It is a full product, not a demo: a public website, a customer dashboard, an adm
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| ![Features](docs/screenshots/website-features.png) Website: features | ![Pricing](docs/screenshots/website-pricing.png) Website: pricing |
+|                                                                                                                     |                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| ![Features](docs/screenshots/website-features.png) Website: features                                                | ![Pricing](docs/screenshots/website-pricing.png) Website: pricing                                                              |
 | ![New campaign](docs/screenshots/dashboard-new-campaign.png) Dashboard: start a campaign by describing who to reach | ![Connect an inbox](docs/screenshots/dashboard-connect-inbox.png) Dashboard: connect Google, Microsoft or many inboxes at once |
-| ![Interested replies](docs/screenshots/dashboard-interested.png) Dashboard: interested replies | ![Email accounts](docs/screenshots/dashboard-email-accounts.png) Dashboard: email accounts, with search and filters |
-| ![Contacts](docs/screenshots/dashboard-contacts.png) Dashboard: contacts and the do-not-contact list | ![Team](docs/screenshots/dashboard-team.png) Dashboard: team and invites |
-| ![Admin today](docs/screenshots/admin-today.png) Admin: today at a glance | ![Admin jobs](docs/screenshots/admin-jobs.png) Admin: background jobs and failures |
+| ![Interested replies](docs/screenshots/dashboard-interested.png) Dashboard: interested replies                      | ![Email accounts](docs/screenshots/dashboard-email-accounts.png) Dashboard: email accounts, with search and filters            |
+| ![Contacts](docs/screenshots/dashboard-contacts.png) Dashboard: contacts and the do-not-contact list                | ![Team](docs/screenshots/dashboard-team.png) Dashboard: team and invites                                                       |
+| ![Admin today](docs/screenshots/admin-today.png) Admin: today at a glance                                           | ![Admin jobs](docs/screenshots/admin-jobs.png) Admin: background jobs and failures                                             |
 
 ## How it is built
 
@@ -41,14 +41,14 @@ It is a full product, not a demo: a public website, a customer dashboard, an adm
             Gmail API · Microsoft Graph · IMAP/SMTP · Stripe · lead and verification providers
 ```
 
-| Area | Technology |
-| --- | --- |
-| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, motion |
-| Backend | NestJS 12 on Fastify, TypeScript (ES modules), zod validation, Swagger docs |
-| Data | PostgreSQL 18 with Prisma 7, Valkey (Redis-compatible) with BullMQ queues |
-| Auth | Passwordless sign-in by emailed link (Better Auth), Google and Microsoft OAuth for inboxes |
-| Payments | Stripe subscriptions and webhooks |
-| Tooling | pnpm workspaces, Nx, Biome (lint and format), Vitest (unit and end-to-end tests), Husky |
+| Area     | Technology                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------ |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, TanStack Query, motion      |
+| Backend  | NestJS 12 on Fastify, TypeScript (ES modules), zod validation, Swagger docs                |
+| Data     | PostgreSQL 18 with Prisma 7, Valkey (Redis-compatible) with BullMQ queues                  |
+| Auth     | Passwordless sign-in by emailed link (Better Auth), Google and Microsoft OAuth for inboxes |
+| Payments | Stripe subscriptions and webhooks                                                          |
+| Tooling  | pnpm workspaces, Nx, Biome (lint and format), Vitest (unit and end-to-end tests), Husky    |
 
 Some engineering points worth a look:
 
@@ -126,11 +126,11 @@ pnpm dev
 
 This starts all five parts. Open:
 
-| What | Address |
-| --- | --- |
-| Website | http://localhost:3000 |
-| Customer dashboard | http://localhost:3002 |
-| Admin dashboard | http://localhost:3003 |
+| What               | Address                    |
+| ------------------ | -------------------------- |
+| Website            | http://localhost:3000      |
+| Customer dashboard | http://localhost:3002      |
+| Admin dashboard    | http://localhost:3003      |
 | API docs (Swagger) | http://localhost:3001/docs |
 
 ### 6. Sign in
@@ -167,18 +167,18 @@ Nx caches results, so a second run only redoes what changed.
 
 A pnpm workspace run with [Nx](https://nx.dev): apps in `apps/`, shared code in `libs/`.
 
-| Folder | What it is | Port |
-| --- | --- | --- |
-| `apps/web` | Public website: home page, pricing, legal pages | 3000 |
-| `apps/customer` | Customer dashboard: sign up, campaigns, contacts, email accounts, replies, settings | 3002 |
-| `apps/admin` | Admin dashboard for staff | 3003 |
-| `apps/api` | REST API, plus admin scripts and the end-to-end tests | 3001 |
-| `apps/worker` | Background engine: scheduling, sending, reading mail, finding leads | |
-| `libs/application-generic` | All backend logic, shared by the API and the engine | |
-| `libs/dal` | Database schema, migrations, the Prisma client and the workspace guard | |
-| `libs/ui` | Shared UI kit, sign-in, hooks, helpers and design tokens for the three web apps | |
-| `libs/testing` | Fake mail readers and senders for tests | |
-| `docs/` | How each part works: connecting inboxes, sending, reading replies, campaigns, billing, deploys | |
+| Folder                     | What it is                                                                                     | Port |
+| -------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
+| `apps/web`                 | Public website: home page, pricing, legal pages                                                | 3000 |
+| `apps/customer`            | Customer dashboard: sign up, campaigns, contacts, email accounts, replies, settings            | 3002 |
+| `apps/admin`               | Admin dashboard for staff                                                                      | 3003 |
+| `apps/api`                 | REST API, plus admin scripts and the end-to-end tests                                          | 3001 |
+| `apps/worker`              | Background engine: scheduling, sending, reading mail, finding leads                            |      |
+| `libs/application-generic` | All backend logic, shared by the API and the engine                                            |      |
+| `libs/dal`                 | Database schema, migrations, the Prisma client and the workspace guard                         |      |
+| `libs/ui`                  | Shared UI kit, sign-in, hooks, helpers and design tokens for the three web apps                |      |
+| `libs/testing`             | Fake mail readers and senders for tests                                                        |      |
+| `docs/`                    | How each part works: connecting inboxes, sending, reading replies, campaigns, billing, deploys |      |
 
 ## Deploying
 
