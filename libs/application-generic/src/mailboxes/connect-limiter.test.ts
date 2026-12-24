@@ -2,7 +2,7 @@ import type { Redis } from 'ioredis';
 import { describe, expect, it } from 'vitest';
 import { refuseOverPublicLimit } from '../http/public-route-limit.js';
 import { ConnectLimiter } from './connect-limiter.js';
-import { CONNECT_ATTEMPTS_PER_HOUR, IMPORTS_PER_HOUR } from './limits.js';
+import { CONNECT_ATTEMPTS_PER_HOUR, HOST_LOOKUPS_PER_HOUR, IMPORTS_PER_HOUR } from './limits.js';
 
 /** Just the two calls isOverLimit makes, counting in memory. */
 function fakeValkey(): Redis {
@@ -41,6 +41,14 @@ describe('ConnectLimiter', () => {
     for (let i = 0; i < IMPORTS_PER_HOUR; i++) await limiter.countImport('w1', '10.0.0.1');
 
     await expect(limiter.countImport('w1', '10.0.0.1')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    await expect(limiter.countConnect('w1', '10.0.0.1')).resolves.toBeUndefined();
+  });
+
+  it('counts who-hosts-this lookups apart from connects', async () => {
+    const limiter = new ConnectLimiter(fakeValkey());
+    for (let i = 0; i < HOST_LOOKUPS_PER_HOUR; i++) await limiter.countLookup('w1', '10.0.0.1');
+
+    await expect(limiter.countLookup('w1', '10.0.0.1')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
     await expect(limiter.countConnect('w1', '10.0.0.1')).resolves.toBeUndefined();
   });
 });

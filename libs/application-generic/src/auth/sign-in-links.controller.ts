@@ -1,6 +1,5 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ApiErrors, apiSchema } from '../http/api-docs.js';
@@ -8,6 +7,7 @@ import { parseBody } from '../http/parse-body.js';
 import { Public } from './public.decorator.js';
 import { RequestId } from './request-context.js';
 import { SignInLinksService } from './sign-in-links.service.js';
+import { trustedHeaders } from './web-request.js';
 
 // Better Auth stores addresses lower-cased, so the lookup and the rate limit use the same form.
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254)).meta({ example: 'anna@acme.com' });
@@ -42,7 +42,7 @@ export class SignInLinksController {
   @ApiErrors(400)
   async signIn(@Body() body: unknown, @Req() request: FastifyRequest, @RequestId() requestId: string) {
     const link = parseBody(signInBody, body);
-    await this.links.request({ intent: 'sign-in', ...link }, fromNodeHeaders(request.headers), request.ip, requestId);
+    await this.links.request({ intent: 'sign-in', ...link }, trustedHeaders(request), request.ip, requestId);
     return { status: true as const };
   }
 
@@ -58,7 +58,7 @@ export class SignInLinksController {
   @ApiErrors(400)
   async signUp(@Body() body: unknown, @Req() request: FastifyRequest, @RequestId() requestId: string) {
     const link = parseBody(signUpBody, body);
-    await this.links.request({ intent: 'sign-up', ...link }, fromNodeHeaders(request.headers), request.ip, requestId);
+    await this.links.request({ intent: 'sign-up', ...link }, trustedHeaders(request), request.ip, requestId);
     return { status: true as const };
   }
 }

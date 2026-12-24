@@ -7,12 +7,34 @@ const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
 // Fastify has already read the body, so its original length no longer applies to the body we rebuild.
 const SKIPPED_HEADERS = new Set(['content-length', 'connection', 'transfer-encoding']);
 
-export function toWebRequest(request: FastifyRequest, baseUrl: string): Request {
+// Headers that say which address a request came from. Better Auth reads them for its own rate limit and for the
+// address stored with a session, so only the address our proxy saw (request.ip, app-setup.ts) may reach it.
+const CLIENT_ADDRESS_HEADERS = new Set([
+  'x-forwarded-for',
+  'x-real-ip',
+  'x-client-ip',
+  'cf-connecting-ip',
+  'fastly-client-ip',
+  'x-cluster-client-ip',
+  'x-forwarded',
+  'forwarded',
+  'true-client-ip',
+]);
+
+/** The request's headers for Better Auth: every one as sent, except the client address, which is ours. */
+export function trustedHeaders(request: FastifyRequest): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers)) {
-    if (value === undefined || SKIPPED_HEADERS.has(name)) continue;
+    if (value === undefined || CLIENT_ADDRESS_HEADERS.has(name)) continue;
     for (const item of [value].flat()) headers.append(name, item);
   }
+  if (request.ip) headers.set('x-forwarded-for', request.ip);
+  return headers;
+}
+
+export function toWebRequest(request: FastifyRequest, baseUrl: string): Request {
+  const headers = trustedHeaders(request);
+  for (const name of SKIPPED_HEADERS) headers.delete(name);
 
   const hasBody = !BODYLESS_METHODS.has(request.method) && request.body !== undefined;
   const body = typeof request.body === 'string' ? request.body : JSON.stringify(request.body);

@@ -1,4 +1,4 @@
-// Do-not-contact numbers (docs/contacts.md). Never inline these elsewhere.
+// Do-not-contact and lead import numbers (docs/contacts.md). Never inline these elsewhere.
 
 const MINUTE_SECONDS = 60;
 
@@ -14,3 +14,7 @@ export const DO_NOT_CONTACT_STEM_MIN_CHARS = 2;
 // The one list for entries typed in.
 export const DO_NOT_CONTACT_HAND_LIST_NAME = 'Added by hand';
 export const DO_NOT_CONTACT_LIST_NAME_MAX = 80;
+
+// A CSV of people added to a campaign: a person does a few a quarter hour; a loop does hundreds.
+export const LEAD_IMPORTS_PER_WINDOW = 30;
+export const LEAD_IMPORT_WINDOW_SECONDS = 15 * MINUTE_SECONDS;

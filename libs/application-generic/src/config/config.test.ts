@@ -30,6 +30,20 @@ const validEnv = {
   SENDGRID_API_KEY: '',
 };
 
+// What a deployed environment looks like: every address https, a real email provider.
+const serverEnv = {
+  ...validEnv,
+  APP_ENV: 'production',
+  API_URL: 'https://api.example.com',
+  WEB_URL: 'https://www.example.com',
+  CUSTOMER_URL: 'https://app.example.com',
+  ADMIN_URL: 'https://admin.example.com',
+  BETTER_AUTH_URL: 'https://api.example.com',
+  CORS_ORIGINS: 'https://www.example.com,https://app.example.com',
+  SYSTEM_EMAIL_PROVIDER: 'resend',
+  RESEND_API_KEY: 'k',
+};
+
 describe('loadConfig', () => {
   it('parses lists, numbers and flags', () => {
     const config = loadConfig(validEnv);
@@ -102,17 +116,14 @@ describe('loadConfig', () => {
 
   it('loosens mail host checks for the local sandbox only, never in production', () => {
     const sandbox = { ...validEnv, MAIL_ALLOW_PRIVATE_HOSTS: 'true', MAIL_TLS_INSECURE: 'true' };
-    const production = {
-      ...sandbox,
-      APP_ENV: 'production',
-      SYSTEM_EMAIL_PROVIDER: 'resend',
-      RESEND_API_KEY: 'k',
-      CORS_ORIGINS: 'https://www.example.com',
-    };
+    const production = { ...serverEnv, MAIL_ALLOW_PRIVATE_HOSTS: 'false', MAIL_TLS_INSECURE: 'false' };
 
     expect(mailHostRulesFrom(loadConfig(validEnv))).toEqual({ allowPrivateHosts: false, checkCertificates: true });
     expect(mailHostRulesFrom(loadConfig(sandbox))).toEqual({ allowPrivateHosts: true, checkCertificates: false });
     expect(mailHostRulesFrom(loadConfig(production))).toEqual({ allowPrivateHosts: false, checkCertificates: true });
+    expect(() => loadConfig({ ...serverEnv, MAIL_ALLOW_PRIVATE_HOSTS: 'true' })).toThrow(/MAIL_ALLOW_PRIVATE_HOSTS/);
+    expect(() => loadConfig({ ...serverEnv, MAIL_TLS_INSECURE: 'true' })).toThrow(/MAIL_TLS_INSECURE/);
+    expect(() => loadConfig({ ...serverEnv, APP_ENV: 'dev', MAIL_TLS_INSECURE: 'true' })).toThrow(/MAIL_TLS_INSECURE/);
   });
 });
 
@@ -135,6 +146,32 @@ describe('secrets and origins', () => {
 
     expect(() => loadConfig(plain)).not.toThrow();
     expect(() => loadConfig({ ...plain, APP_ENV: 'dev' })).toThrow(/https/);
-    expect(() => loadConfig({ ...plain, CORS_ORIGINS: 'https://app.example.com', APP_ENV: 'dev' })).not.toThrow();
+    expect(() => loadConfig({ ...serverEnv, APP_ENV: 'dev' })).not.toThrow();
+  });
+
+  it('wants every public address on https once the app is on a server', () => {
+    expect(() => loadConfig(serverEnv)).not.toThrow();
+    for (const key of ['API_URL', 'WEB_URL', 'CUSTOMER_URL', 'ADMIN_URL', 'BETTER_AUTH_URL']) {
+      expect(() => loadConfig({ ...serverEnv, [key]: 'http://example.com' }), key).toThrow(
+        new RegExp(`${key}: must use https`)
+      );
+    }
+  });
+
+  it('lets APP_ENV=dev run on a laptop over plain http, but never with an address that leaves the machine', () => {
+    const laptop = { ...validEnv, APP_ENV: 'dev', CORS_ORIGINS: 'http://localhost:3000,http://127.0.0.1:3002' };
+
+    expect(() => loadConfig(laptop)).not.toThrow();
+    expect(() => loadConfig({ ...laptop, API_URL: 'http://localhost.example.com' })).toThrow(/API_URL: must use https/);
+    expect(() => loadConfig({ ...laptop, CORS_ORIGINS: 'http://10.0.0.5:3000' })).toThrow(/CORS_ORIGINS/);
+  });
+
+  it('refuses a secret that is only a padded placeholder', () => {
+    expect(() => loadConfig({ ...validEnv, BETTER_AUTH_SECRET: 'a'.repeat(40) })).toThrow(
+      /BETTER_AUTH_SECRET.*placeholder/
+    );
+    expect(() => loadConfig({ ...validEnv, LINK_SIGNING_SECRET: 'ab'.repeat(20) })).toThrow(
+      /LINK_SIGNING_SECRET.*placeholder/
+    );
   });
 });

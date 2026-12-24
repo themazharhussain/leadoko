@@ -262,6 +262,25 @@ describe('Sign in with Microsoft', () => {
     }
   });
 
+  it('refuses a callback finished by someone who is no longer an owner or admin', async () => {
+    const benId = (await ben.get('/me')).json.user.userId;
+    await testDb(api).member.create({ data: { workspaceId: annaWorkspace, userId: benId, role: 'member' } });
+    try {
+      const state = await api.app.get(OAuthStateStore).create({
+        purpose: 'microsoft_signin',
+        userId: benId,
+        workspaceId: annaWorkspace,
+        verifier: 'v'.repeat(43),
+      });
+
+      const reply = await ben.get(`/mailboxes/microsoft/callback?code=x&state=${state}`);
+
+      expect(reply.location).toContain('error=CONNECT_EXPIRED');
+    } finally {
+      await testDb(api).member.deleteMany({ where: { workspaceId: annaWorkspace, userId: benId } });
+    }
+  });
+
   it('recognises "Need admin approval" and offers the approval link', async () => {
     const state = new URL((await anna.post('/mailboxes/microsoft/start')).json.url).searchParams.get('state');
     const reply = await anna.get(

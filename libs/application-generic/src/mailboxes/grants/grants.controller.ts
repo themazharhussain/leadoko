@@ -151,20 +151,23 @@ export class GrantsController {
     summary:
       'Check the proof (admin sign-in or DNS record) and the admin approval; activates the connection when both pass',
   })
-  @ApiErrors(400, 401, 403, 404)
-  check(
+  @ApiErrors(400, 401, 403, 404, 429)
+  async check(
     @CurrentWorkspace() workspace: ActiveWorkspace,
     @CurrentViewer() viewer: Viewer,
     @Param('id') id: string,
-    @RequestId() requestId: string
+    @RequestId() requestId: string,
+    @Req() request: FastifyRequest
   ) {
+    await this.limiter.countLookup(workspace.id, request.ip);
     return this.grants.check(workspace, viewer.userId, idParam(id), requestId);
   }
 
   @Get(':id/users')
   @ApiOperation({ summary: 'Staff on the domain, to pick inboxes from' })
-  @ApiErrors(400, 401, 403, 404)
-  users(@CurrentWorkspace() workspace: ActiveWorkspace, @Param('id') id: string) {
+  @ApiErrors(400, 401, 403, 404, 429)
+  async users(@CurrentWorkspace() workspace: ActiveWorkspace, @Param('id') id: string, @Req() request: FastifyRequest) {
+    await this.limiter.countLookup(workspace.id, request.ip);
     return this.grants.listUsers(workspace, idParam(id));
   }
 

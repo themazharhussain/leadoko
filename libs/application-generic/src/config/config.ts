@@ -25,9 +25,15 @@ const aesKey = z.string().refine((value) => Buffer.from(value, 'base64').length 
   message: `must be exactly ${AES_KEY_BYTES} bytes, base64 encoded (openssl rand -base64 32)`,
 });
 
+// A generated secret uses a wide mix of characters; "aaaa…" or "abababab…" padded to length is a placeholder.
+const MIN_DISTINCT_SECRET_CHARS = 10;
+
 const secret = z
   .string()
-  .min(MIN_SECRET_CHARS, `must be at least ${MIN_SECRET_CHARS} characters (openssl rand -base64 32)`);
+  .min(MIN_SECRET_CHARS, `must be at least ${MIN_SECRET_CHARS} characters (openssl rand -base64 32)`)
+  .refine((value) => new Set(value).size >= MIN_DISTINCT_SECRET_CHARS, {
+    message: 'looks like a placeholder; generate one with openssl rand -base64 32',
+  });
 
 // An empty line in .env means "not set", not an empty value.
 const optionalText = z
@@ -143,11 +149,19 @@ const configSchema = z
       });
     }
     checkCorsOrigins(context, config);
+    checkPublicUrlsAreHttps(context, config);
   })
   .superRefine((config, context) => {
     // A public map of every route helps attackers more than customers.
     if (config.SWAGGER_ENABLED && config.APP_ENV === 'production') {
       context.addIssue({ code: 'custom', path: ['SWAGGER_ENABLED'], message: 'cannot be true in production' });
+    }
+    // The local mail sandbox settings loosen the checks that keep mail connections off our own network.
+    if (config.APP_ENV !== 'local') {
+      for (const key of ['MAIL_ALLOW_PRIVATE_HOSTS', 'MAIL_TLS_INSECURE'] as const) {
+        if (config[key])
+          context.addIssue({ code: 'custom', path: [key], message: 'can only be true when APP_ENV is local' });
+      }
     }
     // Half a method is a typo waiting to surface on a customer's first connect, so refuse it at boot.
     requireAllOrNone(context, config, ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'MICROSOFT_REDIRECT_URI']);
@@ -192,8 +206,34 @@ function checkCorsOrigins(
   const refuse = (message: string) => context.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message });
   if (config.CORS_ORIGINS.some((origin) => origin === '')) refuse('must not contain an empty entry');
   if (config.CORS_ORIGINS.some((origin) => origin.includes('*'))) refuse('must not contain a wildcard');
-  if (config.APP_ENV !== 'local' && config.CORS_ORIGINS.some((origin) => origin && !origin.startsWith('https://'))) {
+  if (config.APP_ENV !== 'local' && config.CORS_ORIGINS.some((origin) => origin && !isHttpsOrThisMachine(origin))) {
     refuse('must use https outside local');
+  }
+}
+
+// Sign-in links, cookies and provider redirects all follow these addresses, so on a server each is https.
+function checkPublicUrlsAreHttps(
+  context: z.RefinementCtx,
+  config: Record<'API_URL' | 'WEB_URL' | 'CUSTOMER_URL' | 'ADMIN_URL' | 'BETTER_AUTH_URL', string> & { APP_ENV: string }
+): void {
+  if (config.APP_ENV === 'local') return;
+  for (const key of ['API_URL', 'WEB_URL', 'CUSTOMER_URL', 'ADMIN_URL', 'BETTER_AUTH_URL'] as const) {
+    if (!isHttpsOrThisMachine(config[key])) {
+      context.addIssue({ code: 'custom', path: [key], message: 'must use https outside local' });
+    }
+  }
+}
+
+// Plain http stays safe only when it never leaves this machine, as on a laptop running APP_ENV=dev (docs/deploy.md).
+const THIS_MACHINE = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function isHttpsOrThisMachine(url: string): boolean {
+  if (url.startsWith('https://')) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'http:' && THIS_MACHINE.has(parsed.hostname);
+  } catch {
+    return false;
   }
 }
 

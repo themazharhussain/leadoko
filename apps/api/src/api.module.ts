@@ -7,6 +7,7 @@ import { CampaignsModule } from '@leadoko/application-generic/campaigns/campaign
 import { ConfigModule } from '@leadoko/application-generic/config/config.module';
 import { ContactsModule } from '@leadoko/application-generic/contacts/contacts.module';
 import { DbModule } from '@leadoko/application-generic/db/db.module';
+import { IpRateGuard, PersonRateGuard } from '@leadoko/application-generic/http/api-rate-limit.guard';
 import { LeadsModule } from '@leadoko/application-generic/leads/leads.module';
 import { createLoggerModule } from '@leadoko/application-generic/logger/logger.module';
 import { MailboxesModule } from '@leadoko/application-generic/mailboxes/mailboxes.module';
@@ -49,7 +50,14 @@ import { HealthController } from './health.controller.js';
     AdminModule,
   ],
   controllers: [HealthController],
-  // Every route needs a signed-in session unless it is marked @Public.
-  providers: [{ provide: APP_GUARD, useExisting: SessionGuard }],
+  // Every call is counted per address, then needs a signed-in session unless it is marked @Public, then is counted per
+  // person. The order here is the order they run.
+  providers: [
+    IpRateGuard,
+    PersonRateGuard,
+    { provide: APP_GUARD, useExisting: IpRateGuard },
+    { provide: APP_GUARD, useExisting: SessionGuard },
+    { provide: APP_GUARD, useExisting: PersonRateGuard },
+  ],
 })
 export class ApiModule {}

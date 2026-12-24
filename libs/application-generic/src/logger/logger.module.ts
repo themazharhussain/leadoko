@@ -6,16 +6,30 @@ import { APP_CONFIG } from '../config/config.module.js';
 import { expectedErrorOf } from '../errors/http-error.filter.js';
 
 // Removed from every log line before it is written. A secret that reaches a log is a leaked secret.
-const REDACT_PATHS = [
+// Fields that hold a credential, wherever they sit up to three levels down (a logged error
+// carries its request options and mail settings that deep).
+const SECRET_FIELDS = [
+  'password',
+  'pass',
+  'appPassword',
+  'smtpPassword',
+  'accessToken',
+  'refreshToken',
+  'idToken',
+  'secret',
+  'clientSecret',
+  'token',
+  'apiKey',
+  'privateKey',
+  'authorization',
+  'cookie',
+  'sealed',
+];
+export const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'res.headers["set-cookie"]',
-  '*.password',
-  '*.accessToken',
-  '*.refreshToken',
-  '*.secret',
-  '*.token',
-  '*.apiKey',
+  ...SECRET_FIELDS.flatMap((field) => [`*.${field}`, `*.*.${field}`, `*.*.*.${field}`]),
 ];
 
 // Nest's own start-up chatter: one line per module and route on every boot, never useful when reading logs.

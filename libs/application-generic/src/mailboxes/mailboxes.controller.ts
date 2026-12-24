@@ -162,9 +162,14 @@ export class MailboxesController {
 
   @Get('server/settings')
   @ApiOperation({ summary: 'Who hosts an address and, for other providers we know, their server settings' })
-  @ApiErrors(400, 401)
-  async serverSettings(@Query('address') address: unknown) {
+  @ApiErrors(400, 401, 429)
+  async serverSettings(
+    @CurrentWorkspace() workspace: ActiveWorkspace,
+    @Query('address') address: unknown,
+    @Req() request: FastifyRequest
+  ) {
     const parsed = parseBody(settingsQuery, { address });
+    await this.limiter.countLookup(workspace.id, request.ip);
     const detected = await detectMailHost(parsed.address);
     return {
       provider: detected.provider,

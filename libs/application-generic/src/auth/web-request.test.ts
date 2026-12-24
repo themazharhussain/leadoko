@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { sendWebResponse, toWebRequest } from './web-request.js';
+import { sendWebResponse, toWebRequest, trustedHeaders } from './web-request.js';
 
 const fastifyRequest = (overrides: Partial<FastifyRequest>) =>
   ({ method: 'GET', url: '/api/v1/auth/get-session', headers: {}, ...overrides }) as FastifyRequest;
@@ -65,5 +65,28 @@ describe('sendWebResponse', () => {
       'leadoko.session_token=a; HttpOnly',
       'leadoko.session_data=b; HttpOnly',
     ]);
+  });
+});
+
+describe('trustedHeaders', () => {
+  it('replaces every client-written address header with the address our proxy saw', () => {
+    const headers = trustedHeaders(
+      fastifyRequest({
+        ip: '203.0.113.9',
+        headers: {
+          'x-forwarded-for': '1.2.3.4, 203.0.113.9',
+          'x-real-ip': '1.2.3.4',
+          'cf-connecting-ip': '5.6.7.8',
+          forwarded: 'for=9.9.9.9',
+          cookie: 'a=1',
+        },
+      })
+    );
+
+    expect(headers.get('x-forwarded-for')).toBe('203.0.113.9');
+    expect(headers.get('x-real-ip')).toBeNull();
+    expect(headers.get('cf-connecting-ip')).toBeNull();
+    expect(headers.get('forwarded')).toBeNull();
+    expect(headers.get('cookie')).toBe('a=1');
   });
 });

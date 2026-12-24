@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiOkResponse, ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
-import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { CurrentViewer, CurrentWorkspace, RequestId, type Viewer } from '../auth/request-context.js';
+import { trustedHeaders } from '../auth/web-request.js';
 import { ApiErrors, apiSchema } from '../http/api-docs.js';
 import { idParam, parseBody } from '../http/parse-body.js';
 import { MEMBER_ROLES } from './member.schema.js';
@@ -57,7 +57,7 @@ export class MembersController {
     @RequestId() requestId: string
   ) {
     const input = parseBody(inviteBody, body);
-    return this.members.invite(workspace, viewer, input, fromNodeHeaders(request.headers), requestId);
+    return this.members.invite(workspace, viewer, input, trustedHeaders(request), requestId);
   }
 
   @Post('members/:id/owner')

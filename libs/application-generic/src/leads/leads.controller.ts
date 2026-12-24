@@ -1,17 +1,22 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBody, ApiCookieAuth, ApiOkResponse, ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
+import type { Redis } from 'ioredis';
 import { z } from 'zod';
+import { isOverLimit } from '../auth/link-rate-limit.js';
 import { CurrentWorkspace } from '../auth/request-context.js';
+import { AppError } from '../errors/error-codes.js';
 import { ApiErrors, ApiQueryFrom, apiSchema } from '../http/api-docs.js';
 import { pageQuerySchema, pageReply, searchParam } from '../http/paging.js';
 import { idParam, parseBody } from '../http/parse-body.js';
 import { MAIL_PROVIDERS } from '../mailboxes/mail-provider.js';
+import { VALKEY } from '../queues/valkey.module.js';
 import { RequireRole, WorkspaceGuard } from '../workspaces/workspace.guard.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import { CSV_MAX_CHARS } from './csv-import.js';
 import { LEAD_STATUSES, LEAD_STOP_REASONS } from './lead.schema.js';
 import { LEAD_SOURCES, LEAD_VERIFICATIONS } from './lead-add-job.js';
 import { LeadsService } from './leads.service.js';
+import { LEAD_IMPORT_WINDOW_SECONDS, LEAD_IMPORTS_PER_WINDOW } from './limits.js';
 
 // docs/campaigns.md, Leads. Anyone in the workspace sees a campaign's people; owners and admins add them.
 
@@ -53,7 +58,10 @@ const leadView = z.object({
 @Controller('campaigns/:id/leads')
 @UseGuards(WorkspaceGuard)
 export class LeadsController {
-  constructor(private readonly leads: LeadsService) {}
+  constructor(
+    private readonly leads: LeadsService,
+    @Inject(VALKEY) private readonly valkey: Redis
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'The people in this campaign, newest first' })
@@ -70,8 +78,13 @@ export class LeadsController {
   @ApiOperation({ summary: 'Add people from a CSV; blocked, locked and repeated addresses are left out' })
   @ApiBody({ schema: apiSchema(importBody) })
   @ApiOkResponse({ schema: apiSchema(importReply) })
-  @ApiErrors(400, 401, 403, 404)
-  importCsv(@CurrentWorkspace() workspace: ActiveWorkspace, @Param('id') id: string, @Body() body: unknown) {
+  @ApiErrors(400, 401, 403, 404, 429)
+  async importCsv(@CurrentWorkspace() workspace: ActiveWorkspace, @Param('id') id: string, @Body() body: unknown) {
+    // Every address in the file has its domain looked up, so a file is not something to send in a loop.
+    const key = `leads:import:${workspace.id}`;
+    if (await isOverLimit(this.valkey, key, LEAD_IMPORTS_PER_WINDOW, LEAD_IMPORT_WINDOW_SECONDS)) {
+      throw new AppError('RATE_LIMITED');
+    }
     return this.leads.importCsv(workspace, idParam(id), parseBody(importBody, body).csv);
   }
 }

@@ -24,6 +24,9 @@ export function testDb(api: TestApi): Db {
 
 /** A signed-in (or anonymous) browser talking to the test api. */
 export class Client {
+  // Each browser has its own address, as real ones do, so no two tests share the per-address backstop on every route.
+  private readonly address = testIp();
+
   constructor(
     private readonly api: TestApi,
     private readonly cookie = ''
@@ -47,6 +50,7 @@ export class Client {
           origin: APP_ORIGIN,
           ...(this.cookie ? { cookie: this.cookie } : {}),
           ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+          ...this.address,
           ...headers,
         },
         payload: body === undefined ? undefined : JSON.stringify(body),
