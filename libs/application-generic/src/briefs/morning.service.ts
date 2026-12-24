@@ -66,7 +66,7 @@ export class MorningService {
       maxSearches: Math.max(0, DAILY_SEARCH_CAP - searchesToday),
     });
     const stopped = need === 0 ? 'no_ready_inboxes' : tally.stoppedBecause;
-    if (tally.stoppedBecause === 'provider_down' || tally.stoppedBecause === 'checker_down') {
+    if (tally.stoppedBecause === 'provider_down' || tally.stoppedBecause?.startsWith('checker_')) {
       this.logger.error({ briefId, stopped: tally.stoppedBecause }, 'Morning pick stopped by a provider');
     }
     // This morning's claim is the only writer of its row, so the skipped counts are written whole.

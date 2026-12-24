@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { AppError } from '../errors/error-codes.js';
 import { HTTP_FETCH, type HttpFetch } from '../providers/http-fetch.js';
 import { HUNTER_BASE_URL } from '../providers/hunter/hunter-api.js';
-import { MILLIONVERIFIER_BASE_URL } from '../providers/millionverifier/millionverifier-api.js';
+import { MILLIONVERIFIER_BASE_URL, problemFrom } from '../providers/millionverifier/millionverifier-api.js';
 import type { KeyProvider } from './provider-keys.js';
 
 // One free call per provider, only to learn whether a pasted key is accepted. The provider's own words are never
@@ -59,7 +59,8 @@ export class ProviderKeyCheck {
     const reply = millionverifierCreditsReply.safeParse(await response.json().catch(() => null));
     if (!reply.success) return 'unavailable';
     if (typeof reply.data.credits === 'number' && !reply.data.error) return 'accepted';
-    return reply.data.error ? 'rejected' : 'unavailable';
+    // An unknown key is refused; anything else MillionVerifier reports (IP blocked, internal error) is not the key's fault.
+    return reply.data.error && problemFrom(reply.data.error) === 'key_invalid' ? 'rejected' : 'unavailable';
   }
 
   private get(url: string, headers: Record<string, string>): Promise<Response> {

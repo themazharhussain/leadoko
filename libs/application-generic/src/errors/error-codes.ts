@@ -185,6 +185,10 @@ export const ERRORS = {
     message: 'Hunter is not answering just now. We will try again shortly.',
   },
 
+  MILLIONVERIFIER_NO_CREDITS: {
+    status: 503,
+    message: 'Your MillionVerifier account is out of credits. Add credits at millionverifier.com and checks carry on.',
+  },
   VERIFIER_UNAVAILABLE: {
     status: 502,
     message: 'MillionVerifier is not answering just now. We will try again shortly.',

@@ -94,6 +94,19 @@ describe('MillionVerifierClient.verify', () => {
     expect(usage.rows).toHaveLength(0);
   });
 
+  // MillionVerifier answers every failure with HTTP 200 and a sentence in `error` (its demo keys, 24 Dec 2026).
+  it('tells a refused key and an empty balance apart from the checker being down', async () => {
+    const refused = client([reply('error', 'Apikey not found')]);
+    await expect(refused.verifier.verify('jo@acme.co.uk', who)).rejects.toMatchObject({ code: 'PROVIDER_KEY_INVALID' });
+
+    const empty = client([reply('error', 'Insufficient credits')]);
+    await expect(empty.verifier.verify('jo@acme.co.uk', who)).rejects.toMatchObject({
+      code: 'MILLIONVERIFIER_NO_CREDITS',
+    });
+    expect(empty.usage.rows[0]).toMatchObject({ result: 'failed', costMicroUsd: 0 });
+    expect(empty.emailChecks.docs).toHaveLength(0);
+  });
+
   it('names a refused key without the provider words', async () => {
     const { verifier } = client([json({ error: 'nope' }, 401)]);
     await expect(verifier.verify('jo@acme.co.uk', who)).rejects.toMatchObject({ code: 'PROVIDER_KEY_INVALID' });
@@ -104,7 +117,7 @@ describe('MillionVerifierClient.verify', () => {
     await expect(off.verifier.verify('jo@acme.co.uk', who)).rejects.toMatchObject({ code: 'PAID_CALLS_OFF' });
     expect(off.requests).toHaveLength(0);
 
-    const failed = client([reply('error', 'Insufficient credits')]);
+    const failed = client([reply('error', 'Internal error')]);
     await expect(failed.verifier.verify('jo@acme.co.uk', who)).rejects.toMatchObject({ code: 'VERIFIER_UNAVAILABLE' });
     expect(failed.usage.rows[0]).toMatchObject({ result: 'failed', costMicroUsd: 0 });
 

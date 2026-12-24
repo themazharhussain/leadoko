@@ -30,7 +30,7 @@ export class MillionVerifierClient {
 
   /**
    * Whether an address really exists: the stored result when checked within 90 days, otherwise one paid check.
-   * `unknown` is never stored, so the address is checked again next time (outreach.md §10).
+   * `unknown` is never stored, so the address is checked again next time (docs/leads.md).
    */
   async verify(email: string, who: Attribution, now = new Date()): Promise<Verification> {
     const { workspaceId } = who;
@@ -58,6 +58,8 @@ export class MillionVerifierClient {
       costMicroUsd: reply.failed ? 0 : VERIFY_MICRO_USD,
       result: reply.failed ? 'failed' : reply.verification,
     });
+    if (reply.problem === 'key_invalid') throw new AppError('PROVIDER_KEY_INVALID');
+    if (reply.problem === 'no_credits') throw new AppError('MILLIONVERIFIER_NO_CREDITS');
     if (reply.failed) throw new AppError('VERIFIER_UNAVAILABLE');
     if (reply.verification !== 'unknown') {
       await this.db.emailCheck.upsert({

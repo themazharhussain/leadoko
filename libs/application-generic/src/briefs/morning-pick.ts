@@ -22,6 +22,9 @@ export type PickDeps = {
   skipCompany: (company: WaitingCompany, reason: SkipCause) => Promise<void>;
 };
 
+// Why address checks stopped: MillionVerifier down, or the workspace's key refused or out of credits.
+export type CheckerStop = 'checker_down' | 'checker_key_invalid' | 'checker_no_credits';
+
 export type SkipCause = 'nobody_found' | 'all_unusable' | 'checker_down' | 'provider_down';
 
 export type MorningTally = {
@@ -30,7 +33,7 @@ export type MorningTally = {
   creditsUsed: number;
   checks: number;
   skipped: Record<string, number>;
-  stoppedBecause?: 'done' | 'waitlist_empty' | 'checker_down' | 'provider_down' | 'nothing_needed' | 'search_cap';
+  stoppedBecause?: 'done' | 'waitlist_empty' | CheckerStop | 'provider_down' | 'nothing_needed' | 'search_cap';
 };
 
 // maxSearches: what is left of today's search cap, so a mistake cannot spend a month of the workspace's Hunter credits.
@@ -67,10 +70,10 @@ export async function runMorningPick(deps: PickDeps, options: MorningOptions): P
       tally.taken += 1;
       continue;
     }
-    if (outcome === 'checker_down') {
-      // §10: hold unchecked, retry later. The search counts: it was made and is cached for next time.
+    if (isCheckerStop(outcome)) {
+      // Hold unchecked, retry later. The search counts: it was made and is cached for next time.
       await deps.skipCompany(company, 'checker_down');
-      return { ...tally, stoppedBecause: 'checker_down' };
+      return { ...tally, stoppedBecause: outcome };
     }
     await deps.skipCompany(company, 'all_unusable');
     count(tally, 'all_unusable');
@@ -84,7 +87,7 @@ async function tryPeople(
   company: WaitingCompany,
   people: CandidatePerson[],
   tally: MorningTally
-): Promise<'taken' | 'none' | 'checker_down'> {
+): Promise<'taken' | 'none' | CheckerStop> {
   for (const person of people.slice(0, PEOPLE_TRIED_PER_COMPANY_MAX)) {
     if (await deps.alreadyTaken(person)) {
       count(tally, 'person_taken');
@@ -94,8 +97,8 @@ async function tryPeople(
     try {
       tally.checks += 1;
       verification = await deps.verify(person);
-    } catch {
-      return 'checker_down';
+    } catch (error) {
+      return checkerStopFor(error);
     }
     const outcome = verifyOutcome(verification, options.allowRisky);
     if (outcome === 'hold') return 'checker_down';
@@ -111,4 +114,15 @@ async function tryPeople(
 
 function count(tally: MorningTally, reason: string): void {
   tally.skipped[reason] = (tally.skipped[reason] ?? 0) + 1;
+}
+
+function isCheckerStop(outcome: string): outcome is CheckerStop {
+  return outcome.startsWith('checker_');
+}
+
+function checkerStopFor(error: unknown): CheckerStop {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === 'PROVIDER_KEY_INVALID') return 'checker_key_invalid';
+  if (code === 'MILLIONVERIFIER_NO_CREDITS') return 'checker_no_credits';
+  return 'checker_down';
 }
