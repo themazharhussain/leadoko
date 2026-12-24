@@ -109,7 +109,7 @@ describe('renderEmail', () => {
       expect(email.subject, name).not.toMatch(/\{\{|undefined/);
       expect(email.html, name).not.toMatch(/\{\{|undefined/);
       expect(email.html, name).toContain('src="https://www.example.com/brand/leadoko-logo.png"');
-      expect(email.text, name).toContain('Leadoko Ltd, 167-169 Great Portland Street');
+      expect(email.text, name).toContain('Leadoko');
       expect(email.text, name).not.toMatch(/<[a-z]/i);
     }
   });

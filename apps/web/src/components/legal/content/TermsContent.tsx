@@ -173,9 +173,7 @@ export default function TermsContent() {
         These terms are the whole agreement between us about {SITE.name}. If a court finds one part unenforceable, the
         rest still stands, and if we don’t enforce something straight away we’re not giving it up. You can’t transfer
         your account to someone else without asking us; we may transfer this agreement if {SITE.name} is sold or
-        reorganised, and your rights stay the same. These terms are governed by the laws of the country where{' '}
-        {SITE.name} is registered, and its courts decide any dispute, unless the law where you live gives you rights
-        that can’t be waived. Questions? Email {SITE.contactEmail}.
+        reorganised, and your rights stay the same. Questions? Email {SITE.contactEmail}.
       </p>
     </LegalArticle>
   );
