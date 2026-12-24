@@ -52,11 +52,12 @@ you list in Google Cloud can connect a single Gmail account; whole-company conne
 | 3000 | Website            | Next.js                                      |
 | 3001 | Customer dashboard | Next.js                                      |
 | 3002 | Admin dashboard    | Next.js                                      |
-| 3003 | API                | Put your reverse proxy in front of it        |
+| 3003 | API                | Routes under `/api/v1`; proxy it publicly    |
 | 3004 | Engine health      | `GET /health`, this machine only, not public |
 
 Give each web app its own address. Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CUSTOMER_URL`, `NEXT_PUBLIC_ADMIN_URL` and
-`NEXT_PUBLIC_API_BASE_URL` in all three, so links between them work. On the API set `WEB_URL`, `CUSTOMER_URL`,
+`NEXT_PUBLIC_API_BASE_URL` in all three, so links between them work. `NEXT_PUBLIC_API_BASE_URL` is the API address
+plus `/api/v1` (for example `https://api.leadoko.example.com/api/v1`); `API_URL` is the address without it. On the API set `WEB_URL`, `CUSTOMER_URL`,
 `ADMIN_URL` and `API_URL`, and list the three web addresses in `CORS_ORIGINS`.
 
 ## Settings files

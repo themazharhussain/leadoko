@@ -89,8 +89,16 @@ it would do first. It never prints your secrets.
 | Website            | http://localhost:3000        |
 | Customer dashboard | http://localhost:3001        |
 | Admin dashboard    | http://localhost:3002        |
+| API                | http://localhost:3003/api/v1 |
+| API health         | http://localhost:3003/health |
 | API docs (Swagger) | http://localhost:3003/docs   |
 | Engine health      | http://127.0.0.1:3004/health |
+
+The API listens on `127.0.0.1:3003` only (not on your network). Every route lives under `/api/v1`, for example
+`http://localhost:3003/api/v1/sign-in/link`. Three fixed addresses sit outside that prefix: `/health` and the Google and
+Microsoft mailbox callbacks (`/mailboxes/google/callback`, `/mailboxes/microsoft/callback`). The web apps find the API
+through `NEXT_PUBLIC_API_BASE_URL` (`http://localhost:3003/api/v1` locally). The docs page needs `SWAGGER_ENABLED=true`,
+which `pnpm setup:local` sets; production never serves it.
 
 ### 4. Sign in
 

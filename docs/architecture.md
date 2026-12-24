@@ -16,7 +16,9 @@ Shared code: `libs/application-generic` (all backend logic, used by the API and 
 migrations, Prisma client), `libs/ui` (shared UI for the three web apps), `libs/testing` (fake mail readers and
 senders). Apps never import each other.
 
-The three web apps talk only to the API. The API and the engine share PostgreSQL (data) and Valkey (BullMQ queues,
+The three web apps talk only to the API. The API listens on `127.0.0.1:3003` (`API_PORT`) and serves every route
+under `/api/v1`; only `/health` and the Google and Microsoft mailbox callbacks sit outside it. In production it is reached
+through the reverse proxy at `https://api.<your domain>/api/v1`. The API and the engine share PostgreSQL (data) and Valkey (BullMQ queues,
 short-lived locks, rate limit counters). Port 3004 is only a health check (`GET /health`, this machine only).
 
 ## Multi-tenancy
