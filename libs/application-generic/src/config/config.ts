@@ -42,6 +42,8 @@ const optionalText = z
   .transform((value) => value || undefined)
   .optional();
 
+const optionalUrl = optionalText.pipe(z.url().optional());
+
 const configSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']),
@@ -79,7 +81,7 @@ const configSchema = z
     // Signs unsubscribe and open-pixel tickets (libs/application-generic/src/campaigns/*-ticket.ts); never reused for sign-in.
     LINK_SIGNING_SECRET: secret,
     // Where open pixels point (libs/application-generic/src/campaigns/open-tracking.service.ts); API_URL/api/v1/t when left out.
-    TRACKING_BASE_URL: z.url().optional(),
+    TRACKING_BASE_URL: optionalUrl,
 
     BETTER_AUTH_SECRET: secret,
     BETTER_AUTH_URL: z.url(),

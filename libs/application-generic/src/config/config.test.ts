@@ -70,6 +70,14 @@ describe('loadConfig', () => {
     expect(loadConfig(withoutProvider).SYSTEM_EMAIL_PROVIDER).toBe('log');
   });
 
+  it('treats an empty tracking address as not set, and still checks one that is set', () => {
+    expect(loadConfig({ ...validEnv, TRACKING_BASE_URL: '' }).TRACKING_BASE_URL).toBeUndefined();
+    expect(loadConfig({ ...validEnv, TRACKING_BASE_URL: 'https://t.example.com' }).TRACKING_BASE_URL).toBe(
+      'https://t.example.com'
+    );
+    expect(() => loadConfig({ ...validEnv, TRACKING_BASE_URL: 'not a url' })).toThrow(/TRACKING_BASE_URL/);
+  });
+
   it('keeps the API docs off unless switched on, and never allows them in production', () => {
     expect(loadConfig(validEnv).SWAGGER_ENABLED).toBe(false);
     expect(loadConfig(validEnv).SWAGGER_PATH).toBe('docs');
