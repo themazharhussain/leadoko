@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* The shared kit lives outside each app folder, so Tailwind is told to scan it too. */
+@source "../";
+
+/*
+ * Leadoko design tokens.
+ *
+ * Every colour on screen comes from here. Components use the Tailwind names
+ * (`bg-panel`, `text-muted`, `border-line`), never a raw hex. The theme is the
+ * `data-mode` attribute on <html>, set by next-themes before first paint.
+ */
+
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+:root {
+  /* Marketing sky */
+  --sky-top: #fafbfc;
+  --sky: #fafbfc;
+  --string: rgba(14, 27, 44, 0.62);
+  --stars: 0;
+
+  /* Surfaces */
+  --canvas: #f7f8fa;
+  --panel: #ffffff;
+  /* The soft blue of explainer boxes (the design's wm-box). */
+  --info: #e8f0f7;
+  --side: #fbfbfc;
+  --paper: #ffffff;
+  --field: #f6f7f9;
+
+  /* Text and lines */
+  --ink: #0e1b2c;
+  --muted: #45566b;
+  --line: #d9e0e8;
+  --line-focus: #8b97a6;
+  --hover: #f0f3f7;
+  --mute: rgba(14, 27, 44, 0.06);
+
+  /* Meaning */
+  --red: #e3262f;
+  --red-ink: #c21a23;
+  --red-soft: #fde8e7;
+  --ok: #17784d;
+  --ok-soft: #e3f3ea;
+  --warn: #8f5a07;
+  --warn-soft: #fbf0dc;
+  --welcome: #e8f0f7;
+  --focus: #2f74b5;
+  --focus-soft: rgba(47, 116, 181, 0.18);
+
+  color-scheme: light;
+}
+
+[data-mode="dark"] {
+  --sky-top: #07080b;
+  --sky: #10141b;
+  --string: rgba(236, 239, 243, 0.55);
+  --stars: 1;
+
+  --canvas: #0a0c10;
+  --panel: #12151b;
+  --info: #10141b;
+  --side: #0d0f14;
+  --paper: #0c0e12;
+  --field: #14181f;
+
+  --ink: #eceff3;
+  --muted: #a7b0bb;
+  --line: #262c35;
+  --line-focus: #5c6775;
+  --hover: #181c23;
+  --mute: rgba(236, 239, 243, 0.07);
+
+  --red: #ff4f57;
+  --red-ink: #ff6b71;
+  --red-soft: #2a1214;
+  --ok: #4cc28c;
+  --ok-soft: #0f2219;
+  --warn: #e2b44a;
+  --warn-soft: #251d0b;
+  --welcome: #10141b;
+  --focus: #7db4e8;
+  --focus-soft: rgba(125, 180, 232, 0.22);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-sky-top: var(--sky-top);
+  --color-sky: var(--sky);
+  --color-string: var(--string);
+  --color-canvas: var(--canvas);
+  --color-info: var(--info);
+  --color-panel: var(--panel);
+  --color-side: var(--side);
+  --color-paper: var(--paper);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-focus: var(--line-focus);
+  --color-hover: var(--hover);
+  --color-mute: var(--mute);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-red-ink: var(--red-ink);
+  --color-welcome: var(--welcome);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-focus: var(--focus);
+  --color-focus-soft: var(--focus-soft);
+
+  --font-display: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
+}
+
+/* Fixed colours that never follow the theme. */
+@theme {
+  /* The kite's two reds */
+  --color-kite-light: #ff5a4e;
+  --color-kite: #e3262f;
+
+  /* Email previews always look like a real inbox: white, whatever the app theme */
+  --color-mail: #ffffff;
+  --color-mail-ink: #202124;
+  --color-mail-muted: #5f6368;
+  --color-mail-avatar: #1a73e8;
+  --color-mail-mark: #fff1b8;
+  --color-mail-line: #dadce0;
+  /* …and a standard email font */
+  --font-mail: Arial, Helvetica, sans-serif;
+
+  --color-scrim: rgba(8, 14, 24, 0.45);
+
+  /* Floating things: windows, side panels, the tick bar */
+  --shadow-lift: 0 18px 40px -18px rgba(14, 27, 44, 0.35);
+
+  /* Sign-in providers' own brand colours */
+  --color-google: #1a73e8;
+  --color-microsoft: #0f6cbd;
+
+  /* Motion: only to confirm things */
+  --animate-rise: rise 0.35s ease both;
+  --animate-drop: drop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast-in: toast-in 0.2s ease;
+  --animate-page-in: page-in 0.18s ease both;
+  --animate-arrive: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes mic-pulse {
+    from {
+      transform: scale(0.7);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0.2;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+      background: var(--red-soft);
+    }
+    60% {
+      background: var(--red-soft);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  [hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must win over any display utility. */
+    display: none !important;
+  }
+}
+
+/* Figtree for headings, big numbers and the logo. Weight is set per use (700 in the app, 800 on the site). */
+@utility font-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* A loader that stays hidden for its first 300 ms: a fast load shows nothing at all, only a slow one shows it. */
+@utility after-a-moment {
+  animation: after-a-moment 0s linear 300ms both;
+}
+
+@keyframes after-a-moment {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+/* Small uppercase label above a section or in a footer column. */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component's animation. */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: as above, for transitions. */
+    transition: none !important;
+  }
+}
+
+/* The dashboards always show the scrollbar, so changing page or tab, or opening a panel, never shifts the layout. */
+html:has([data-dashboard]) {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}

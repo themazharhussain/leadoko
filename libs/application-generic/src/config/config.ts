@@ -1,0 +1,203 @@
+import { z } from 'zod';
+
+// Each later module adds its own variables here when it is built, so a missing key fails at boot, not mid-send.
+
+const AES_KEY_BYTES = 32;
+
+const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
+
+const commaList = z.string().transform((value) =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+);
+
+const MIN_SECRET_CHARS = 32;
+
+export const EMAIL_PROVIDERS = ['log', 'resend', 'sendgrid'] as const;
+export type EmailProvider = (typeof EMAIL_PROVIDERS)[number];
+
+const aesKey = z.string().refine((value) => Buffer.from(value, 'base64').length === AES_KEY_BYTES, {
+  message: `must be exactly ${AES_KEY_BYTES} bytes, base64 encoded (openssl rand -base64 32)`,
+});
+
+const secret = z
+  .string()
+  .min(MIN_SECRET_CHARS, `must be at least ${MIN_SECRET_CHARS} characters (openssl rand -base64 32)`);
+
+// An empty line in .env means "not set", not an empty value.
+const optionalText = z
+  .string()
+  .trim()
+  .transform((value) => value || undefined)
+  .optional();
+
+const configSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']),
+    APP_ENV: z.enum(['local', 'dev', 'production']),
+    API_PORT: z.coerce.number().int().positive(),
+    API_URL: z.url(),
+    // The three web apps: the public website, the customer dashboard and the admin dashboard.
+    WEB_URL: z.url(),
+    CUSTOMER_URL: z.url(),
+    ADMIN_URL: z.url(),
+    CORS_ORIGINS: commaList,
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']),
+    // Both set: every log line is also shipped to Better Stack (libs/application-generic/src/logger). Left empty: logs stay on the machine.
+    BETTERSTACK_SOURCE_TOKEN: optionalText,
+    BETTERSTACK_INGESTING_HOST: optionalText,
+    // API docs page (Swagger). Off unless switched on; never allowed in production (refused below).
+    SWAGGER_ENABLED: flag.default(false),
+    SWAGGER_PATH: z
+      .string()
+      .regex(/^[a-z0-9-]+$/, 'must be one path segment, e.g. docs')
+      .default('docs'),
+
+    ENGINE_ROLES: commaList,
+    ENGINE_NODE_ID: z.string().min(1),
+    PAID_CALLS_DISABLED: flag,
+    SENDING_DISABLED: flag,
+
+    // PostgreSQL, through the pg driver (libs/dal/src/db.ts).
+    DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a postgresql:// URL'),
+    VALKEY_URL: z.string().startsWith('redis'),
+
+    MAILBOX_ENCRYPTION_KEY: aesKey,
+    // Signs unsubscribe and open-pixel tickets (libs/application-generic/src/campaigns/*-ticket.ts); never reused for sign-in.
+    LINK_SIGNING_SECRET: secret,
+    // Where open pixels point (libs/application-generic/src/campaigns/open-tracking.service.ts); API_URL/api/v1/t when left out.
+    TRACKING_BASE_URL: z.url().optional(),
+
+    BETTER_AUTH_SECRET: secret,
+    BETTER_AUTH_URL: z.url(),
+    // Production only (e.g. example.com), so the sign-in cookie set by the api is sent to the app subdomain too.
+    AUTH_COOKIE_DOMAIN: optionalText,
+
+    // Which service sends our own emails. Switching provider is this one line; both keys can stay set.
+    SYSTEM_EMAIL_PROVIDER: z.enum(EMAIL_PROVIDERS).default('log'),
+    SYSTEM_EMAIL_FROM: z.string().min(3),
+    // Every email says "just reply", so replies go to a real inbox, never back to the no-reply sender.
+    SYSTEM_EMAIL_REPLY_TO: z.email().default('help@example.com'),
+    RESEND_API_KEY: optionalText,
+    SENDGRID_API_KEY: optionalText,
+
+    // Billing (docs/billing.md). Billing is on when the secret key is set; it then needs the other two.
+    STRIPE_SECRET_KEY: optionalText,
+    STRIPE_WEBHOOK_SECRET: optionalText,
+    // The publishable key, handed to the app's payment form; it is public by design.
+    STRIPE_PUBLIC_KEY: optionalText,
+
+    // Mailbox connection (docs/connect.md). Each method switches on only when all of its settings are set.
+    MICROSOFT_CLIENT_ID: optionalText,
+    MICROSOFT_CLIENT_SECRET: optionalText,
+    MICROSOFT_TENANT: z.string().default('common'),
+    MICROSOFT_REDIRECT_URI: optionalText,
+    GOOGLE_DELEGATION_CLIENT_ID: optionalText,
+    GOOGLE_DELEGATION_KEY_FILE: optionalText,
+    // "Sign in with Google" for the domain's admin, the easy proof for a whole-company connect.
+    GOOGLE_SIGNIN_CLIENT_ID: optionalText,
+    GOOGLE_SIGNIN_CLIENT_SECRET: optionalText,
+    GOOGLE_SIGNIN_REDIRECT_URI: optionalText,
+
+    // The warm-up library tops itself up with Claude (docs/warmup-patterns.md, Conversation library). Off unless set:
+    // it spends money. PAID_CALLS_DISABLED=true stops it too.
+    WARMUP_LIBRARY_TOP_UP: flag.default(false),
+    ANTHROPIC_API_KEY: optionalText,
+    // Two Claude models for every AI feature. Smart: work that needs judgement (planning a brief, scoring companies,
+    // picking people, writing the warm-up library). Fast: short, cheap answers (writing help, the campaign draft,
+    // naming a bounce's cause).
+    AI_MODEL_SMART: z.string().trim().min(1).default('claude-sonnet-5-5'),
+    AI_MODEL_FAST: z.string().trim().min(1).default('claude-haiku-5-5'),
+    // A bounce the word lists cannot place is asked of Claude (docs/reading.md, Bounce cause). Off unless set: it
+    // spends money. Also off with PAID_CALLS_DISABLED=true or no ANTHROPIC_API_KEY; the word-list cause then stands.
+    BOUNCE_AI: flag.default(false),
+    // Each reply to a campaign email is labelled by Claude (docs/replies.md, Labels). Off unless set: it spends money.
+    // Also off with PAID_CALLS_DISABLED=true or no ANTHROPIC_API_KEY; opt-outs are still labelled by the word list.
+    REPLY_AI: flag.default(false),
+
+    // Lead finding (docs/outreach.md). Each provider is off without its key; PAID_CALLS_DISABLED=true stops all three.
+    HUNTER_API_KEY: optionalText,
+    // Hunter's free Discover only: Domain Search (1 credit per company) is refused, cached people still count.
+    HUNTER_CREDITS_DISABLED: flag.default(false),
+    MILLIONVERIFIER_API_KEY: optionalText,
+
+    // The seed-inbox supplier (libs/application-generic/src/providers/zapmail): our own warm-up network's domains and mailboxes. Off without the key.
+    ZAPMAIL_API_KEY: optionalText,
+    // Their real API; pointed at a local fake only in tests, never a proxy (the auth header rides on every call).
+    ZAPMAIL_BASE_URL: z.url().default('https://api.zapmail.ai/api'),
+
+    // The local mail sandbox (docs/sandbox.md): reach mail servers on this machine, accept their self-made
+    // certificate. Ignored in production (libs/application-generic/src/mailboxes/imap/mail-host-rules.ts).
+    MAIL_ALLOW_PRIVATE_HOSTS: flag.default(false),
+    MAIL_TLS_INSECURE: flag.default(false),
+
+    // Our own test inboxes, the only recipients the dev test-send tool will email (docs/sending.md, Test send).
+    TEST_RECIPIENTS: commaList.default([]),
+
+    // The Monday summary email to each workspace's owners and admins (docs/portal.md). On unless set to false.
+    WEEKLY_SUMMARY_EMAIL: flag.default(true),
+  })
+  .superRefine((config, context) => {
+    // A public map of every route helps attackers more than customers.
+    if (config.SWAGGER_ENABLED && config.APP_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['SWAGGER_ENABLED'], message: 'cannot be true in production' });
+    }
+    // Half a method is a typo waiting to surface on a customer's first connect, so refuse it at boot.
+    requireAllOrNone(context, config, ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'MICROSOFT_REDIRECT_URI']);
+    requireAllOrNone(context, config, ['GOOGLE_DELEGATION_CLIENT_ID', 'GOOGLE_DELEGATION_KEY_FILE']);
+    if (config.WARMUP_LIBRARY_TOP_UP && !config.ANTHROPIC_API_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['ANTHROPIC_API_KEY'],
+        message: 'is required when WARMUP_LIBRARY_TOP_UP is true',
+      });
+    }
+    requireAllOrNone(context, config, ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PUBLIC_KEY']);
+    requireAllOrNone(context, config, [
+      'GOOGLE_SIGNIN_CLIENT_ID',
+      'GOOGLE_SIGNIN_CLIENT_SECRET',
+      'GOOGLE_SIGNIN_REDIRECT_URI',
+    ]);
+  })
+  .superRefine((config, context) => {
+    const provider = config.SYSTEM_EMAIL_PROVIDER;
+    // "log" writes emails, sign-in links included, to the log: fine on a laptop, never in production.
+    if (provider === 'log' && config.APP_ENV === 'production') {
+      context.addIssue({ code: 'custom', path: ['SYSTEM_EMAIL_PROVIDER'], message: 'cannot be "log" in production' });
+    }
+    if (provider === 'resend' && !config.RESEND_API_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'is required when the provider is resend',
+      });
+    }
+    if (provider === 'sendgrid' && !config.SENDGRID_API_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['SENDGRID_API_KEY'],
+        message: 'is required when the provider is sendgrid',
+      });
+    }
+  });
+
+export type AppConfig = z.infer<typeof configSchema>;
+
+function requireAllOrNone(context: z.RefinementCtx, config: Record<string, unknown>, keys: string[]): void {
+  const set = keys.filter((key) => Boolean(config[key]));
+  if (set.length === 0 || set.length === keys.length) return;
+  for (const key of keys.filter((key) => !config[key])) {
+    context.addIssue({ code: 'custom', path: [key], message: `is required when ${set.join(', ')} is set` });
+  }
+}
+
+/** Reads and checks the environment once at startup; throws a readable list of every problem. */
+export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
+  const result = configSchema.safeParse(env);
+  if (result.success) return result.data;
+
+  const problems = result.error.issues.map((issue) => `  ${issue.path.join('.')}: ${issue.message}`);
+  throw new Error(`Invalid configuration:\n${problems.join('\n')}`);
+}

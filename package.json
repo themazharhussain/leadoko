@@ -1,0 +1,39 @@
+{
+  "name": "leadoko",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nx run-many -t dev --parallel=10 --projects=@leadoko/application-generic,@leadoko/api,@leadoko/worker,@leadoko/web,@leadoko/customer,@leadoko/admin",
+    "dev:api": "nx run-many -t dev --parallel=3 --projects=@leadoko/application-generic,@leadoko/api",
+    "dev:worker": "nx run-many -t dev --parallel=3 --projects=@leadoko/application-generic,@leadoko/worker",
+    "dev:web": "nx dev @leadoko/web",
+    "dev:customer": "nx dev @leadoko/customer",
+    "dev:admin": "nx dev @leadoko/admin",
+    "build": "nx run-many -t build",
+    "build:api": "nx build @leadoko/api",
+    "build:worker": "nx build @leadoko/worker",
+    "build:web": "nx build @leadoko/web",
+    "build:customer": "nx build @leadoko/customer",
+    "build:admin": "nx build @leadoko/admin",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "test:e2e": "nx run @leadoko/api:test:e2e",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "clean": "rimraf --glob \"**/dist\" \"**/.next\" \"**/node_modules\"",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "nx": "^22.0.0",
+    "rimraf": "^6.0.1",
+    "typescript": "7.0.2"
+  }
+}

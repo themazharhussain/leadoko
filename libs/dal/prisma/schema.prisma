@@ -1,0 +1,912 @@
+// Leadoko database schema (PostgreSQL).
+//
+// Conventions (libs/dal/CLAUDE.md):
+// - ids are UUIDv7 made by Prisma, so they sort by creation time and keep cursor paging ordered
+// - a record's workspace is `workspaceId`; the tenancy guard (src/tenancy.ts) refuses a query on a workspace-scoped
+//   model that does not pin one workspace
+// - enum-like fields are text, checked by the zod schemas and const lists in the code that writes them
+// - a nested object the code reads and writes as a whole is jsonb, typed through `/// [TypeName]` (src/json-types.ts)
+// - Better Auth ids and user ids are text: Better Auth makes them
+// - there are no foreign keys: records refer to each other by id, as they did in MongoDB, and the code checks that a
+//   referenced record belongs to the same workspace before saving
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+generator json {
+  provider = "prisma-json-types-generator"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- Better Auth
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  // Leadoko staff, not a workspace role: "user" or "super_admin".
+  role          String?   @default("user")
+  lastSignInAt  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------- workspaces
+
+// One customer account. It is the tenant itself, so it has no workspaceId.
+model Workspace {
+  id                   String   @id @default(uuid(7)) @db.Uuid
+  name                 String
+  status               String   @default("trial")
+  timezone             String   @default("Europe/London")
+  leadMode             String   @default("auto")
+  createdBy            String
+  /// [ProviderSplitState]
+  providerSplit        Json?
+  sell                 String?
+  sendPlanPerDay       Int?
+  /// [WorkspacePause]
+  pause                Json?
+  weeklySummarySentFor String?
+  system               Boolean?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("workspaces")
+}
+
+model Member {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  userId      String
+  role        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("members")
+}
+
+model WorkspaceInvite {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  email       String
+  role        String
+  invitedBy   String
+  // Deleted by the worker's cleanup once past (src/cleanup in application-generic).
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([workspaceId, email])
+  @@index([email])
+  @@index([expiresAt])
+  @@map("workspace_invites")
+}
+
+model AuditEntry {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  userId      String
+  action      String
+  targetId    String?
+  /// [AuditDetails]
+  details     Json?
+  requestId   String?
+  at          DateTime @default(now())
+
+  @@index([workspaceId, at(sort: Desc)])
+  @@map("audit_log")
+}
+
+model SupportSession {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  userId      String
+  sessionId   String
+  reason      String?
+  expiresAt   DateTime
+  endedAt     DateTime?
+  startedAt   DateTime  @default(now())
+
+  @@index([sessionId, endedAt])
+  @@index([expiresAt])
+  @@map("support_sessions")
+}
+
+// ---------------------------------------------------------------- mailboxes
+
+model Domain {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  workspaceId        String    @db.Uuid
+  name               String    @unique
+  provider           String
+  /// [DnsStatus]
+  dns                Json      @default("{\"state\":\"unknown\",\"spf\":false,\"dkim\":false,\"dkimSelectors\":[],\"dmarc\":false,\"mx\":false,\"problems\":[]}")
+  ageingUntil        DateTime?
+  blocklists         String[]  @default([])
+  blocklistCheckedAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([workspaceId])
+  @@map("domains")
+}
+
+model Mailbox {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  workspaceId           String    @db.Uuid
+  domainId              String?   @db.Uuid
+  address               String    @unique
+  kind                  String
+  provider              String
+  auth                  String
+  grantId               String?   @db.Uuid
+  displayName           String?
+  /// [MailboxSignature]
+  signature             Json?
+  // Sealed with sealSecret. Never selected unless the sender asks for it (the client omits it by default).
+  secretSealed          String?
+  /// [MailServer]
+  server                Json?
+  status                String    @default("connected")
+  /// [WarmupState]
+  warmup                Json      @default("{\"day\":0,\"target\":0,\"mode\":\"normal\"}")
+  inboxRate7d           Float?
+  /// [InboxRates]
+  inboxRate7dByProvider Json?
+  /// [MailboxHealth]
+  health                Json?
+  dailyLimit            Int       @default(0)
+  /// [SeedProfile]
+  seedProfile           Json?
+  /// [SyncMarker]
+  sync                  Json      @default("{}")
+  authFailingSince      DateTime?
+  sendCoolingUntil      DateTime?
+  /// [CustomerPause]
+  customerPause         Json?
+  // The engine holding this mailbox and until when; a send without the lease is refused.
+  leaseNode             String?
+  leaseUntil            DateTime?
+  connectedBy           String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([kind, provider, status])
+  @@index([leaseUntil])
+  @@index([grantId])
+  @@map("mailboxes")
+}
+
+model MailboxGrant {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  workspaceId     String    @db.Uuid
+  provider        String
+  domain          String
+  adminEmail      String?
+  adminSignedInAt DateTime?
+  tenantId        String?
+  status          String    @default("pending")
+  lastError       String?
+  provedAt        DateTime?
+  lastCheckedAt   DateTime?
+  createdBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([provider, domain])
+  @@index([workspaceId])
+  @@index([status, lastCheckedAt])
+  @@map("mailbox_grants")
+}
+
+model MailboxImport {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  createdBy   String
+  status      String    @default("running")
+  /// [ImportRow[]]
+  rows        Json      @default("[]")
+  finishedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("mailbox_imports")
+}
+
+// ---------------------------------------------------------------- warm-up
+
+// Shared across workspaces: the warm-up library.
+model WarmupConversation {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  topic       String
+  /// [ConversationTurn[]]
+  turns       Json
+  checked     Boolean   @default(false)
+  usedCount   Int       @default(0)
+  spamCount   Int       @default(0)
+  retiredAt   DateTime?
+  theme       String?
+  reviewState String?
+  /// [ConversationReview]
+  review      Json?
+  batchSlot   String?
+  subjectKey  String?   @unique
+  openingKey  String?   @unique
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([checked, usedCount])
+  @@index([batchSlot, reviewState])
+  @@map("warmup_conversations")
+}
+
+model WarmupMessage {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  workspaceId    String    @db.Uuid
+  fromMailboxId  String    @db.Uuid
+  seedMailboxId  String    @db.Uuid
+  token          String    @unique
+  conversationId String    @db.Uuid
+  turn           Int
+  messageId      String?
+  threadId       String?
+  // Deleted by the worker's cleanup 90 days after this.
+  sentAt         DateTime
+  placement      String?
+  rescued        Boolean   @default(false)
+  rescuedAt      DateTime?
+  openedAt       DateTime?
+  repliedAt      DateTime?
+  dayKey         String?
+  topic          String?
+  folderName     String?
+  deleteAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([workspaceId, fromMailboxId, sentAt(sort: Desc)])
+  @@index([seedMailboxId, sentAt(sort: Desc)])
+  @@index([fromMailboxId, dayKey])
+  @@index([seedMailboxId, deleteAt])
+  @@index([conversationId, sentAt(sort: Desc)])
+  @@index([fromMailboxId, sentAt(sort: Desc)])
+  @@index([sentAt])
+  @@map("warmup_messages")
+}
+
+// Shared: one row per Claude batch that writes or reviews warm-up conversations.
+model WarmupLibraryBatch {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  slot         String    @unique
+  kind         String
+  state        String
+  batchId      String?
+  requested    Int
+  startedAt    DateTime
+  kept         Int?
+  rejected     Int?
+  /// [LibraryBatchReason[]]
+  reasons      Json?
+  inputTokens  Int?
+  outputTokens Int?
+  failure      String?
+  finishedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([state, kind])
+  @@index([kind, startedAt(sort: Desc)])
+  @@map("warmup_library_batches")
+}
+
+// ---------------------------------------------------------------- health
+
+model MailboxDay {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  workspaceId  String   @db.Uuid
+  mailboxId    String   @db.Uuid
+  day          String
+  warmupSent   Int      @default(0)
+  warmupInbox  Int      @default(0)
+  warmupSpam   Int      @default(0)
+  seedReplies  Int      @default(0)
+  campaignSent Int      @default(0)
+  bounces      Int      @default(0)
+  complaints   Int      @default(0)
+  /// [PlacementByProvider]
+  byProvider   Json     @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([mailboxId, day])
+  @@index([workspaceId, day(sort: Desc)])
+  @@map("mailbox_days")
+}
+
+model HealthEvent {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  mailboxId   String    @db.Uuid
+  type        String
+  reason      String?
+  band        String?
+  at          DateTime
+  notifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, mailboxId, at(sort: Desc)])
+  @@map("health_events")
+}
+
+// ---------------------------------------------------------------- sending and reading
+
+model OutboundEmailRecord {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  workspaceId       String    @db.Uuid
+  mailboxId         String    @db.Uuid
+  key               String    @unique
+  purpose           String
+  day               String
+  message           Json
+  state             String    @default("reserved")
+  attempts          Int       @default(0)
+  canRetry          Boolean   @default(true)
+  messageId         String
+  providerMessageId String?
+  threadId          String?
+  claimedBy         String?
+  claimedAt         DateTime?
+  sentAt            DateTime?
+  resolvedAt        DateTime?
+  lastErrorCode     String?
+  skipReason        String?
+  sendBy            DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([workspaceId, mailboxId, day])
+  @@index([workspaceId, messageId])
+  @@index([state, claimedAt])
+  @@index([state, createdAt])
+  @@index([purpose, state, sentAt])
+  @@map("outbound_emails")
+}
+
+model MailboxError {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  mailboxId   String   @db.Uuid
+  operation   String
+  code        String
+  kind        String
+  serverText  String?
+  outboundKey String?
+  // Deleted by the worker's cleanup after MAILBOX_ERROR_KEEP_DAYS.
+  at          DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId, mailboxId, at(sort: Desc)])
+  @@index([at])
+  @@map("mailbox_errors")
+}
+
+model InboundMessage {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  workspaceId       String    @db.Uuid
+  mailboxId         String    @db.Uuid
+  kind              String
+  providerMessageId String
+  messageId         String?
+  threadId          String?
+  references        String[]
+  placement         String
+  receivedAt        DateTime
+  fromAddress       String?
+  excerpt           String?
+  bounceCause       String?
+  bounceCauseSource String?
+  outboundId        String?   @db.Uuid
+  outboundKey       String?
+  matchedMessageId  String?
+  warmupToken       String?
+  imapFolder        String?
+  imapUid           Int?
+  /// [SeedPlanRecord]
+  seedPlan          Json?
+  /// [SeedActionsRecord]
+  seedActions       Json?
+  announcedAt       DateTime?
+  handledAt         DateTime?
+  handledBy         String?
+  answerKey         String?
+  label             String?
+  labelSource       String?
+  // Deleted by the worker's cleanup once past.
+  expiresAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([workspaceId, mailboxId, providerMessageId])
+  @@index([workspaceId, kind, receivedAt(sort: Desc)])
+  @@index([matchedMessageId])
+  @@index([expiresAt])
+  @@map("inbound_messages")
+}
+
+// ---------------------------------------------------------------- campaigns and leads
+
+model Campaign {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  workspaceId  String    @db.Uuid
+  name         String
+  // Lower-cased name, unique per workspace when set.
+  nameKey      String?
+  status       String    @default("draft")
+  mailboxIds   String[]  @default([]) @db.Uuid
+  sendFrom     String?
+  /// [CampaignStep[]]
+  steps        Json      @default("[]")
+  templateId   String?   @db.Uuid
+  /// [CampaignSendWindow]
+  sendWindow   Json?
+  openTracking Boolean
+  createdBy    String
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([workspaceId, nameKey])
+  @@index([workspaceId, status])
+  @@index([workspaceId, templateId])
+  @@map("campaigns")
+}
+
+model CampaignSend {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  workspaceId   String    @db.Uuid
+  campaignId    String    @db.Uuid
+  leadId        String    @db.Uuid
+  step          Int
+  version       Int?
+  mailboxId     String    @db.Uuid
+  outboundKey   String
+  day           String
+  dueAt         DateTime
+  state         String    @default("reserved")
+  messageId     String?
+  threadId      String?
+  sentAt        DateTime?
+  reason        String?
+  charged       Boolean?
+  chargedPeriod String?
+  openedAt      DateTime?
+  firstOpenAt   DateTime?
+  openCount     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([campaignId, leadId, step])
+  @@index([workspaceId, mailboxId, day, state])
+  @@index([workspaceId, mailboxId, dueAt(sort: Desc)])
+  @@index([workspaceId, outboundKey])
+  @@map("sends")
+}
+
+model Lead {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  workspaceId   String    @db.Uuid
+  campaignId    String    @db.Uuid
+  briefId       String?   @db.Uuid
+  email         String
+  firstName     String?
+  lastName      String?
+  title         String?
+  companyName   String?
+  companyDomain String
+  mailProvider  String?
+  verification  String
+  status        String    @default("queued")
+  stopReason    String?
+  source        String
+  openingLines  String?
+  introVariant  String?
+  mailboxId     String?   @db.Uuid
+  version       Int?
+  nextStep      Int       @default(0)
+  reservedStep  Int       @default(-1)
+  nextDueAt     DateTime?
+  startedDay    String?
+  lastSentAt    DateTime?
+  stoppedAt     DateTime?
+  openedAt      DateTime?
+  openCount     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([workspaceId, campaignId, email])
+  @@index([workspaceId, campaignId, status])
+  @@index([workspaceId, email, status])
+  @@index([workspaceId, campaignId, version])
+  @@index([workspaceId, mailboxId, status, nextDueAt])
+  @@index([workspaceId, companyDomain, startedDay])
+  @@map("leads")
+}
+
+// Shared: one person may be emailed by one workspace at a time, for CONTACT_LOCK_DAYS.
+model ContactLock {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  email     String   @unique
+  heldBy    String   @db.Uuid
+  // Deleted by the worker's cleanup once past.
+  until     DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([until])
+  @@map("contact_locks")
+}
+
+model Suppression {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  value       String
+  kind        String
+  reason      String
+  listId      String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([workspaceId, value])
+  @@index([workspaceId, listId, id(sort: Desc)])
+  @@map("suppressions")
+}
+
+model SuppressionList {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  name        String
+  source      String
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId, id(sort: Desc)])
+  @@map("suppression_lists")
+}
+
+model Template {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  name        String
+  /// [TemplateEmail[]]
+  emails      Json     @default("[]")
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([workspaceId, id(sort: Desc)])
+  @@map("templates")
+}
+
+// ---------------------------------------------------------------- briefs
+
+model Brief {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  workspaceId       String    @db.Uuid
+  campaignId        String    @db.Uuid
+  text              String
+  // A SearchPlan (providers/ai/lead-prompts.ts), checked by its zod schema when written.
+  plan              Json
+  status            String    @default("on")
+  pausedReason      String?
+  mode              String    @default("auto")
+  allowRisky        Boolean   @default(false)
+  dailyNeed         Int       @default(0)
+  lastRunDay        String?
+  lastRunAt         DateTime?
+  lastNewCompanyAt  DateTime?
+  lastFillAt        DateTime?
+  widenNoticeSentAt DateTime?
+  sliceRounds       Int       @default(0)
+  createdBy         String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([workspaceId, status])
+  @@map("briefs")
+}
+
+model Slice {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  briefId     String   @db.Uuid
+  label       String
+  // DiscoverFilters (providers/hunter/hunter-api.ts).
+  filters     Json
+  offset      Int      @default(0)
+  status      String   @default("open")
+  found       Int      @default(0)
+  round       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([briefId, status])
+  @@index([workspaceId, briefId])
+  @@map("slices")
+}
+
+model WaitlistEntry {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  briefId     String    @db.Uuid
+  companyId   String    @db.Uuid
+  domain      String
+  name        String?
+  score       Float
+  reason      String
+  scored      Boolean   @default(true)
+  source      String    @default("hunter_discover")
+  sliceId     String?   @db.Uuid
+  status      String    @default("waiting")
+  takenAt     DateTime?
+  skipReason  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([workspaceId, companyId])
+  @@index([briefId, status, score(sort: Desc)])
+  @@map("waitlist")
+}
+
+model Pick {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  workspaceId   String    @db.Uuid
+  briefId       String    @db.Uuid
+  campaignId    String    @db.Uuid
+  companyId     String    @db.Uuid
+  personId      String    @db.Uuid
+  email         String
+  firstName     String?
+  lastName      String?
+  title         String?
+  companyName   String?
+  companyDomain String
+  verification  String
+  openingLines  String[]  @default([])
+  introVariant  Int?
+  score         Float
+  reason        String
+  status        String
+  day           String
+  queuedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([workspaceId, personId])
+  @@index([workspaceId, companyId, day])
+  @@index([briefId, status])
+  @@map("brief_picks")
+}
+
+model RunLog {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  workspaceId    String    @db.Uuid
+  briefId        String    @db.Uuid
+  day            String
+  needed         Int       @default(0)
+  taken          Int       @default(0)
+  creditsUsed    Int       @default(0)
+  checks         Int       @default(0)
+  /// [SkipCounts]
+  skipped        Json      @default("{}")
+  stoppedBecause String?
+  finishedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([briefId, day])
+  @@map("run_logs")
+}
+
+// ---------------------------------------------------------------- allowance, usage and billing
+
+model AllowanceAccount {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  month       String
+  allowance   Int
+  remaining   Int
+  packs       Int      @default(0)
+  day         String?
+  usedToday   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([workspaceId, month])
+  @@map("credit_accounts")
+}
+
+model AllowanceEntry {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  sendId      String?  @db.Uuid
+  briefId     String?  @db.Uuid
+  companyId   String?  @db.Uuid
+  type        String
+  amount      Int
+  month       String
+  at          DateTime @default(now())
+
+  @@index([workspaceId, at(sort: Desc)])
+  @@map("credit_ledger")
+}
+
+// Shared: every paid provider call.
+model UsageEntry {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  provider          String
+  op                String
+  billedWorkspaceId String?  @db.Uuid
+  briefId           String?  @db.Uuid
+  costMicroUsd      Float
+  cached            Boolean  @default(false)
+  result            String
+  inputTokens       Int?
+  outputTokens      Int?
+  at                DateTime @default(now())
+
+  @@index([provider, at(sort: Desc)])
+  @@index([billedWorkspaceId, at(sort: Desc)])
+  @@map("usage_ledger")
+}
+
+model BillingAccount {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  workspaceId       String    @unique @db.Uuid
+  status            String    @default("trial")
+  trialEndsAt       DateTime
+  trialEmails       Int
+  stripeCustomerId  String?   @unique
+  subscriptionId    String?
+  priceId           String?
+  lookupKey         String?
+  emailsPerMonth    Int?
+  amountMinor       Int?
+  currency          String?
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  cancelAtPeriodEnd Boolean   @default(false)
+  /// [SavedCard]
+  card              Json?
+  /// [NextPlan]
+  nextPlan          Json?
+  /// [BillingRequest]
+  requestedBy       Json?
+  syncedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@map("billing_accounts")
+}
+
+// Shared: the Stripe event id is the primary key, so a redelivered event is stored once.
+model StripeEvent {
+  id             String    @id
+  type           String
+  createdAt      DateTime
+  receivedAt     DateTime  @default(now())
+  handledAt      DateTime?
+  aboutWorkspace String?
+
+  @@index([receivedAt(sort: Desc)])
+  @@map("stripe_events")
+}
+
+// ---------------------------------------------------------------- lead data (shared)
+
+model Company {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  domain         String    @unique
+  name           String?
+  industry       String?
+  country        String?
+  headcount      String?
+  personalEmails Int?
+  totalEmails    Int?
+  lastSearchedAt DateTime?
+  noEmails       Boolean   @default(false)
+  peopleFound    Int       @default(0)
+  /// [CompanyWebsite]
+  website        Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("companies")
+}
+
+model Person {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  companyId        String    @db.Uuid
+  email            String    @unique
+  firstName        String?
+  lastName         String?
+  title            String?
+  department       String?
+  seniority        String?
+  generic          Boolean   @default(false)
+  hunterConfidence Float     @default(0)
+  lastSeenAt       DateTime?
+  /// [VerifyState]
+  verify           Json?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId])
+  @@map("people")
+}

@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+.next/
+out/
+build/
+coverage/
+.nx/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Secrets: every app's settings files, keys and machine-specific deploy scripts
+.env
+.env.*
+!.env.example
+*.pem
+google-key.json
+deploy-dev.sh
+
+# Local mail sandbox (docs/sandbox.md)
+.sandbox/
+
+# Logs and OS
+*.log
+.DS_Store

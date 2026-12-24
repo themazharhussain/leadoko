@@ -1,0 +1,36 @@
+{
+  "name": "@leadoko/dal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": {
+      "source": "./src/*.ts",
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "build": "prisma generate && swc src -d dist --strip-leading-paths --copy-files",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:status": "prisma migrate status",
+    "db:migrate:create": "prisma migrate dev --create-only --name",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "@swc/cli": "0.8.1",
+    "@swc/core": "1.16.20",
+    "@types/node": "24.19.2",
+    "prisma": "7.10.1",
+    "prisma-json-types-generator": "6.0.1",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

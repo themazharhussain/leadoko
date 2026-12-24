@@ -1,0 +1,20 @@
+{
+  "$schema": "https://swc.rs/schema.json",
+  "sourceMaps": true,
+  "exclude": ["\\.test\\.ts$", "\\.d\\.ts$"],
+  "module": {
+    "type": "es6"
+  },
+  "jsc": {
+    "target": "es2024",
+    "keepClassNames": true,
+    "parser": {
+      "syntax": "typescript",
+      "decorators": true
+    },
+    "transform": {
+      "legacyDecorator": true,
+      "decoratorMetadata": true
+    }
+  }
+}

@@ -1,0 +1,18 @@
+packages:
+  - "apps/*"
+  - "libs/*"
+  - "packages/*"
+
+# @nestjs/swagger declares an older TypeScript peer; it works with the version the workspace uses.
+overrides:
+  "@nestjs/swagger>typescript": "7.0.2"
+
+# Only these packages may run install scripts.
+allowBuilds:
+  "@swc/core": true
+  nx: true
+  msgpackr-extract: true
+  "@prisma/engines": true
+  prisma: true
+  prisma-json-types-generator: false
+  "@scarf/scarf": false

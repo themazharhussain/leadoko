@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{{subject}}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; supported-color-schemes: light; }
+  td, div, p { font-variant-numeric:tabular-nums; }
+  body { margin:0; padding:0; width:100% !important; background:#FAFBFC; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table { border-collapse:separate; border-spacing:0; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a { color:#0E1B2C; }
+  a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }
+  .btn:hover { filter:brightness(1.06); }
+  @media only screen and (max-width:620px) {
+    .container { width:100% !important; }
+    .pad { padding-left:24px !important; padding-right:24px !important; }
+    .pad-card { padding:24px !important; }
+    .h1 { font-size:24px !important; }
+    .stack { display:block !important; width:100% !important; padding:0 0 10px 0 !important; }
+    .hide-sm { display:none !important; }
+    .tile { padding:12px !important; }
+    .tile div { font-size:12px !important; }
+    .tile div + div { font-size:22px !important; }
+    .tile div + div + div { font-size:11px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#FAFBFC;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{preheader}}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FAFBFC;">
+<tr><td align="center" style="padding:32px 12px;">
+  <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+  <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;border-collapse:separate;border-spacing:0;">
+{{> header}}
+    <tr><td style="background:#FFFFFF;border:1px solid #D9E0E8;border-radius:16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+        <tr><td class="pad pad-card" style="padding:40px;">
+{{{body}}}
+        </td></tr>
+      </table>
+    </td></tr>
+{{> footer}}
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

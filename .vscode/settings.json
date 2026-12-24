@@ -1,0 +1,59 @@
+{
+  // --- Biome is the formatter and primary linter ---
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[css]": { "editor.defaultFormatter": "biomejs.biome" },
+
+  // Pin the Biome LSP to the repo's own copy so the editor and CI agree.
+  "biome.enabled": true,
+  "biome.lsp.bin": "node_modules/.bin/biome",
+
+  // ESLint was removed: Biome's `next` domain implements the Next.js rules it
+  // was kept for (noImgElement, noSyncScripts, noHeadElement, ...), and Next 16
+  // no longer runs ESLint as part of `next build` (`next lint` was removed in
+  // v16.0.0). Kept off explicitly so the extension can't resurrect itself from
+  // a user-level setting and start racing Biome on save.
+  "eslint.enable": false,
+
+  // --- Match biome.json so the editor and the formatter never disagree ---
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.rulers": [120],
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.trimTrailingWhitespace": true,
+  "typescript.preferences.quoteStyle": "single",
+  "javascript.preferences.quoteStyle": "single",
+
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // --- Tailwind CSS 4 ---
+  // The theme lives in src/app/globals.css.
+  "tailwindCSS.experimental.configFile": "src/app/globals.css",
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore",
+  // VS Code's built-in CSS validator does not understand Tailwind 4 at-rules
+  // (@theme, @utility, @apply) and reports them as errors. Biome checks CSS instead.
+  "css.validate": false,
+
+  "files.exclude": {
+    "**/.next/**": true,
+    "**/*.map": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/package-lock.json": true,
+    "**/tsconfig.tsbuildinfo": true
+  }
+}

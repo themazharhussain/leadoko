@@ -1,0 +1,6 @@
+{
+  "recommendations": ["biomejs.biome", "bradlc.vscode-tailwindcss"],
+  // Prettier would fight Biome on save. ESLint stays installed here on purpose —
+  // it still provides the Next.js-specific rules Biome has no equivalent for.
+  "unwantedRecommendations": ["esbenp.prettier-vscode"]
+}

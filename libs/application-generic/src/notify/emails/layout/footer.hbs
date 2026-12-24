@@ -1,0 +1,9 @@
+    <tr><td class="pad" align="center" style="padding:28px 40px 0 40px;text-align:center;">
+      {{#if preferences_url}}<p style="margin:0 0 8px 0;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7A8C;text-align:center;">Sent every Monday. <a href="{{preferences_url}}" style="color:#45566B;text-decoration:underline;">Turn off weekly reports</a></p>{{/if}}
+      <p style="margin:0 0 8px 0;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7A8C;text-align:center;">
+        <a href="{{help_url}}" style="color:#45566B;text-decoration:underline;">Help</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="{{terms_url}}" style="color:#45566B;text-decoration:underline;">Terms</a>&nbsp;&nbsp;&middot;&nbsp;&nbsp;<a href="{{privacy_url}}" style="color:#45566B;text-decoration:underline;">Privacy</a>
+      </p>
+      <p style="margin:0;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6B7A8C;text-align:center;">
+        {{#if reason}}{{reason}}{{else}}You're getting this because you have a Leadoko account.{{/if}}{{#if company_legal_name}}<br>{{company_legal_name}}, {{company_address}}{{/if}}
+      </p>
+    </td></tr>
