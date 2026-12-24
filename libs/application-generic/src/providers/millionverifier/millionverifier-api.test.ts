@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCreditsReply, parseVerifyReply, verificationFromResult, verifyQuery } from './millionverifier-api.js';
+import { parseVerifyReply, verificationFromResult, verifyQuery } from './millionverifier-api.js';
 
 describe('verifyQuery', () => {
   it('sends the key, the address and the checker timeout', () => {
@@ -39,10 +39,5 @@ describe('parseVerifyReply', () => {
       failed: true,
     });
     expect(verificationFromResult('brand_new_state')).toBe('unknown');
-  });
-
-  it('reads the credits balance', () => {
-    expect(parseCreditsReply({ credits: 12 })).toBe(12);
-    expect(() => parseCreditsReply({})).toThrow();
   });
 });

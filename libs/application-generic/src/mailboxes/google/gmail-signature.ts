@@ -1,7 +1,7 @@
 import { AppError } from '../../errors/error-codes.js';
 
 // Gmail keeps each person's signature on their send-as addresses (users.settings.sendAs), readable with
-// gmail.settings.basic, which only the Google whole-company connection has (docs/signature.md, Importing from Gmail).
+// gmail.settings.basic, which only the Google whole-company connection has (docs/sending.md, Importing from Gmail).
 
 const SEND_AS = 'https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs';
 

@@ -22,7 +22,7 @@ import { Test } from '@nestjs/testing';
 import type { Queue } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-// docs/reading.md: reading new mail against the test database, with the provider replaced by scripted pages or a
+// docs/sending.md: reading new mail against the test database, with the provider replaced by scripted pages or a
 // scripted Gmail API. No mailbox is contacted.
 
 const scripted = new ScriptedReader();

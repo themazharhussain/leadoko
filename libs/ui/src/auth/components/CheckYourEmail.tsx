@@ -12,7 +12,7 @@ type CheckYourEmailProps = {
   /** Back to the form, with what they typed still there, to fix a wrong address. */
   onChangeEmail: () => void;
   /**
-   * From the sign-in page: an address without an account gets no email (docs/sign-in.md), so the page says "if" and
+   * From the sign-in page: an address without an account gets no email (docs/security.md), so the page says "if" and
    * points a new person to sign up. Never says which case it was.
    */
   signingIn?: boolean;
@@ -37,7 +37,7 @@ export default function CheckYourEmail({ email, onChangeEmail, signingIn = false
           <p>
             New to Leadoko?{' '}
             <Link href={ROUTES.signUp} className="font-bold text-ink">
-              Start a free trial
+              Get started free
             </Link>
           </p>
         ) : null}

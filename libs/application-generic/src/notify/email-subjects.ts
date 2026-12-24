@@ -33,19 +33,6 @@ export const EMAIL_SUBJECTS = {
     subject: 'Your week on Leadoko: {{replies}} people replied',
     preview: '{{sent}} sent, {{replies}} replies, {{waiting}} waiting for you.',
   },
-  'payment/failed': {
-    subject: "Action needed: your Leadoko payment didn't go through",
-    preview: 'Pay by {{suspend_date}} to keep your campaigns sending.',
-  },
-  // A few days before each renewal (Stripe's invoice.upcoming), once per renewal; never for a cancelled plan.
-  'payment/upcoming': {
-    subject: 'Your next Leadoko payment: {{amount}} on {{payment_date}}',
-    preview: 'Your {{plan_name}} plan renews on {{payment_date}}. Nothing you need to do.',
-  },
-  'payment/invoice': {
-    subject: 'Your Leadoko invoice {{invoice_number}}',
-    preview: '{{total}} paid for {{billing_period}}. Thanks.',
-  },
   'account/terms-updated': {
     subject: "We've updated our terms",
     preview: 'A few changes, in plain English. They take effect on {{effective_date}}.',
@@ -59,7 +46,7 @@ type Reason = { reason: string };
 
 /** What each email needs. The links every email has (app, terms, dashboard…) are added by render-email.ts. */
 export type EmailValues = {
-  'account/welcome': { first_name: string; free_emails?: string };
+  'account/welcome': { first_name: string };
   // existing_account: they tried to sign up, and `email` already has an account.
   'account/sign-in-link': Reason & { url: string; minutes: number; existing_account?: boolean; email?: string };
   'account/invite': Reason & {
@@ -73,49 +60,6 @@ export type EmailValues = {
   'mailbox/health': Reason & { title: string; inbox: string; change: string; advice?: string };
   'updates/widen-brief': Reason & { brief_text: string; companies_left: string; brief_url: string };
   'updates/weekly-report': WeeklyReportValues;
-  'payment/failed': {
-    first_name: string;
-    plan_name: string;
-    amount_due: string;
-    card_brand: string;
-    card_last4: string;
-    attempt_date: string;
-    retry_date: string;
-    suspend_date: string;
-  };
-  'payment/upcoming': {
-    first_name: string;
-    // "10,000 emails a month": the plan the payment is for, a smaller one if it starts that day.
-    plan_name: string;
-    // With tax when there is any: "$94.80".
-    amount: string;
-    vat_included: boolean;
-    // "Visa ending 4242", or "saved card".
-    card: string;
-    payment_date: string;
-  };
-  'payment/invoice': {
-    first_name: string;
-    invoice_number: string;
-    invoice_date: string;
-    billing_period: string;
-    card_brand: string;
-    card_last4: string;
-    billing_name: string;
-    billing_company: string;
-    billing_address: string;
-    billing_vat_number: string;
-    line_items: { description: string; detail: string; amount: string }[];
-    subtotal: string;
-    // False when Stripe charged no tax: the tax row is left out.
-    vat_charged: boolean;
-    vat_rate: string;
-    vat_amount: string;
-    total: string;
-    next_amount: string;
-    next_billing_date: string;
-    invoice_pdf_url: string;
-  };
   'account/terms-updated': {
     first_name: string;
     effective_date: string;
@@ -144,10 +88,6 @@ export type WeeklyReportValues = {
   // Empty lists are left out of the email ({{#if}} sees an empty array as false).
   interested_people: { name: string; company: string; snippet: string; reply_url: string }[];
   campaigns: { name: string; sent: string; replies: string; waiting: string }[];
-  emails_used: string;
-  emails_allowance: string;
-  usage_percent: string;
-  usage_reset_date: string;
   // Shows "Turn off weekly reports" in the footer.
   preferences_url: string;
 };

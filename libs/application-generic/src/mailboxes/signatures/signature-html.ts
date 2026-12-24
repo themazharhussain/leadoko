@@ -1,6 +1,6 @@
 import sanitizeHtml from 'sanitize-html';
 
-// A mailbox signature is customer HTML that we later put in front of strangers (docs/signature.md), so it is cleaned
+// A mailbox signature is customer HTML that we later put in front of strangers (docs/sending.md), so it is cleaned
 // to what mail clients render, and it always has a plain-text copy for the text part of every email.
 
 export const SIGNATURE_HTML_MAX = 20_000;
@@ -120,7 +120,7 @@ export function textToSignatureHtml(text: string): string {
     .join('<br>');
 }
 
-/** What a mailbox signs with until someone writes or imports a signature (docs/signature.md). */
+/** What a mailbox signs with until someone writes or imports a signature (docs/sending.md). */
 export function defaultSignature(name: string | undefined): { html: string; text: string } {
   const signer = name?.trim();
   if (!signer) return { html: '<p>Best regards,</p>', text: 'Best regards,' };

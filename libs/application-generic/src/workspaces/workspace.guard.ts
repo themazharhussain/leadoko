@@ -20,7 +20,7 @@ export const RequireRole = (...roles: MemberRole[]) => SetMetadata(REQUIRED_ROLE
 
 /**
  * For every customer route: resolves the active workspace and proves the caller is a member of it, or a super_admin
- * with an open support session for it (docs/admin.md).
+ * with an open support session for it (docs/security.md).
  */
 @Injectable()
 export class WorkspaceGuard implements CanActivate {

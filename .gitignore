@@ -24,3 +24,5 @@ deploy-dev.sh
 # Logs and OS
 *.log
 .DS_Store
+
+secrets/

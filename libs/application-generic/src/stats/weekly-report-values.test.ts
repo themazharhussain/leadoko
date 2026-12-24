@@ -12,7 +12,6 @@ const facts: WeeklyFacts = {
   outOfOffice: 2,
   waitingPeople: [],
   campaigns: [],
-  usage: { used: 642, allowance: 1000, resetDate: 'December 1, 2026' },
 };
 const person = { firstName: 'Anna', weekStart: 'Oct 26, 2026', weekEnd: 'Nov 1, 2026', preferencesUrl: 'https://x' };
 
@@ -27,7 +26,6 @@ describe('weeklyReportValues', () => {
       open_rate: '25',
       reply_rate: '5.1',
       bounce_rate: '2',
-      usage_percent: '64',
     });
   });
 

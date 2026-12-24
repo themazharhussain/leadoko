@@ -4,11 +4,11 @@ import { usePeekCount } from '@leadoko/ui/hooks/usePeekCount';
 import { formatNumber } from '@leadoko/ui/utils/format';
 import { MAX_PAGE_SIZE } from '@leadoko/ui/utils/paging';
 import { useQuery } from '@tanstack/react-query';
-import { getBilling, listPlans } from './billingApi';
 import { listBriefs } from './briefsApi';
 import { getCampaign, listCampaigns } from './campaignsApi';
 import { listDoNotContactLists } from './doNotContactApi';
 import { getConnectMethods, listMailboxes } from './mailboxesApi';
+import { listProviderKeys } from './providerKeysApi';
 import { workspaceKeys } from './queryKeys';
 import { getInterestedSummary } from './repliesApi';
 import { getBusiness } from './settingsApi';
@@ -26,12 +26,8 @@ export const useCampaignBrief = (campaignId: string) =>
     queryFn: async () => (await listBriefs({ campaignId, limit: 1 })).items[0] ?? null,
   });
 
-/** The trial or plan, emails used, renewal and card: Settings > Your plan. */
-export const useBilling = () => useQuery({ queryKey: workspaceKeys.billing(), queryFn: getBilling });
-
-/** The plans on sale, read from Stripe; they change rarely, so they are kept for 5 minutes. */
-export const usePlans = ({ enabled = true } = {}) =>
-  useQuery({ queryKey: workspaceKeys.plans(), queryFn: listPlans, staleTime: 5 * 60_000, enabled });
+/** The workspace's provider keys: which are set, never their values. */
+export const useProviderKeys = () => useQuery({ queryKey: workspaceKeys.providerKeys(), queryFn: listProviderKeys });
 
 export const useTemplate = (templateId: string | undefined) =>
   useQuery({

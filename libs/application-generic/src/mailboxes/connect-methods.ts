@@ -5,7 +5,7 @@ import { LISTED_PRESETS, PRESETS } from './imap/mail-servers.js';
 import { MAX_IMPORT_ROWS } from './imports/mailbox-import.schema.js';
 import type { MicrosoftApp } from './microsoft/microsoft-signin.js';
 
-/** Microsoft's app settings, or null when Microsoft connects are switched off (docs/connect.md, Settings). */
+/** Microsoft's app settings, or null when Microsoft connects are switched off (docs/sending.md, Settings). */
 export function microsoftApp(config: AppConfig): MicrosoftApp | null {
   const { MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET, MICROSOFT_REDIRECT_URI, MICROSOFT_TENANT } = config;
   if (!MICROSOFT_CLIENT_ID || !MICROSOFT_CLIENT_SECRET || !MICROSOFT_REDIRECT_URI) return null;

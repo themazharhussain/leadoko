@@ -51,7 +51,7 @@ const googleSignInBody = z.object({
 });
 const pickBody = z.object({ addresses: z.array(z.email()).min(1).max(MAX_IMPORT_ROWS) });
 
-/** Whole-company connects for Google Workspace and Microsoft 365 (docs/connect.md). */
+/** Whole-company connects for Google Workspace and Microsoft 365 (docs/sending.md). */
 @ApiTags('Company connections')
 @ApiCookieAuth()
 @ApiSecurity('workspace')

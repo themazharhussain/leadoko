@@ -12,7 +12,7 @@ import { type ContactState, contactName, contactState, emptyStateCounts, leadSta
 import type { ContactsQuery, ContactView, ImportBody, ImportReply } from './contacts-dto.js';
 import { CONTACT_EXPORT_MAX_ROWS } from './limits.js';
 
-// Contacts are the workspace's people across its campaigns (docs/contacts.md): the leads, one row per address,
+// Contacts are the workspace's people across its campaigns (docs/sending.md): the leads, one row per address,
 // each shown as its newest lead. Every read is pinned to the caller's workspace before anything is grouped.
 
 type Filter = Pick<ContactsQuery, 'status' | 'campaign' | 'search'>;

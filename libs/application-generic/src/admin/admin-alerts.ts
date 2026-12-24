@@ -2,7 +2,7 @@ import type { Domain, HealthEvent, Mailbox } from '@leadoko/dal/db';
 import { type HealthReason, stateOf } from '../health/brakes.js';
 import { healthChangeWords } from '../health/health-transition.js';
 
-// What staff need to look at across every customer (docs/admin.md, Alerts), each with the plain sentence the
+// What staff need to look at across every customer (docs/security.md, Alerts), each with the plain sentence the
 // customer was given. Pure: the service gathers the records, this turns them into alerts.
 
 export const ALERT_KINDS = [

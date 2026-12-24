@@ -1,4 +1,3 @@
-import { BillingCoreModule } from '@leadoko/application-generic/billing/billing.module';
 import { BriefsCoreModule } from '@leadoko/application-generic/briefs/briefs.module';
 import { CampaignsCoreModule } from '@leadoko/application-generic/campaigns/campaigns.module';
 import { CleanupModule } from '@leadoko/application-generic/cleanup/cleanup.module';
@@ -9,6 +8,7 @@ import { createLoggerModule } from '@leadoko/application-generic/logger/logger.m
 import { MailboxesCoreModule } from '@leadoko/application-generic/mailboxes/mailboxes-core.module';
 import { EmailOutboxModule } from '@leadoko/application-generic/notify/email-outbox.module';
 import { SystemEmailSender } from '@leadoko/application-generic/notify/system-email-sender';
+import { ProviderKeysCoreModule } from '@leadoko/application-generic/provider-keys/provider-keys.module';
 import { QueuesModule } from '@leadoko/application-generic/queues/queues.module';
 import { ValkeyModule } from '@leadoko/application-generic/queues/valkey.module';
 import { ReadingModule } from '@leadoko/application-generic/reading/reading.module';
@@ -18,7 +18,6 @@ import { SendingModule } from '@leadoko/application-generic/sending/sending.modu
 import { StatsModule } from '@leadoko/application-generic/stats/stats.module';
 import { UsageModule } from '@leadoko/application-generic/usage/usage.module';
 import { Module } from '@nestjs/common';
-import { BillingJobs } from './billing-jobs.js';
 import { CampaignJobs } from './campaign-jobs.js';
 import { CleanupJobs } from './cleanup-jobs.js';
 import { EmailJobs } from './email-jobs.js';
@@ -39,6 +38,7 @@ import { SummaryJobs } from './summary-jobs.js';
     QueuesModule,
     EmailOutboxModule,
     UsageModule,
+    ProviderKeysCoreModule,
     MailboxesCoreModule,
     HealthModule,
     SendingModule,
@@ -46,11 +46,10 @@ import { SummaryJobs } from './summary-jobs.js';
     CampaignsCoreModule,
     CampaignSendingModule,
     ReadingModule,
-    // PollJobs labels each reply to a campaign email (docs/replies.md, Labels).
+    // PollJobs labels each reply to a campaign email (docs/sending.md, Labels).
     ReplyLabelsModule,
     StatsModule,
     BriefsCoreModule,
-    BillingCoreModule,
     CleanupModule,
   ],
   providers: [
@@ -63,7 +62,6 @@ import { SummaryJobs } from './summary-jobs.js';
     CampaignJobs,
     LeadJobs,
     EmailJobs,
-    BillingJobs,
     CleanupJobs,
     SystemEmailSender,
   ],

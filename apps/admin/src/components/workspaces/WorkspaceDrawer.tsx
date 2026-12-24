@@ -11,8 +11,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getWorkspace } from '@/api/adminApi';
 import { adminKeys } from '@/api/queryKeys';
 import type { WorkspaceRow } from '@/types/types';
-import { tagProps, WORKSPACE_PLAN_STATE } from '@/utils/words';
-import { joinedWords, mailboxWords, paymentWords, planWords, signInWords, usageWords } from './customer/customerWords';
+import { tagProps, WORKSPACE_STATE } from '@/utils/words';
+import { joinedWords, keysWords, mailboxWords, signInWords } from './customer/customerWords';
 import SeeDashboardButton from './customer/SeeDashboardButton';
 
 /** A quick look while scanning the list; everything else is on the customer's page. */
@@ -31,16 +31,14 @@ export default function WorkspaceDrawer({ workspace, onClose }: { workspace: Wor
         {(detail) => (
           <>
             <div>
-              <StatusTag {...tagProps(WORKSPACE_PLAN_STATE[detail.state])} />
+              <StatusTag {...tagProps(WORKSPACE_STATE[detail.state])} />
             </div>
             <FactList
               variant="plain"
               facts={[
                 { term: 'Owner', detail: detail.owner ? detail.owner.name || detail.owner.email : 'No owner' },
                 { term: 'Last sign-in', detail: signInWords(detail.owner?.lastSignInAt ?? null) },
-                { term: 'Plan', detail: planWords(detail) },
-                ...(paymentWords(detail) ? [{ term: 'Payment', detail: paymentWords(detail) }] : []),
-                { term: 'Used this month', detail: usageWords(detail) },
+                { term: 'Provider keys set', detail: keysWords(detail) },
                 { term: 'Email accounts', detail: mailboxWords(detail) },
                 { term: 'Campaigns', detail: `${formatNumber(detail.campaignsRunning)} running` },
                 {

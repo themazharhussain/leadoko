@@ -1,6 +1,6 @@
 import { escapeHtml } from './signature-html.js';
 
-// One signature written once and saved to many mailboxes (docs/signature.md). The sender fields are filled in for
+// One signature written once and saved to many mailboxes (docs/sending.md). The sender fields are filled in for
 // each mailbox when it is saved, so a stored signature never holds a placeholder.
 
 export const SIGNATURE_PLACEHOLDERS = ['firstName', 'lastName', 'fullName', 'email'] as const;

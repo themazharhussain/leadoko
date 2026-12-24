@@ -1,6 +1,5 @@
 import { type CampaignSend, DB, type Db, isUniqueViolation } from '@leadoko/dal/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { AllowanceService } from '../allowance/allowance.service.js';
 import { localDay } from '../shared/local-time.js';
 import { countOnMailboxDay } from './mailbox-day-count.js';
 
@@ -22,17 +21,11 @@ export type NewSend = {
   outboundKey: string;
   day: string;
   dueAt: Date;
-  // Taken from the allowance before the row was written, and from which period.
-  charged?: boolean;
-  chargedPeriod?: string;
 };
 
 @Injectable()
 export class CampaignSendsService {
-  constructor(
-    @Inject(DB) private readonly db: Db,
-    private readonly allowance: AllowanceService
-  ) {}
+  constructor(@Inject(DB) private readonly db: Db) {}
 
   /** Inserts the row once. 'duplicate' means the step was reserved before: nothing more is written. */
   async reserve(send: NewSend): Promise<'reserved' | 'duplicate'> {
@@ -88,16 +81,12 @@ export class CampaignSendsService {
     await countOnMailboxDay(this.db, send, 'campaignSent');
   }
 
-  /**
-   * The step will never go: the row says why and the lead's sequence ends. An email that may have reached the
-   * provider still counts against the allowance; one that surely did not is given back.
-   */
-  async markFailed(send: StoredSend, reason: string, now = new Date(), mayHaveSent = false): Promise<void> {
-    const failed = await this.db.campaignSend.updateMany({
+  /** The step will never go: the row says why and the lead's sequence ends. */
+  async markFailed(send: StoredSend, reason: string, now = new Date()): Promise<void> {
+    await this.db.campaignSend.updateMany({
       where: { id: send.id, workspaceId: send.workspaceId, state: 'reserved' },
       data: { state: 'failed', reason },
     });
-    if (failed.count && !mayHaveSent) await this.giveBack(send);
     await this.db.lead.updateMany({
       where: { id: send.leadId, workspaceId: send.workspaceId, status: { in: ['queued', 'active'] } },
       data: { status: 'finished', stopReason: 'send_failed', stoppedAt: now },
@@ -106,11 +95,10 @@ export class CampaignSendsService {
 
   /** The step stays unsent and is stopped for good (suppressed, replied); the row says why. */
   async markSkipped(send: StoredSend, reason: string): Promise<void> {
-    const skipped = await this.db.campaignSend.updateMany({
+    await this.db.campaignSend.updateMany({
       where: { id: send.id, workspaceId: send.workspaceId, state: 'reserved' },
       data: { state: 'skipped', reason },
     });
-    if (skipped.count) await this.giveBack(send);
   }
 
   /**
@@ -118,10 +106,9 @@ export class CampaignSendsService {
    * reserved again, and the lead looks as it did before the plan.
    */
   async release(send: StoredSend): Promise<void> {
-    const released = await this.db.campaignSend.deleteMany({
+    await this.db.campaignSend.deleteMany({
       where: { id: send.id, workspaceId: send.workspaceId, state: 'reserved' },
     });
-    if (released.count) await this.giveBack(send);
     const intro = send.step === 0;
     await this.db.lead.updateMany({
       where: { id: send.leadId, workspaceId: send.workspaceId, reservedStep: send.step, nextStep: send.step },
@@ -173,13 +160,5 @@ export class CampaignSendsService {
 
   dayOf(moment: Date, timeZone: string): string {
     return localDay(moment, timeZone).key;
-  }
-
-  // Only the call that moved the row out of 'reserved' gets here, so a taken email is given back at most once.
-  private async giveBack(send: StoredSend): Promise<void> {
-    if (!send.charged) return;
-    // Rows from before billing periods were charged to the calendar month of their day.
-    const period = send.chargedPeriod ?? send.day.slice(0, 7);
-    await this.allowance.giveBackEmail({ sendId: send.id, workspaceId: send.workspaceId }, period);
   }
 }

@@ -166,7 +166,7 @@ export class GrantsService {
   }
 
   /**
-   * A Google Workspace account just signed in with Google (docs/connect.md, Whole company): its domain is the one to
+   * A Google Workspace account just signed in with Google (docs/sending.md, Whole company): its domain is the one to
    * connect, so nothing is typed. With Leadoko already authorised in Google Admin, a super admin connects the
    * domain at once and anyone else is refused with nothing saved. Before that, Google cannot tell us who is an
    * admin: the sign-in is kept and checked the moment the customer says they have authorised.
@@ -363,7 +363,7 @@ export class GrantsService {
     });
   }
 
-  /** The hourly check (docs/connect.md): a grant that stops working pauses its mailboxes; one that recovers resumes them. */
+  /** The hourly check (docs/sending.md): a grant that stops working pauses its mailboxes; one that recovers resumes them. */
   async checkAll(): Promise<void> {
     const grants = await acrossWorkspaces('hourly check of every company grant', () =>
       this.db.mailboxGrant.findMany({ where: { status: { in: ['active', 'invalid'] } }, orderBy: { id: 'asc' } })
@@ -435,7 +435,7 @@ export class GrantsService {
     return checkOrgMailbox(token, address);
   }
 
-  // The person's name from the company directory, so the inbox signs its mail with it (docs/signature.md). A directory
+  // The person's name from the company directory, so the inbox signs its mail with it (docs/sending.md). A directory
   // that cannot be read costs the names, never the connect.
   private async directoryNames(grant: GrantDoc): Promise<Map<string, string>> {
     try {

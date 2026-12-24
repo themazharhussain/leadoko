@@ -16,22 +16,15 @@ const apiOrigin = apiBaseUrl ? new URL(apiBaseUrl).origin : '';
  *
  * Every third party we add must be named here, or the browser blocks it.
  */
-// Stripe's payment form and card box (Settings, Your plan): its script, its secure frames and its API.
-const STRIPE_SCRIPTS = 'https://js.stripe.com';
-const STRIPE_FRAMES = 'https://js.stripe.com https://hooks.stripe.com';
-// fonts.googleapis.com: Stripe.js fetches our body font's stylesheet from here to dress the card box in it.
-const STRIPE_CONNECT =
-  'https://api.stripe.com https://merchant-ui-api.stripe.com https://errors.stripe.com https://fonts.googleapis.com';
-
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${STRIPE_SCRIPTS}${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://*.stripe.com",
+  "img-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self' ${STRIPE_CONNECT}${apiOrigin ? ` ${apiOrigin}` : ''}`,
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}`,
   // 'self' lets the home page embed the live app preview.
-  `frame-src 'self' ${STRIPE_FRAMES}`,
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

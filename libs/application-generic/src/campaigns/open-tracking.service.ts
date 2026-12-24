@@ -6,7 +6,7 @@ import { acrossWorkspaces } from '../db/tenancy.js';
 import { openKind } from './open-kind.js';
 import { signOpenTicket, verifyOpenTicket } from './open-ticket.js';
 
-// Counting opens (docs/campaigns.md, Open tracking): the pixel's address for a send, and what an open of it does.
+// Counting opens (docs/sending.md, Open tracking): the pixel's address for a send, and what an open of it does.
 // Only a campaign with openTracking on gets a pixel.
 
 @Injectable()

@@ -4,7 +4,7 @@ import { MembersController } from './members.controller.js';
 import { MembersService } from './members.service.js';
 import { WorkspacesModule } from './workspaces.module.js';
 
-/** Team routes (docs/portal.md, Team). Api only: invites send sign-in links through AUTH, which the engine has not. */
+/** Team routes (docs/sending.md, Team). Api only: invites send sign-in links through AUTH, which the engine has not. */
 @Module({
   imports: [WorkspacesModule],
   controllers: [MembersController],

@@ -3,7 +3,6 @@ import { ROUTES } from '@leadoko/ui/constants/routes';
 /** The customer page's tabs, one URL each; Overview is the page itself. */
 export const CUSTOMER_TABS = [
   { key: 'overview', label: 'Overview' },
-  { key: 'billing', label: 'Billing' },
   { key: 'email-accounts', label: 'Email accounts' },
   { key: 'campaigns', label: 'Campaigns' },
   { key: 'activity', label: 'Activity' },

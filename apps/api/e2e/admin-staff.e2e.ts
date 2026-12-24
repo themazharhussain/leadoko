@@ -3,7 +3,7 @@ import { type Client, signIn, testDb } from './client.js';
 import { deliverQueuedEmails } from './system-emails.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/admin.md, Staff: a super admin adds or removes super admins; nobody else can, and nobody removes themselves.
+// docs/security.md, Staff: a super admin adds or removes super admins; nobody else can, and nobody removes themselves.
 
 let api: TestApi;
 let staff: Client;

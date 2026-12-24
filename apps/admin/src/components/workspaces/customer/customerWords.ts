@@ -1,19 +1,7 @@
-import { formatMoney, formatNumber, formatShortDate, formatWhen } from '@leadoko/ui/utils/format';
+import { formatNumber, formatWhen } from '@leadoko/ui/utils/format';
 import type { WorkspaceDetail } from '@/types/types';
 
 const DAY_MS = 86_400_000;
-
-export function planWords(detail: WorkspaceDetail): string {
-  if (!detail.plan) return 'No plan';
-  const emails = `${formatNumber(detail.plan.emailsPerMonth)} emails`;
-  return detail.plan.onTrial ? `Free trial, ${emails}` : `${emails} a month`;
-}
-
-export function usageWords(detail: WorkspaceDetail): string {
-  const { used, allowance } = detail.usage;
-  const share = allowance ? Math.round((used / allowance) * 100) : 0;
-  return `${formatNumber(used)} (${share}%)`;
-}
 
 /** "Today, 9:14 AM", "Yesterday", or "Oct 14"; never signed in shows as "Not yet". */
 export function signInWords(at: string | null): string {
@@ -29,19 +17,16 @@ export function joinedWords(createdAt: string, now = new Date()): string {
   return `joined ${formatNumber(days)} days ago`;
 }
 
-/** "$999 a month, next payment Dec 4", or what went wrong; null on a trial. */
-export function paymentWords(detail: WorkspaceDetail): string | null {
-  const billing = detail.billing;
-  if (!billing) return null;
-  if (billing.owing) return 'Payment failed, not paid yet';
-  const price = `${formatMoney(billing.amountMinor, billing.currency.toUpperCase())} a month`;
-  if (billing.endsAt) return `${price}, ends ${formatShortDate(billing.endsAt)}`;
-  return billing.renewsAt ? `${price}, next payment ${formatShortDate(billing.renewsAt)}` : price;
-}
-
 /** "3", or "3 · 1 needs help" when an inbox stopped working. */
 export function mailboxWords(detail: WorkspaceDetail): string {
   const help = detail.mailboxesNeedingHelp;
   const count = formatNumber(detail.mailboxes);
   return help ? `${count} · ${formatNumber(help)} ${help === 1 ? 'needs' : 'need'} help` : count;
+}
+
+/** "Hunter, Anthropic" for the keys set; "None" when the workspace has not added any. */
+export function keysWords(detail: WorkspaceDetail): string {
+  const names = { hunter: 'Hunter', anthropic: 'Anthropic', millionverifier: 'MillionVerifier' };
+  const set = detail.providerKeys.filter((key) => key.isSet).map((key) => names[key.provider]);
+  return set.length ? set.join(', ') : 'None';
 }

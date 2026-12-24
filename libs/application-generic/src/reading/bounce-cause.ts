@@ -1,4 +1,4 @@
-// Why a receiving server refused one of our emails, read from the start of the bounce (docs/reading.md, Bounce cause).
+// Why a receiving server refused one of our emails, read from the start of the bounce (docs/sending.md, Bounce cause).
 // Five causes. The free first pass matches well-known SMTP refusal phrases plus the providers' own codes; only what it cannot place may be
 // asked of Claude afterwards (bounce-ai-prompt.ts). Pure, so every provider's wording is a row in the test table.
 

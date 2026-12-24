@@ -18,7 +18,7 @@ import { LEAD_SOURCES, LEAD_VERIFICATIONS } from './lead-add-job.js';
 import { LeadsService } from './leads.service.js';
 import { LEAD_IMPORT_WINDOW_SECONDS, LEAD_IMPORTS_PER_WINDOW } from './limits.js';
 
-// docs/campaigns.md, Leads. Anyone in the workspace sees a campaign's people; owners and admins add them.
+// docs/sending.md, Leads. Anyone in the workspace sees a campaign's people; owners and admins add them.
 
 const importBody = z.object({
   csv: z.string().min(1).max(CSV_MAX_CHARS).meta({ description: 'The file as text; a header row names the columns' }),

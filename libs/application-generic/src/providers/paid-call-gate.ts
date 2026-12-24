@@ -26,7 +26,8 @@ const realClock: GateClock = {
 
 /**
  * What every paid provider client passes through before a call: the one switch that stops all paid calls
- * (PAID_CALLS_DISABLED, outreach.md §8) and the provider's rate limit, counted in Valkey so every engine shares it.
+ * (PAID_CALLS_DISABLED, outreach.md §8) and the provider's rate limit. A provider limits each account, and every
+ * workspace has its own key, so the limit is counted per workspace in Valkey, shared by every engine.
  */
 @Injectable()
 export class PaidCallGate {
@@ -44,23 +45,23 @@ export class PaidCallGate {
     return this.config.PAID_CALLS_DISABLED;
   }
 
-  /** Throws PAID_CALLS_OFF when the switch is on, then waits for a slot in the provider's bucket or throws. */
-  async open(provider: UsageProvider): Promise<void> {
+  /** Throws PAID_CALLS_OFF when the switch is on, then waits for a slot in the workspace's bucket or throws. */
+  async open(provider: UsageProvider, workspaceId: string): Promise<void> {
     if (this.config.PAID_CALLS_DISABLED) throw new AppError('PAID_CALLS_OFF');
     const rate = RATES[provider];
     const start = this.clock.now();
     while (true) {
-      if (await this.takeSlot(provider, rate)) return;
+      if (await this.takeSlot(provider, workspaceId, rate)) return;
       if (this.clock.now() - start >= RATE_WAIT_MAX_MS) throw new AppError('PROVIDER_RATE_LIMITED');
       await this.clock.sleep(RATE_WAIT_STEP_MS);
     }
   }
 
   // Counted before the call, so a failed call still counts: the bucket bounds requests, never undercounts them.
-  private async takeSlot(provider: UsageProvider, rate: RateLimit): Promise<boolean> {
+  private async takeSlot(provider: UsageProvider, workspaceId: string, rate: RateLimit): Promise<boolean> {
     const now = this.clock.now();
-    const second = `rate:${provider}:s:${Math.floor(now / 1000)}`;
-    const minute = `rate:${provider}:m:${Math.floor(now / 60_000)}`;
+    const second = `rate:${workspaceId}:${provider}:s:${Math.floor(now / 1000)}`;
+    const minute = `rate:${workspaceId}:${provider}:m:${Math.floor(now / 60_000)}`;
     const inSecond = await this.valkey.incr(second);
     if (inSecond === 1) await this.valkey.expire(second, 2);
     const inMinute = await this.valkey.incr(minute);
@@ -69,7 +70,7 @@ export class PaidCallGate {
   }
 }
 
-/** Why an AI feature is off, for our logs only (AppError.detail): the switch, or no Claude key set at all. */
-export function aiOffBecause(ai: unknown): string {
-  return ai ? 'PAID_CALLS_DISABLED is true' : 'ANTHROPIC_API_KEY is not set';
+/** Why an AI feature is off, for our logs only (AppError.detail). */
+export function aiOffBecause(): string {
+  return 'PAID_CALLS_DISABLED is true';
 }

@@ -1,6 +1,6 @@
-// Which email answers a sign-in or sign-up request (docs/sign-in.md). The reply to the request is the same in every
+// Which email answers a sign-in or sign-up request (docs/security.md). The reply to the request is the same in every
 // case. Signing in without an account sends nothing (decided 5 Nov 2026), so the form can never be used to email
-// strangers; the page itself tells a new person to start a free trial.
+// strangers; the page itself tells a new person to create a free account.
 
 /** What the person asked for: the sign-in page or the sign-up page. */
 export type LinkIntent = 'sign-in' | 'sign-up';

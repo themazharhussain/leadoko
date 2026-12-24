@@ -5,7 +5,7 @@ import TermsContent from '@/components/legal/content/TermsContent';
 export const metadata = pageMetadata({
   title: 'Terms of use',
   description:
-    'The terms that cover using Leadoko: your account, acceptable use, plans and payment, and our responsibilities.',
+    'The terms that cover using Leadoko: your account, acceptable use, free use, your own provider keys, and our responsibilities.',
   path: ROUTES.terms,
 });
 

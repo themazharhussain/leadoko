@@ -1,4 +1,4 @@
-// Every country, by its two-letter ISO code (what Stripe and invoices use). Names come from the browser, in British
+// Every country, by its two-letter ISO code (the standard codes used for addresses). Names come from the browser, in British
 // English, so the list needs no translations of its own.
 
 const CODES =

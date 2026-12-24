@@ -46,7 +46,7 @@ const alertsReply = z.object({
   items: z.array(alertRow),
   counts: z.record(z.enum(ALERT_KINDS), z.number()),
 });
-/** Platform staff views of inbox health across every customer (docs/admin.md). Read only. */
+/** Platform staff views of inbox health across every customer (docs/security.md). Read only. */
 @ApiTags('Admin')
 @ApiCookieAuth()
 @Controller('admin')

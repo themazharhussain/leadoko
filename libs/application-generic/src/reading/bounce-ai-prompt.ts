@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { BOUNCE_CAUSES, type BounceCause } from './bounce-cause.js';
 
-// The question Claude is asked about a bounce the word lists could not place (docs/reading.md, Bounce cause), and how
+// The question Claude is asked about a bounce the word lists could not place (docs/sending.md, Bounce cause), and how
 // its answer is read: pick one of the same five causes, with a confidence, and a weak answer changes nothing. Pure, so
 // the prompt, the masking and every bad answer are tested without a model.
 

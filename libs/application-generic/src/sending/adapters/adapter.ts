@@ -38,7 +38,7 @@ export type MailAdapters = { smtp: MailAdapter; gmailApi: MailAdapter; graph: Ma
 /** The provider API a mailbox is reached through: its own login (SMTP and IMAP), the Gmail API, or Graph. */
 export type ConnectionKind = 'password' | 'gmailApi' | 'graph';
 
-/** How this mailbox was connected (docs/connect.md, Scope at launch). Sending and reading both choose by this. */
+/** How this mailbox was connected (docs/sending.md, Scope at launch). Sending and reading both choose by this. */
 export function connectionKind(mailbox: { provider: string; auth: string }): ConnectionKind {
   const way = `${mailbox.provider}/${mailbox.auth}`;
   switch (way) {

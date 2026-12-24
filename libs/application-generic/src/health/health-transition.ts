@@ -1,7 +1,7 @@
 import type { Brakes, HealthBand, HealthReason } from '../health/brakes.js';
 import type { HEALTH_EVENT_TYPES } from './health-event.schema.js';
 
-// What changed for the customer when the brakes gave a new verdict (docs/outreach.md, Health: alerts). Pure:
+// What changed for the customer when the brakes gave a new verdict (docs/leads.md, Health: alerts). Pure:
 // the service stores and emails what this decides.
 
 export type HealthEventType = (typeof HEALTH_EVENT_TYPES)[number];
@@ -54,7 +54,7 @@ const ADVICE: Partial<Record<HealthReason, string>> = {
     'Check the addresses this inbox has been sending to. Sending starts again at half volume when the pause ends.',
 };
 
-// We do not check blocklists ourselves (docs/connect.md, Blocklists), so a bounce that names one sends the owner to look.
+// We do not check blocklists ourselves (docs/sending.md, Blocklists), so a bounce that names one sends the owner to look.
 const REPUTATION_ADVICE =
   "Some of its recent bounces say the receiving server refused it because of the sender's reputation or a blocklist. " +
   'Look the domain up at mxtoolbox.com/blacklists.aspx and check.spamhaus.org, and if it is listed, follow that ' +

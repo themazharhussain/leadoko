@@ -1,4 +1,4 @@
-// Mailbox connection numbers (docs/connect.md). Never inline these elsewhere.
+// Mailbox connection numbers (docs/sending.md). Never inline these elsewhere.
 
 const HOUR_SECONDS = 60 * 60;
 

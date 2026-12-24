@@ -20,7 +20,7 @@ import {
 import { buildOverview, type OverviewStats } from './overview.js';
 import { daysBefore, periodStarts, todayIn } from './periods.js';
 
-// The customer portal's numbers (docs/portal.md), read for one workspace at a time. Every read is scoped by
+// The customer portal's numbers (docs/sending.md), read for one workspace at a time. Every read is scoped by
 // workspaceId and by the workspace's own client inboxes, so another customer's data can never appear. Sent counts
 // come from the mailbox day rows, the one counter every confirmed send increments, so the portal and the admin never
 // disagree.

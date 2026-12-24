@@ -83,7 +83,7 @@ describe('Sign-in', () => {
   });
 });
 
-// docs/sign-in.md: which email each request gets, while every reply looks the same.
+// docs/security.md: which email each request gets, while every reply looks the same.
 describe('Sign-in and sign-up emails', () => {
   const countUsers = (email: string) => testDb(api).user.count({ where: { email } });
   const countWorkspaces = () => testDb(api).workspace.count();

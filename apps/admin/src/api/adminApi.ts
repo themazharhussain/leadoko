@@ -4,7 +4,6 @@ import type {
   AdminAlerts,
   AdminDomain,
   AdminInboxStatsReply,
-  AdminInvoice,
   AdminMailbox,
   AdminMailboxDetail,
   AdminSignature,
@@ -44,12 +43,6 @@ export function resumeWorkspace(workspaceId: string) {
 /** GET /admin/workspaces/:id: one customer, with its members. */
 export function getWorkspace(workspaceId: string): Promise<WorkspaceDetail> {
   return apiRequest<WorkspaceDetail>(`/admin/workspaces/${encodeURIComponent(workspaceId)}`);
-}
-
-/** GET /admin/workspaces/:id/invoices: a customer's invoices, read from Stripe by our server. */
-export function listWorkspaceInvoices(workspaceId: string, cursor?: string): Promise<Page<AdminInvoice>> {
-  const path = `/admin/workspaces/${encodeURIComponent(workspaceId)}/invoices`;
-  return apiRequest<Page<AdminInvoice>>(cursor ? `${path}?cursor=${encodeURIComponent(cursor)}` : path);
 }
 
 /** GET /admin/mailboxes?search=&status=&kind=&workspaceId=: every inbox. */

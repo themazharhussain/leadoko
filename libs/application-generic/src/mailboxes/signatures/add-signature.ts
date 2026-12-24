@@ -1,7 +1,7 @@
 import '@leadoko/dal/db';
 import { defaultSignature, escapeHtml } from './signature-html.js';
 
-// Campaign emails carry the mailbox's full signature under the body (docs/signature.md, Campaign emails). An email
+// Campaign emails carry the mailbox's full signature under the body (docs/sending.md, Campaign emails). An email
 // written as plain text gains an HTML part too, so a signature's links and logo still show.
 
 export type EmailBody = { text: string; html?: string };

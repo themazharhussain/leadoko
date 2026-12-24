@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/contacts.md: contacts across campaigns, the two kinds of import, the CSV download and do not contact,
+// docs/sending.md: contacts across campaigns, the two kinds of import, the CSV download and do not contact,
 // against the test database. DNS is a fake here, so nothing is looked up.
 
 // Every domain has Google mail, except two: one with no mail server at all, and one whose DNS cannot answer now.

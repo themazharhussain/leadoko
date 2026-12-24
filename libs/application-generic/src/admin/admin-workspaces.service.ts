@@ -1,16 +1,13 @@
 import { DB, type Db, Prisma } from '@leadoko/dal/db';
 import { Inject, Injectable } from '@nestjs/common';
-import { AllowanceService } from '../allowance/allowance.service.js';
-import { periodKeyOf, planState, TRIAL_PERIOD_KEY } from '../billing/billing-rules.js';
-import { TRIAL_EMAILS } from '../billing/trial.js';
 import type { CampaignStatus } from '../campaigns/campaign.schema.js';
 import { acrossWorkspaces } from '../db/tenancy.js';
 import { AppError } from '../errors/error-codes.js';
 import { containsText, type Page, type PageQuery, pageQuery, toPage } from '../http/paging.js';
 import type { MailboxStatus } from '../mailboxes/mailbox.schema.js';
+import { KEY_PROVIDERS, type KeyProvider } from '../provider-keys/provider-keys.js';
 import { AuditService } from '../workspaces/audit.service.js';
 import type { MemberRole } from '../workspaces/member.schema.js';
-import { type AdminBilling, adminBillingOf } from './admin-billing.service.js';
 import { AdminLookups, toCountMap } from './admin-lookups.js';
 import {
   AdminWorkspaceFactsService,
@@ -43,8 +40,7 @@ export type AdminWorkspaceRow = {
   ownerName: string | null;
 } & WorkspaceFacts;
 
-// The plan as staff see it (billing-rules planState), or paused by staff, which wins over the plan.
-export type AdminWorkspaceState = ReturnType<typeof planState> | 'paused';
+export type AdminWorkspaceState = 'active' | 'paused';
 
 export type AdminWorkspaceDetail = {
   id: string;
@@ -56,11 +52,8 @@ export type AdminWorkspaceDetail = {
   // Who paused it, when and why; null while it runs.
   pause: { at: Date; by: string; reason: string } | null;
   owner: { name: string; email: string; lastSignInAt: Date | null } | null;
-  // Emails a month on the plan, or the trial's emails; `used` is this period's (trial or paid month).
-  plan: { emailsPerMonth: number; onTrial: boolean } | null;
-  usage: { used: number; allowance: number };
-  // What a paying customer pays; null on a trial.
-  billing: AdminBilling | null;
+  // Which provider keys the workspace has set, for support. Never the keys.
+  providerKeys: { provider: KeyProvider; isSet: boolean }[];
   members: { userId: string; email: string; name: string; role: MemberRole; lastSignInAt: Date | null }[];
   mailboxes: number;
   // Inboxes whose login stopped working, and campaigns sending now: the drawer's quick health check.
@@ -72,12 +65,11 @@ export type AdminWorkspaceDetail = {
   domains: number;
 };
 
-/** Admin views of workspaces across every customer (docs/admin.md), and pausing one. */
+/** Admin views of workspaces across every customer (docs/security.md), and pausing one. */
 @Injectable()
 export class AdminWorkspacesService {
   constructor(
     @Inject(DB) private readonly db: Db,
-    private readonly allowance: AllowanceService,
     private readonly lookups: AdminLookups,
     private readonly facts: AdminWorkspaceFactsService,
     private readonly audit: AuditService
@@ -116,7 +108,7 @@ export class AdminWorkspacesService {
     const search: Prisma.WorkspaceWhereInput = query.search ? { name: containsText(query.search) } : {};
     // The pill filter and the cursor both narrow the id, so they are combined rather than one replacing the other.
     const rows = await this.db.workspace.findMany({
-      where: { AND: [search, await this.facts.filterFor(query.status), where] },
+      where: { AND: [search, this.facts.filterFor(query.status), where] },
       orderBy,
       take,
     });
@@ -165,7 +157,7 @@ export class AdminWorkspacesService {
     const workspace = await this.db.workspace.findUnique({ where: { id: workspaceId } });
     if (!workspace) throw new AppError('NOT_FOUND');
 
-    const [members, mailboxes, needingHelp, running, domains, mailboxList, campaigns, firstDomain, account] =
+    const [members, mailboxes, needingHelp, running, domains, mailboxList, campaigns, firstDomain, keys] =
       await Promise.all([
         this.db.member.findMany({ where: { workspaceId } }),
         this.db.mailbox.count({ where: { workspaceId, kind: 'client' } }),
@@ -185,16 +177,13 @@ export class AdminWorkspacesService {
           take: DRAWER_ROWS,
         }),
         this.db.domain.findFirst({ where: { workspaceId }, select: { name: true }, orderBy: { id: 'asc' } }),
-        this.db.billingAccount.findFirst({ where: { workspaceId } }),
+        this.db.providerKey.findMany({ where: { workspaceId }, select: { provider: true } }),
       ]);
     const users = await this.lookups.usersById(members.map((member) => member.userId));
     const signIns = await this.lookups.lastSignIns(members.map((member) => member.userId));
     const ownerId = members.find((member) => member.role === 'owner')?.userId;
     const owner = ownerId ? users.get(ownerId) : undefined;
-    const now = new Date();
-    // No billing record yet means the workspace never opened its plan: a fresh trial, read without writing one.
-    const balance = account ? await this.allowance.balance(workspaceId, now) : null;
-    const onTrial = !account || periodKeyOf(account) === TRIAL_PERIOD_KEY;
+    const setKeys = new Set(keys.map((key) => key.provider));
 
     return {
       id: workspace.id,
@@ -212,17 +201,13 @@ export class AdminWorkspacesService {
       campaignsRunning: running,
       domains,
       domain: firstDomain?.name ?? null,
-      state: workspace.pause ? 'paused' : account ? planState(account, now) : 'trial',
+      state: workspace.pause ? 'paused' : 'active',
       pause: workspace.pause
         ? { at: workspace.pause.at, by: workspace.pause.by, reason: workspace.pause.reason }
         : null,
       owner:
         owner && ownerId ? { name: owner.name, email: owner.email, lastSignInAt: signIns.get(ownerId) ?? null } : null,
-      plan: account
-        ? { emailsPerMonth: onTrial ? account.trialEmails : (account.emailsPerMonth ?? 0), onTrial }
-        : { emailsPerMonth: TRIAL_EMAILS, onTrial: true },
-      usage: { used: balance?.used ?? 0, allowance: balance?.allowance ?? TRIAL_EMAILS },
-      billing: adminBillingOf(account),
+      providerKeys: KEY_PROVIDERS.map((provider) => ({ provider, isSet: setKeys.has(provider) })),
       mailboxList: mailboxList.map((mailbox) => ({
         id: mailbox.id,
         address: mailbox.address,
@@ -237,7 +222,7 @@ export class AdminWorkspacesService {
   }
 
   /**
-   * Stops everything the workspace sends: campaigns, answers and lead finding (docs/admin.md, Pausing a
+   * Stops everything the workspace sends: campaigns, answers and lead finding (docs/security.md, Pausing a
    * customer). One conditional update, so two staff pressing at once pause it once.
    */
   async pause(workspaceId: string, reason: string, staff: { userId: string; email: string }): Promise<void> {

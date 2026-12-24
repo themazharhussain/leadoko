@@ -15,7 +15,7 @@ The backend does four things:
 - sends campaign emails and follow-ups, spread across ready mailboxes
 - reads replies, bounces and opt-outs, and stops sending the moment one arrives
 
-The business rules are in `docs/sending.md` and `docs/outreach.md`. When this file and the code disagree with those
+The business rules are in `docs/sending.md` and `docs/leads.md`. When this file and the code disagree with those
 docs, ask before choosing one.
 
 Stack: NestJS 12 on Fastify, TypeScript strict, PostgreSQL 18 with Prisma 7 (`libs/dal`), Valkey with BullMQ, Better Auth, PM2.
@@ -128,7 +128,7 @@ think and fail in subtle ways when they do, so:
 
 Current stack (October 2026): Node 24 LTS, NestJS 12, Fastify 5, Prisma 7 with PostgreSQL 18, BullMQ 6 with ioredis 6 (Valkey),
 Better Auth 1.7, zod 4, pino 10, Sentry 11, Anthropic SDK 1.x, MSAL Node 7, imapflow 2, nodemailer 10,
-Stripe 23, Biome 2, Vitest 5, TypeScript 7.
+Biome 2, Vitest 5, TypeScript 7.
 
 ## Security And Compliance Invariants
 
@@ -158,8 +158,8 @@ used to be possible. A security fix ships with a normal commit subject naming wh
 - shared tables (`companies`, `people`, `contact_locks`, `mailbox_reputation`) are
   never returned raw to a customer. They are read through the workspace's own records
 - deny by default. A missing session, workspace or role means refuse, never "skip the check"
-- admin routes need the super_admin platform role (staff sign in with the same emailed link as customers; decided
-  2 Nov 2026, docs/admin.md). Hiding a button is not a guard
+- admin routes need the super_admin platform role (staff sign in with the same emailed link as customers;
+  docs/security.md). Hiding a button is not a guard
 
 ### Authentication and tokens
 
@@ -170,7 +170,7 @@ used to be possible. A security fix ships with a normal commit subject naming wh
 - secrets (`BETTER_AUTH_SECRET`, `LINK_SIGNING_SECRET`, `MAILBOX_ENCRYPTION_KEY`) are at least 32 bytes and the app
   refuses to boot without them. Never turn that into a warning
 
-### Mailbox secrets
+### Mailbox secrets and provider keys
 
 - access tokens, refresh tokens and app passwords are sealed with AES-256-GCM through `libs/application-generic/src/crypto` `sealSecret` /
   `openSecret` only, never a cipher called directly. The key is `MAILBOX_ENCRYPTION_KEY`, outside the database
@@ -251,12 +251,25 @@ us efficiency, never the mailbox.
 
 ## Paid Providers
 
+Leadoko is free: each workspace brings its own Hunter, Anthropic and MillionVerifier keys.
+
 - Hunter, MillionVerifier, Anthropic and Companies House are called only through their client in
-  `libs/application-generic/src/providers`
-- every client checks the shared cache first, writes `usage_ledger` for every paid call, respects
-  `PAID_CALLS_DISABLED` and applies the provider's rate limit
-- a company search counts against the daily search cap, and does not count when it finds nothing. The customer's
-  monthly allowance is emails sent (every campaign email, follow-ups included), never searches
+  `libs/application-generic/src/providers`, always with the calling workspace's own key
+- a key is stored per workspace in `provider_keys`, sealed with `sealSecret` / `openSecret` and the
+  `MAILBOX_ENCRYPTION_KEY`, with the workspace and provider as the authenticated context, so a copied ciphertext
+  cannot be opened elsewhere. `ProviderKeyStore` is the only code that opens one, inside the call that uses it
+- no route, log, error or job payload ever carries a key: a route shows only whether it is set, its last four
+  characters, who added it and when. Only owners and admins set, replace or remove one; each change is audited
+  without the value. Saving a key checks it with the provider first, and the route is rate limited
+- a feature whose key is missing is refused with `HUNTER_KEY_MISSING`, `ANTHROPIC_KEY_MISSING` or
+  `MILLIONVERIFIER_KEY_MISSING`; a background job that finds no key ends that piece of work with a reason and never
+  retries for it
+- what a key paid for is kept for that workspace only: `domain_searches` (Hunter Domain Search) and `email_checks`
+  (MillionVerifier). Free Discover data on `companies` stays shared. Valkey caches of paid answers carry the workspace id
+- every client writes `usage_ledger` for every paid call, respects `PAID_CALLS_DISABLED` and applies the provider's rate
+  limit, counted per workspace because each key is its own account
+- a company search counts against the daily search cap (it protects the workspace's own credits) and does not count
+  when it finds nothing
 - AI output is untrusted input: validate its shape with zod before using it, and never let it choose a recipient,
   a mailbox or an amount
 
@@ -375,12 +388,9 @@ Answer these from the code alone. If you cannot, it is not done:
 
 ## Source Anchors
 
-- `docs/campaigns.md`: campaigns, leads, planning and cold sending
-- `docs/sending.md`: how one email is sent (reserve-then-send, providers, error kinds), cold sending rules and health
-- `docs/outreach.md`: briefs, lead finding, credits
-- `docs/connect.md`: connecting mailboxes (Google, Microsoft, whole company, bulk import)
-- `docs/reading.md`: reading new mail (markers, what is ours and stored, poll jobs)
-- `docs/deploy.md`: settings files per machine, first deploy and later deploys to a dev or production server
-- `docs/admin.md`: platform staff (super_admin) and support access
-- `docs/billing.md`: trial, plans from Stripe, the allowance per billing month, and the Stripe webhook
+- `docs/architecture.md`: the parts, multi-tenancy, queues and the engine roles
+- `docs/sending.md`: connecting inboxes, campaigns, sending safety rules and numbers, reading replies and bounces, contacts
+- `docs/leads.md`: briefs, lead finding, verification, and the bring-your-own provider keys
+- `docs/security.md`: keys, mailbox logins, sign-in, rate limits, admin and support access, data
+- `docs/deploy.md`: settings files per machine, the five ports, first deploy and later deploys
 - `apps/api/.env.example`: every setting the api and worker read

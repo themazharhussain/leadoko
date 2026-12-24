@@ -36,7 +36,7 @@ function examples(address: string): SystemEmail[] {
   const minutes = SIGN_IN_LINK_MINUTES;
   const reason = `You received this because someone asked to sign in to Leadoko with ${address}.`;
   return [
-    renderEmail('account/welcome', address, { first_name: 'Sarah', free_emails: '100' }, context),
+    renderEmail('account/welcome', address, { first_name: 'Sarah' }, context),
     renderEmail('account/sign-in-link', address, { url: link, minutes, reason }, context),
     renderEmail(
       'account/sign-in-link',
@@ -112,7 +112,6 @@ function examples(address: string): SystemEmail[] {
             { name: 'Salon owners, South West', sent: 412, replies: 21, waiting: 6 },
             { name: 'Clinics, London', sent: 290, replies: 11, waiting: 2 },
           ],
-          usage: { used: 642, allowance: 1000, resetDate: 'December 1, 2026' },
         },
         {
           firstName: 'Sarah',
@@ -121,62 +120,6 @@ function examples(address: string): SystemEmail[] {
           preferencesUrl: `${config.CUSTOMER_URL}/settings`,
         }
       ),
-      context
-    ),
-    renderEmail(
-      'payment/failed',
-      address,
-      {
-        first_name: 'Sarah',
-        plan_name: '1,000 emails a month',
-        amount_due: '$94.80',
-        card_brand: 'Visa',
-        card_last4: '4242',
-        attempt_date: 'November 2, 2026',
-        retry_date: 'November 5, 2026',
-        suspend_date: 'November 9, 2026',
-      },
-      context
-    ),
-    renderEmail(
-      'payment/invoice',
-      address,
-      {
-        first_name: 'Sarah',
-        invoice_number: 'LK-2026-00142',
-        invoice_date: 'November 1, 2026',
-        billing_period: 'November 1 to 30, 2026',
-        card_brand: 'Visa',
-        card_last4: '4242',
-        billing_name: 'Sarah Mitchell',
-        billing_company: 'Glow Studio Ltd',
-        billing_address: '12 Old Christchurch Road, Bournemouth, BH1 1LG',
-        billing_vat_number: 'GB 987 6543 21',
-        line_items: [
-          { description: 'Leadoko, 1,000 emails a month', detail: 'Unlimited mailboxes included', amount: '$79.00' },
-        ],
-        subtotal: '$79.00',
-        vat_charged: true,
-        vat_rate: '20',
-        vat_amount: '$15.80',
-        total: '$94.80',
-        next_amount: '$94.80',
-        next_billing_date: 'December 1, 2026',
-        invoice_pdf_url: config.CUSTOMER_URL,
-      },
-      context
-    ),
-    renderEmail(
-      'payment/upcoming',
-      address,
-      {
-        first_name: 'Sarah',
-        plan_name: '1,000 emails a month',
-        amount: '$94.80',
-        vat_included: true,
-        card: 'Visa ending 4242',
-        payment_date: 'December 1, 2026',
-      },
       context
     ),
     renderEmail(

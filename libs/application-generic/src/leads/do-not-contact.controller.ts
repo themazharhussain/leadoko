@@ -24,7 +24,7 @@ import {
 } from './do-not-contact-dto.js';
 import { DO_NOT_CONTACT_ADDS_PER_WINDOW, DO_NOT_CONTACT_WINDOW_SECONDS } from './limits.js';
 
-// docs/contacts.md, Do not contact. Anyone in the workspace sees the lists; owners and admins change them.
+// docs/sending.md, Do not contact. Anyone in the workspace sees the lists; owners and admins change them.
 
 @ApiTags('Do not contact')
 @ApiCookieAuth()

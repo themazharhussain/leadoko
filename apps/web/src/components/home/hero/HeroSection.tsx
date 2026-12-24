@@ -2,7 +2,6 @@ import { ArrowRightIcon } from '@leadoko/ui/components/icons';
 import Container from '@leadoko/ui/components/layout/Container';
 import ButtonLink from '@leadoko/ui/components/ui/ButtonLink';
 import { ROUTES } from '@leadoko/ui/constants/routes';
-import { SITE } from '@leadoko/ui/constants/site';
 import { RevealGroup, RevealItem } from '@/components/motion/Reveal';
 import HeroTerminal from './HeroTerminal';
 import ProviderMarquee from './ProviderMarquee';
@@ -27,7 +26,7 @@ export default function HeroSection() {
           <RevealItem>
             <span className="eyebrow inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-muted">
               <span className="size-1.5 rounded-full bg-mint" />
-              {SITE.trialDays} day free trial, no card needed
+              Free. Bring your own keys.
             </span>
           </RevealItem>
           <RevealItem>
@@ -43,7 +42,7 @@ export default function HeroSection() {
           </RevealItem>
           <RevealItem className="flex flex-wrap gap-3">
             <ButtonLink href={ROUTES.signUp} variant="primary" size="lg">
-              Start free trial
+              Get started free
               <ArrowRightIcon className="size-4" />
             </ButtonLink>
             <ButtonLink href={ROUTES.howItWorks} variant="outline" size="lg">

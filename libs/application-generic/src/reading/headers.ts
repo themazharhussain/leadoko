@@ -1,4 +1,4 @@
-// The few headers that decide whether a message is ours (docs/reading.md, What is ours). Every reader asks the
+// The few headers that decide whether a message is ours (docs/sending.md, What is ours). Every reader asks the
 // provider for exactly these and nothing else, so the rest of a customer's message never reaches us.
 
 export const READ_HEADER_NAMES = [

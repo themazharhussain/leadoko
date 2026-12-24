@@ -1,6 +1,6 @@
 import type { Periods } from './periods.js';
 
-// Campaign emails sent today, this week and this month (docs/portal.md, Overview). Counted from the mailbox day
+// Campaign emails sent today, this week and this month (docs/sending.md, Overview). Counted from the mailbox day
 // rows, which every confirmed send increments once, so the portal and the admin inbox page show the same number.
 // Pure: the service fetches the rows per day, this adds them up.
 

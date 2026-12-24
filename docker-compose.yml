@@ -1,0 +1,37 @@
+# Local PostgreSQL and Valkey for development: `docker compose up -d`
+# Nothing here is for production. Data is kept in named volumes; `docker compose down -v` erases it.
+services:
+  postgres:
+    image: postgres:18
+    container_name: leadoko-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: leadoko_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - leadoko-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d leadoko_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8
+    container_name: leadoko-valkey
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - leadoko-valkey:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  leadoko-postgres:
+  leadoko-valkey:

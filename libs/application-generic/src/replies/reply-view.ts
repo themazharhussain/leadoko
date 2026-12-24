@@ -4,7 +4,7 @@ import { displayNameOrFallback } from '../text/display-name.js';
 import { ANSWER_FALLBACK_SUBJECT } from './limits.js';
 import type { ReplyView } from './reply-dto.js';
 
-// One stored reply as the customer sees it (docs/replies.md). Pure: the records come in, the view goes out, so every
+// One stored reply as the customer sees it (docs/sending.md). Pure: the records come in, the view goes out, so every
 // shape (a lead with no name, an email we can no longer read) is tested without a database.
 
 export type StoredReply = InboundMessage;

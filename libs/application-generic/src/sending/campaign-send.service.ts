@@ -9,7 +9,7 @@ import { followUpDueAt, type SendWindow, safeWindow } from './cold-schedule.js';
 import { OutboundEmailsService } from './outbound-emails.service.js';
 import { SendService } from './send.service.js';
 
-// Runs one campaign.send job (docs/campaigns.md, Sending): the last checks a step needs right before it goes (not
+// Runs one campaign.send job (docs/sending.md, Sending): the last checks a step needs right before it goes (not
 // early, the campaign still active, the lead still waiting, the address not blocked), then the shared mailbox.send
 // flow, then the lead's next step. Only the engine's sender role calls this.
 
@@ -58,7 +58,7 @@ export class CampaignSendService {
     const send = await this.sends.find(ids);
     if (!send) return 'not_found';
     if (send.state !== 'reserved') return 'already_resolved';
-    // Never early (docs/followup-rules.md, Timing).
+    // Never early (docs/sending.md, Timing).
     if (now < send.dueAt) throw new TooEarlyError(send.dueAt);
 
     const campaign = await this.db.campaign.findFirst({ where: { id: ids.campaignId, workspaceId: ids.workspaceId } });
@@ -89,7 +89,6 @@ export class CampaignSendService {
   ): Promise<CampaignSendOutcome> {
     // A previous attempt may have sent and crashed before this row was updated; the reservation knows.
     const record = await this.outbound.find(job.key, job.workspaceId);
-    const mayHaveSent = outcome === 'ambiguous' || record?.state === 'ambiguous';
     if (outcome === 'sent' || (outcome === 'already_resolved' && record?.state === 'sent')) {
       if (!record) return 'not_found';
       const sentAt = record.sentAt ?? now;
@@ -110,9 +109,9 @@ export class CampaignSendService {
       if (record?.skipReason && RELEASED_SKIPS.has(record.skipReason)) return this.release(send, record.skipReason);
       return this.fail(send, record?.skipReason ?? 'skipped', now);
     }
-    if (outcome === 'ambiguous') return this.fail(send, 'unconfirmed', now, true);
+    if (outcome === 'ambiguous') return this.fail(send, 'unconfirmed', now);
     if (outcome === 'failed_safe') return this.fail(send, record?.lastErrorCode ?? 'send_failed', now);
-    return this.fail(send, outcome, now, mayHaveSent);
+    return this.fail(send, outcome, now);
   }
 
   private async stopSuppressed(send: StoredSend, now: Date): Promise<CampaignSendOutcome> {
@@ -137,8 +136,8 @@ export class CampaignSendService {
     return 'released';
   }
 
-  private async fail(send: StoredSend, reason: string, now: Date, mayHaveSent = false): Promise<CampaignSendOutcome> {
-    await this.sends.markFailed(send, reason, now, mayHaveSent);
+  private async fail(send: StoredSend, reason: string, now: Date): Promise<CampaignSendOutcome> {
+    await this.sends.markFailed(send, reason, now);
     this.logger.warn({ ...this.ids(send), reason }, 'Campaign email failed; lead finished');
     return 'failed';
   }

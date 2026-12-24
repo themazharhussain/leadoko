@@ -69,7 +69,7 @@ const PAGE_ICONS: Record<string, ComponentType<IconProps>> = {
   [ROUTES.adminDomains]: GlobeIcon,
   [ROUTES.adminJobs]: ListIcon,
   [ROUTES.adminSwitches]: ToggleIcon,
-  [ROUTES.adminCredits]: SparkIcon,
+  [ROUTES.adminUsage]: SparkIcon,
   [ROUTES.adminAuditLog]: EyeIcon,
   [ROUTES.adminSuperAdmins]: KeyIcon,
 };

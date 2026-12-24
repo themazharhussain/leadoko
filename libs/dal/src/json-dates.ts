@@ -15,7 +15,6 @@ export const JSON_FIELDS: Record<string, readonly string[]> = {
   Brief: ['plan'],
   Slice: ['filters'],
   RunLog: ['skipped'],
-  BillingAccount: ['card', 'nextPlan', 'requestedBy'],
   Company: ['website'],
   Person: ['verify'],
 };

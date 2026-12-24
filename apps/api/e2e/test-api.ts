@@ -35,7 +35,7 @@ const SIGN_IN_LINK = /https?:\/\/\S+\/api\/v1\/auth\/magic-link\/verify\?\S+/;
 export type TestApi = {
   app: NestFastifyApplication;
   mailer: CapturingMailer;
-  // Sign-in emails go out after the reply (docs/sign-in.md); this waits for every one already asked for.
+  // Sign-in emails go out after the reply (docs/security.md); this waits for every one already asked for.
   linksSent: () => Promise<void>;
 };
 

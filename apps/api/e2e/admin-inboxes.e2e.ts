@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/admin.md, Inboxes and Alerts: staff see every inbox and what needs a look. Every route answers 404 to a customer.
+// docs/security.md, Inboxes and Alerts: staff see every inbox and what needs a look. Every route answers 404 to a customer.
 
 let api: TestApi;
 let staff: Client;

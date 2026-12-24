@@ -20,7 +20,7 @@ const SIGNATURE_CELL_MAX = 2000;
 export type ImportProblem = { line: number; address?: string; reason: string };
 export type ParsedImport = { rows: ParsedRow[]; problems: ImportProblem[] };
 
-/** The columns the example CSV has, in its order (docs/connect.md, Bulk import). */
+/** The columns the example CSV has, in its order (docs/sending.md, Bulk import). */
 export const IMPORT_COLUMNS = [
   'email',
   'password',

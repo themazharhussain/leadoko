@@ -26,7 +26,7 @@ export type AdminAlerts = {
   counts: Record<AlertKind, number>;
 };
 
-/** What needs a person across every customer (docs/admin.md, Alerts). Read only. */
+/** What needs a person across every customer (docs/security.md, Alerts). Read only. */
 @Injectable()
 export class AdminAlertsService {
   constructor(

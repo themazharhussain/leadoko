@@ -6,7 +6,6 @@ import { adminKeys } from '@/api/queryKeys';
 import AuditLogPage from '@/components/audit/AuditLogPage';
 import AdminCampaignsPage from '@/components/campaigns/AdminCampaignsPage';
 import AdminMailboxesPage from '@/components/mailboxes/AdminMailboxesPage';
-import BillingTab from './BillingTab';
 import type { CustomerTab } from './customerTabs';
 import OverviewTab from './OverviewTab';
 
@@ -21,6 +20,5 @@ export default function CustomerTabBody({ workspaceId, tab }: { workspaceId: str
   if (tab === 'campaigns') return <AdminCampaignsPage workspaceId={workspaceId} />;
   if (tab === 'activity') return <AuditLogPage workspaceId={workspaceId} />;
   if (!detail) return null;
-  if (tab === 'billing') return <BillingTab detail={detail} />;
   return <OverviewTab detail={detail} />;
 }

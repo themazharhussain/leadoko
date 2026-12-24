@@ -10,7 +10,7 @@ import { DelayedError, type Job, type Queue } from 'bullmq';
 import { EngineWorkers } from './engine-workers.js';
 
 /**
- * Campaigns (docs/campaigns.md): the scheduler role ticks campaign.plan, which reserves and queues due steps; the
+ * Campaigns (docs/sending.md): the scheduler role ticks campaign.plan, which reserves and queues due steps; the
  * sender role runs campaign.send (through the shared mailbox.send flow); the worker role adds leads (leads.add).
  */
 @Injectable()

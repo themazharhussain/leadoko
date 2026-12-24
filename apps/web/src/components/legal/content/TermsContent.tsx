@@ -1,7 +1,7 @@
 import { SITE } from '@leadoko/ui/constants/site';
 import LegalArticle, { LegalHeading, LegalList } from '@/components/legal/LegalArticle';
 
-// TODO: legal review before launch. Confirm the company name, address and plan details.
+// TODO: legal review before launch. Confirm the company name and address.
 
 const SERVICE = [
   'Finding organisations and the right people to contact, based on the description you give us.',
@@ -34,9 +34,8 @@ export default function TermsContent() {
       <p>
         {SITE.name} is always being improved. We may add, change or remove features at any time, with or without notice,
         and we may set or change limits on how features are used. Things we say about future plans, on our website or
-        anywhere else, are intentions, not promises, and buying {SITE.name} doesn’t oblige us to build anything in
-        particular. If we ever remove something central to what you pay for, we’ll tell you and you can cancel before
-        your next renewal.
+        anywhere else, are intentions, not promises, and using {SITE.name} doesn’t oblige us to build anything in
+        particular. If we ever remove something central to the service, we’ll tell you.
       </p>
 
       <LegalHeading>Your account</LegalHeading>
@@ -65,8 +64,7 @@ export default function TermsContent() {
       <p>
         To protect your mailboxes and everyone else’s, we set daily sending limits and may automatically pause a
         mailbox, campaign or account when bounces, spam complaints or other warning signs get too high. We can suspend
-        accounts that break these terms or put our service or sending reputation at risk. A suspension for breaking
-        these terms does not entitle you to a refund.
+        accounts that break these terms or put our service or sending reputation at risk.
       </p>
 
       <LegalHeading>You are the sender</LegalHeading>
@@ -74,16 +72,16 @@ export default function TermsContent() {
         For every law that applies to email, you are the sender of every email sent from your account, and you’re
         responsible for having a lawful basis to contact each person. If we receive an abuse complaint about your
         sending, you agree to answer our questions about it within 5 business days. Not cooperating with an abuse
-        investigation is grounds for ending your account without a refund.
+        investigation is grounds for ending your account.
       </p>
 
       <LegalHeading>Services we depend on</LegalHeading>
       <p>
-        {SITE.name} works with services run by others: email providers such as Google and Microsoft and our payment
-        provider. When you connect a mailbox, their terms apply to your use of it as well as ours. We choose these
-        services carefully, but we don’t control them, and we’re not responsible when one of them changes, has an
-        outage, or suspends an account because of how it was used. If your conduct causes one of them to charge us, you
-        agree to cover that cost.
+        {SITE.name} works with services run by others: email providers such as Google and Microsoft, and the providers
+        whose keys you add (Hunter, Anthropic and MillionVerifier). When you connect a mailbox, their terms apply to
+        your use of it as well as ours. We choose these services carefully, but we don’t control them, and we’re not
+        responsible when one of them changes, has an outage, or suspends an account because of how it was used. If your
+        conduct causes one of them to charge us, you agree to cover that cost.
       </p>
 
       <LegalHeading>Your team</LegalHeading>
@@ -93,33 +91,20 @@ export default function TermsContent() {
         safe. We act on instructions from anyone signed in to your workspace with permission to give them.
       </p>
 
-      <LegalHeading>Plans and payment</LegalHeading>
+      <LegalHeading>Free to use, with your own keys</LegalHeading>
       <p>
-        Plans and other recurring purchases are billed monthly in advance and renew automatically until you cancel. Each
-        plan includes a monthly number of new contacts found for you. Unused contacts don’t roll over to the next month,
-        and you can buy more when you need them. You can cancel at any time and everything you’ve paid for runs to the
-        end of the period you’ve paid for. We’ll give you at least 30 days’ notice of any price change, and changes
-        apply from your next renewal.
+        {SITE.name} is free. There are no plans, trials or charges from us. To find people, check addresses and write or
+        sort emails, you add your own keys from Hunter, Anthropic and MillionVerifier in Settings. Those providers
+        charge you directly under their own terms, and we have no control over what they charge. If a key is missing,
+        the features that need it stay off until you add it.
       </p>
 
-      <LegalHeading>Refunds</LegalHeading>
+      <LegalHeading>Your keys</LegalHeading>
       <p>
-        All purchases are final and non-refundable, including plans and add-ons, except in the narrow cases set out in
-        our refund and cancellation policy, which forms part of these terms. Please read it before buying. Where we make
-        an exception, we may issue account credit rather than cash.
-      </p>
-
-      <LegalHeading>Card disputes</LegalHeading>
-      <p>
-        If you think a charge is wrong, contact us at {SITE.contactEmail} first. You agree not to raise a chargeback for
-        charges correctly made under these terms. If one is raised anyway, we may suspend the account while the dispute
-        is open and will contest it with our records of the order, your acceptance at checkout and the service provided.
-      </p>
-
-      <LegalHeading>Taxes</LegalHeading>
-      <p>
-        Our prices are shown without sales tax, VAT or GST unless the page says otherwise. Where a tax applies, it’s
-        added at checkout and shown on your invoice.
+        Keys are stored encrypted and used only to make the calls you ask for. Once saved, a key is never shown again,
+        only its last 4 characters. Only owners and admins of a workspace can add, replace or remove a key. You can
+        remove a key at any time and we delete it straight away. You’re responsible for keeping your keys valid and for
+        what they spend. If a key is exposed, remove it and create a new one with the provider.
       </p>
 
       <LegalHeading>What we each own</LegalHeading>
@@ -146,7 +131,7 @@ export default function TermsContent() {
       <p>
         You can close your account at any time. When you do, we stop sending, disconnect your mailboxes and delete your
         data as set out in our privacy policy. We can end your account with 30 days’ notice, or immediately if you
-        seriously or repeatedly break these terms, and in that case refund nothing.
+        seriously or repeatedly break these terms.
       </p>
 
       <LegalHeading>No guarantees</LegalHeading>

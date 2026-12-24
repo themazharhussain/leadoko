@@ -17,7 +17,7 @@ export const ERRORS = {
   INTERNAL: { status: 500, message: 'Something went wrong on our side. We have been alerted.' },
   INVALID_CURSOR: { status: 400, message: 'That page link is not valid any more. Go back to the first page.' },
 
-  // Sign-in and sign-up links (docs/sign-in.md)
+  // Sign-in and sign-up links (docs/security.md)
   // The real reply names the minutes left (sign-in-links.service.ts); this is the fallback wording.
   SIGN_IN_LINKS_LIMITED: { status: 429, message: 'Too many links asked for. Try again in a few minutes.' },
   INVALID_CALLBACK_URL: {
@@ -25,7 +25,7 @@ export const ERRORS = {
     message: 'That page is not part of Leadoko, so we cannot send you there. Go back to Leadoko and try again.',
   },
 
-  // Mailbox connection (docs/connect.md)
+  // Mailbox connection (docs/sending.md)
   CONNECT_METHOD_OFF: { status: 400, message: 'This way of connecting an inbox is not available yet.' },
   MAILBOX_PROVIDER_UNSUPPORTED: {
     status: 400,
@@ -145,7 +145,7 @@ export const ERRORS = {
     message: 'We could not confirm this email was sent, so we will not send it again in case it arrived.',
   },
 
-  // Signatures (docs/signature.md)
+  // Signatures (docs/sending.md)
   SIGNATURE_TOO_LARGE: {
     status: 400,
     message: 'This signature is too long. Keep it under 20,000 characters, or remove large pictures and styling.',
@@ -161,13 +161,13 @@ export const ERRORS = {
       'Paste it instead.',
   },
 
-  // Reading new mail (docs/reading.md)
+  // Reading new mail (docs/sending.md)
   MAILBOX_READ_FAILED: {
     status: 502,
     message: 'We could not check this inbox for new mail just now. We will try again shortly.',
   },
 
-  // Lead finding (docs/outreach.md)
+  // Lead finding (docs/leads.md)
   PAID_CALLS_OFF: {
     status: 503,
     message: 'Lead finding is switched off at the moment. Please try again later.',
@@ -176,27 +176,20 @@ export const ERRORS = {
     status: 503,
     message: 'We could not plan this brief just now. Please try again in a few minutes.',
   },
-  HUNTER_NO_CREDITS: { status: 503, message: 'Lead finding is paused while we top up. Please try again later.' },
+  HUNTER_NO_CREDITS: {
+    status: 503,
+    message: 'Your Hunter account is out of credits. Add credits at hunter.io and finding people carries on.',
+  },
   HUNTER_UNAVAILABLE: {
     status: 502,
-    message: 'Our company search is not answering just now. We will try again shortly.',
+    message: 'Hunter is not answering just now. We will try again shortly.',
   },
 
   VERIFIER_UNAVAILABLE: {
     status: 502,
-    message: 'Our email checker is not answering just now. We will try again shortly.',
+    message: 'MillionVerifier is not answering just now. We will try again shortly.',
   },
   PROVIDER_RATE_LIMITED: { status: 429, message: 'Too many lookups at once. We will try again shortly.' },
-  // Billing (docs/billing.md)
-  BILLING_OFF: { status: 503, message: 'Plans and payments are not available right now. Please try again later.' },
-  BILLING_NO_PLAN: { status: 409, message: 'Please choose a plan first.' },
-  BILLING_ALREADY_SUBSCRIBED: { status: 409, message: 'You already have a plan. Change it from Your plan instead.' },
-  BILLING_SAME_PLAN: { status: 409, message: 'You’re already on this plan.' },
-  BILLING_CARD_DECLINED: {
-    status: 402,
-    message: 'Sorry, your card was declined. Try another card.',
-  },
-  BILLING_NOTHING_DUE: { status: 409, message: 'Nothing to pay right now.' },
   CAMPAIGN_NO_EMAIL_ACCOUNT: {
     status: 409,
     message: 'Connect an email account first.',
@@ -209,22 +202,40 @@ export const ERRORS = {
     status: 409,
     message: 'We’ve already emailed them, so they stay on record. Add them to do not contact instead.',
   },
-  LEAD_LIMIT_REACHED: {
-    status: 409,
-    message: 'This month’s emails are used up. Sending starts again next month.',
-  },
   BRIEF_CAMPAIGN_MISSING: {
     status: 400,
     message: 'Choose a campaign for this brief to feed.',
   },
 
-  // Admin (docs/admin.md)
+  // Provider keys: each workspace brings its own Hunter, Anthropic and MillionVerifier keys.
+  HUNTER_KEY_MISSING: {
+    status: 409,
+    message: 'Add your Hunter key in Settings, API keys, to find people.',
+  },
+  ANTHROPIC_KEY_MISSING: {
+    status: 409,
+    message: 'Add your Anthropic key in Settings, API keys, to use writing help and to sort replies.',
+  },
+  MILLIONVERIFIER_KEY_MISSING: {
+    status: 409,
+    message: 'Add your MillionVerifier key in Settings, API keys, to check addresses before they are emailed.',
+  },
+  PROVIDER_KEY_INVALID: {
+    status: 400,
+    message: 'That key was not accepted by the provider. Check it, or add a new one in Settings, API keys.',
+  },
+  PROVIDER_KEY_CHECK_UNAVAILABLE: {
+    status: 502,
+    message: 'We could not reach the provider to check that key. Try again in a few minutes.',
+  },
+
+  // Admin (docs/security.md)
   CONTROL_READ_ONLY: {
     status: 400,
     message: 'This switch is set in the server settings, not here. Change it in .env and restart the engine.',
   },
 
-  // Replies (docs/replies.md)
+  // Replies (docs/sending.md)
   REPLY_ALREADY_ANSWERED: { status: 409, message: 'You have already replied to this person from Leadoko.' },
   REPLY_MAILBOX_MISSING: {
     status: 409,
@@ -232,20 +243,20 @@ export const ERRORS = {
   },
   REPLY_NO_ADDRESS: { status: 409, message: 'This reply came without a sender address, so we cannot answer it.' },
 
-  // Writing help (docs/replies.md, Writing help)
+  // Writing help (docs/sending.md, Writing help)
   WRITING_OFF: {
     status: 503,
     message: 'Writing help is switched off at the moment. Write it yourself for now, or try again later.',
   },
   WRITING_FAILED: { status: 502, message: 'We could not write that just now. Please try again.' },
 
-  // Team (docs/portal.md, Team): one person belongs to one workspace.
+  // Team (docs/sending.md, Team): one person belongs to one workspace.
   WORKSPACE_ALREADY_EXISTS: {
     status: 409,
     message: 'You already belong to a Leadoko workspace. Each person can be in one workspace only.',
   },
 
-  // New campaign (docs/campaigns.md, Draft)
+  // New campaign (docs/sending.md, Draft)
   // The real reply names the campaign (campaigns.service.ts); this is the fallback wording.
   CAMPAIGN_NAME_TAKEN: { status: 409, message: 'You already have a campaign with that name. Choose another name.' },
   DRAFT_UNAVAILABLE: { status: 503, message: 'Leadoko can’t set this up right now. Try again later.' },

@@ -4,7 +4,7 @@ import { VALKEY } from '../../queues/valkey.module.js';
 import { MAIL_PROVIDERS, type MailProvider, providerOfDomain } from '../mail-provider.js';
 import { type MxHosts, mxHosts } from './dns-auth.js';
 
-// Which provider receives a domain's mail (docs/outreach.md), read from its MX records with
+// Which provider receives a domain's mail (docs/leads.md), read from its MX records with
 // the same hardened resolver as the record check and remembered in Valkey, so a lead list of thousands of domains
 // costs one lookup per domain, not per lead.
 

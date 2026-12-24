@@ -104,7 +104,7 @@ export const campaignInputSchema = z.object({
   openTracking: z.boolean().optional(),
 });
 
-/** What the customer said about the campaign, and the draft so far when they ask for a change (docs/campaigns.md). */
+/** What the customer said about the campaign, and the draft so far when they ask for a change (docs/sending.md). */
 export const campaignDraftAskSchema = z.object({
   said: z
     .string()

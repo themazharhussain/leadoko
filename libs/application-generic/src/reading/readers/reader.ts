@@ -3,7 +3,7 @@ import { connectionKind, type SendContext, type SendingMailbox } from '../../sen
 import type { InboundHeaders } from '../headers.js';
 import type { InboundPlacement } from '../placement.js';
 
-// One interface for reading new mail, whichever way a mailbox was connected (docs/reading.md, Providers). Readers
+// One interface for reading new mail, whichever way a mailbox was connected (docs/sending.md, Providers). Readers
 // only talk to the provider; deciding what is ours, storing it and moving the marker are the read service's job.
 
 /** A new message, as headers only. Its body has not been downloaded. */

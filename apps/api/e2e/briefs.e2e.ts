@@ -1,6 +1,7 @@
 import { DailyNeedService } from '@leadoko/application-generic/briefs/daily-need.service';
 import { MorningService } from '@leadoko/application-generic/briefs/morning.service';
 import { WaitlistService } from '@leadoko/application-generic/briefs/waitlist.service';
+import { acrossWorkspaces } from '@leadoko/application-generic/db/tenancy';
 import { LEAD_AI, type LeadAi } from '@leadoko/application-generic/providers/ai/lead-ai';
 import { HTTP_FETCH } from '@leadoko/application-generic/providers/http-fetch';
 import { RESOLVE_HOST } from '@leadoko/application-generic/providers/website/website-check.service';
@@ -8,10 +9,10 @@ import { QUEUES } from '@leadoko/application-generic/queues/queue-names';
 import { getQueueToken } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Client, signIn, testDb } from './client.js';
+import { type Client, giveKeys, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/outreach.md: briefs, the waiting list, the morning pick, review-first and credits. Hunter, MillionVerifier
+// docs/leads.md: briefs, the waiting list, the morning pick, review-first and credits. Hunter, MillionVerifier
 // and Claude are fakes here, so nothing is ever spent; the real calls are checked by hand with real keys.
 
 const PLAN = {
@@ -75,20 +76,18 @@ let campaignId: string;
 beforeAll(async () => {
   Object.assign(process.env, {
     PAID_CALLS_DISABLED: 'false',
-    ANTHROPIC_API_KEY: 'test-key',
-    HUNTER_API_KEY: 'test-key',
     // Hunter is faked here, so its paid calls are switched on whatever .env.local says.
     HUNTER_CREDITS_DISABLED: 'false',
-    MILLIONVERIFIER_API_KEY: 'test-key',
   });
   api = await startTestApi([
-    { provide: LEAD_AI, useValue: fakeAi },
+    { provide: LEAD_AI, useValue: () => fakeAi },
     { provide: HTTP_FETCH, useValue: fakeFetch },
     { provide: RESOLVE_HOST, useValue: async () => [{ address: '93.184.216.34' }] },
   ]);
   anna = await signIn(api, 'anna.brief@example.com', 'Anna Brief');
   ben = await signIn(api, 'ben.brief@example.com', 'Ben Brief');
   annaWorkspace = (await anna.get('/workspaces/current')).json.id;
+  await giveKeys(api, annaWorkspace);
   const db = testDb(api);
   const ready = await db.mailbox.create({
     data: {
@@ -137,6 +136,7 @@ describe('POST and GET /briefs', () => {
     expect(listed.json.items.map((brief: { id: string }) => brief.id)).toContain(created.json.id);
     expect((await ben.get(`/briefs/${created.json.id}`)).json.code).toBe('NOT_FOUND');
     expect((await ben.get('/briefs')).json.items).toEqual([]);
+    // Ben has no Anthropic key either; the campaign check comes first, so he still only learns it is not found.
     expect((await ben.post('/briefs', { text: 'Anything at all for a brief', campaignId })).json.code).toBe(
       'NOT_FOUND'
     );
@@ -208,7 +208,6 @@ describe('the waiting list and the morning pick', () => {
       ],
     };
     answers.verify = 'ok';
-    const before = (await anna.get('/credits')).json;
     const tally = await api.app.get(MorningService).run(annaWorkspace, briefId, '2026-11-03');
     // Sparkle gives Jo; Shine has nobody, so its search does not count and the list is empty.
     expect(tally).toMatchObject({
@@ -227,9 +226,16 @@ describe('the waiting list and the morning pick', () => {
       companyDomain: 'sparkle.co.uk',
       openingLines: ['Saw your team works across the North West.'],
     });
-    // Finding people never uses the month's emails; only sending does.
-    expect((await anna.get('/credits')).json.remaining).toBe(before.remaining);
-    expect((await testDb(api).company.findFirst({ where: { domain: 'shine.co.uk' } }))?.noEmails).toBe(true);
+    // What this workspace's own search found is kept for this workspace only.
+    const shineSearch = await testDb(api).domainSearch.findFirst({
+      where: { workspaceId: annaWorkspace, domain: 'shine.co.uk' },
+    });
+    expect(shineSearch?.noEmails).toBe(true);
+    expect(
+      await acrossWorkspaces('test: nothing leaks to another workspace', () =>
+        testDb(api).domainSearch.count({ where: { workspaceId: { not: annaWorkspace } } })
+      )
+    ).toBe(0);
     const shine = await testDb(api).waitlistEntry.findFirst({
       where: { workspaceId: annaWorkspace, domain: 'shine.co.uk' },
     });
@@ -350,10 +356,43 @@ describe('PATCH and DELETE /briefs/:id', () => {
   });
 });
 
-describe('GET /credits', () => {
-  it('shows the current allowance: a fresh workspace starts on its full free trial', async () => {
-    const credits = await ben.get('/credits');
-    expect(credits.json).toMatchObject({ allowance: 100, used: 0, remaining: 100, searchesToday: 0, dailyCap: 150 });
-    expect(credits.json).toMatchObject({ month: 'trial', canSend: true });
+describe("without the workspace's own provider keys", () => {
+  it('refuses to plan a brief, naming the key, and stops a morning cleanly with the reason on the run log', async () => {
+    const carol = await signIn(api, 'carol.brief@example.com', 'Carol Brief');
+    const carolWorkspace = (await carol.get('/workspaces/current')).json.id;
+    const db = testDb(api);
+    const campaign = await db.campaign.create({
+      data: {
+        workspaceId: carolWorkspace,
+        name: 'No keys',
+        status: 'active',
+        mailboxIds: [],
+        steps: [{ subject: 'Hello', body: 'Hi', offsetDays: 0 }],
+        openTracking: false,
+        createdBy: 'carol',
+      },
+    });
+    const refused = await carol.post('/briefs', {
+      text: 'UK cleaning firms with field teams.',
+      campaignId: campaign.id,
+    });
+    expect(refused.status).toBe(409);
+    expect(refused.json.code).toBe('ANTHROPIC_KEY_MISSING');
+    expect(refused.json.message).toContain('Settings, API keys');
+
+    // A brief that exists without keys (the keys were removed afterwards) ends its morning without any provider call.
+    const brief = await db.brief.create({
+      data: {
+        workspaceId: carolWorkspace,
+        campaignId: campaign.id,
+        text: 'UK cleaning firms with field teams.',
+        plan: PLAN as never,
+        status: 'on',
+        createdBy: 'carol',
+      },
+    });
+    expect(await api.app.get(MorningService).run(carolWorkspace, brief.id, '2026-11-04')).toBeNull();
+    const log = await db.runLog.findFirst({ where: { workspaceId: carolWorkspace, briefId: brief.id } });
+    expect(log).toMatchObject({ stoppedBecause: 'keys_missing', taken: 0 });
   });
 });

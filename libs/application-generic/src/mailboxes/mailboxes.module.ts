@@ -8,7 +8,7 @@ import { MailboxesController } from './mailboxes.controller.js';
 import { MailboxesCoreModule } from './mailboxes-core.module.js';
 import { SignaturesController } from './signatures/signatures.controller.js';
 
-/** The api's mailbox routes (docs/connect.md). */
+/** The api's mailbox routes (docs/sending.md). */
 @Module({
   imports: [MailboxesCoreModule],
   controllers: [

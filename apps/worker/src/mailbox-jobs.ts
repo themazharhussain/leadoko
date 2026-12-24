@@ -38,7 +38,7 @@ export class MailboxJobs implements OnApplicationBootstrap {
       await this.grantsQueue.upsertJobScheduler('grants-hourly', { every: HOUR_MS }, { name: 'check-all' });
       await this.domainsQueue.upsertJobScheduler('domains-daily', { every: DAY_MS }, { name: 'check-all' });
       await this.loginsQueue.upsertJobScheduler('logins-6-hourly', { every: 6 * HOUR_MS }, { name: 'check-all' });
-      // Bounces and domain records go through the health brakes once a night (docs/outreach.md, Health).
+      // Bounces and domain records go through the health brakes once a night (docs/leads.md, Health).
       await this.healthQueue.upsertJobScheduler('health-nightly', NIGHTLY_HEALTH_AT, { name: 'check-all' });
     }
     if (!this.workers.has('worker')) return;

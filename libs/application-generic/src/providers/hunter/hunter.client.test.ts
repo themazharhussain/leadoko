@@ -2,11 +2,13 @@ import { newId } from '@leadoko/dal/ids';
 import { describe, expect, it } from 'vitest';
 import type { UsageService } from '../../usage/usage.service.js';
 import type { PaidCallGate } from '../paid-call-gate.js';
-import { fakeDb, fakeGate, fakeUsage, json, scriptedFetch } from '../test-fakes.js';
+import { fakeDb, fakeGate, fakeKeys, fakeUsage, json, scriptedFetch } from '../test-fakes.js';
 import { HunterClient } from './hunter.client.js';
 
 const DAY_MS = 86_400_000;
-const who = {};
+const WORKSPACE = newId();
+const OTHER_WORKSPACE = newId();
+const who = { workspaceId: WORKSPACE };
 
 function client(
   replies: (Response | Error)[],
@@ -14,6 +16,7 @@ function client(
     off?: boolean;
     companies?: Record<string, unknown>[];
     people?: Record<string, unknown>[];
+    domainSearches?: Record<string, unknown>[];
     key?: string;
     noCredits?: boolean;
   } = {}
@@ -21,15 +24,20 @@ function client(
   const { fetch, requests } = scriptedFetch(replies);
   const gate = fakeGate(options.off);
   const usage = fakeUsage();
-  const { db, companies, people } = fakeDb({ companies: options.companies, people: options.people });
+  const { db, companies, people, domainSearches } = fakeDb({
+    companies: options.companies,
+    people: options.people,
+    domainSearches: options.domainSearches,
+  });
   const hunter = new HunterClient(
-    { HUNTER_API_KEY: options.key ?? 'hunter-key', HUNTER_CREDITS_DISABLED: options.noCredits ?? false },
+    { HUNTER_CREDITS_DISABLED: options.noCredits ?? false },
+    fakeKeys(options.key === '' ? {} : { hunter: options.key ?? 'hunter-key' }),
     gate as unknown as PaidCallGate,
     usage as unknown as UsageService,
     fetch,
     db
   );
-  return { hunter, requests, gate, usage, companies, people };
+  return { hunter, requests, gate, usage, companies, people, domainSearches };
 }
 
 const domainSearchReply = (emails: Record<string, unknown>[]) =>
@@ -37,7 +45,7 @@ const domainSearchReply = (emails: Record<string, unknown>[]) =>
 
 describe('HunterClient.findPeople', () => {
   it('calls Domain Search once, stores the people, and writes a paid ledger row', async () => {
-    const { hunter, requests, usage, people } = client([
+    const { hunter, requests, usage, people, domainSearches } = client([
       domainSearchReply([
         { value: 'jo@acme.co.uk', type: 'personal', confidence: 90, first_name: 'Jo', position: 'Ops Director' },
       ]),
@@ -45,11 +53,11 @@ describe('HunterClient.findPeople', () => {
     const found = await hunter.findPeople('acme.co.uk', who);
     expect(found.cached).toBe(false);
     expect(found.people.map((person) => person.email)).toEqual(['jo@acme.co.uk']);
-    expect(found.company.lastSearchedAt).toBeInstanceOf(Date);
-    expect(requests[0]?.url).toBe(
-      'https://api.hunter.io/v2/domain-search?domain=acme.co.uk&limit=10&api_key=hunter-key'
-    );
+    expect(requests[0]?.url).toBe('https://api.hunter.io/v2/domain-search?domain=acme.co.uk&limit=10');
+    // The key travels in a header, never in the address.
+    expect(requests[0]?.init.headers).toMatchObject({ 'x-api-key': 'hunter-key' });
     expect(people.docs).toHaveLength(1);
+    expect(domainSearches.docs[0]).toMatchObject({ workspaceId: WORKSPACE, domain: 'acme.co.uk' });
     expect(usage.rows).toEqual([
       expect.objectContaining({
         provider: 'hunter',
@@ -61,13 +69,20 @@ describe('HunterClient.findPeople', () => {
     ]);
   });
 
-  it('answers from the store within 90 days without a call, and writes a cached row', async () => {
+  it("answers from the workspace's own search within 90 days without a call, and writes a cached row", async () => {
     const companyId = newId();
     const { hunter, requests, usage } = client([], {
-      companies: [
-        { id: companyId, domain: 'acme.co.uk', lastSearchedAt: new Date(Date.now() - 10 * DAY_MS), noEmails: false },
-      ],
+      companies: [{ id: companyId, domain: 'acme.co.uk' }],
       people: [{ companyId, email: 'jo@acme.co.uk' }],
+      domainSearches: [
+        {
+          workspaceId: WORKSPACE,
+          domain: 'acme.co.uk',
+          noEmails: false,
+          emails: ['jo@acme.co.uk'],
+          searchedAt: new Date(Date.now() - 10 * DAY_MS),
+        },
+      ],
     });
     const found = await hunter.findPeople('acme.co.uk', who);
     expect(found.cached).toBe(true);
@@ -80,9 +95,38 @@ describe('HunterClient.findPeople', () => {
 
   it('searches again once the stored result is older than 90 days', async () => {
     const { hunter, requests } = client([domainSearchReply([])], {
-      companies: [{ domain: 'acme.co.uk', lastSearchedAt: new Date(Date.now() - 100 * DAY_MS), noEmails: false }],
+      domainSearches: [
+        {
+          workspaceId: WORKSPACE,
+          domain: 'acme.co.uk',
+          noEmails: false,
+          emails: [],
+          searchedAt: new Date(Date.now() - 100 * DAY_MS),
+        },
+      ],
     });
     await hunter.findPeople('acme.co.uk', who);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('never hands one workspace the people another workspace paid to find', async () => {
+    const companyId = newId();
+    const { hunter, requests } = client([domainSearchReply([])], {
+      companies: [{ id: companyId, domain: 'acme.co.uk' }],
+      people: [{ companyId, email: 'jo@acme.co.uk' }],
+      domainSearches: [
+        {
+          workspaceId: OTHER_WORKSPACE,
+          domain: 'acme.co.uk',
+          noEmails: false,
+          emails: ['jo@acme.co.uk'],
+          searchedAt: new Date(),
+        },
+      ],
+    });
+    const found = await hunter.findPeople('acme.co.uk', who);
+    expect(found.cached).toBe(false);
+    expect(found.people).toEqual([]);
     expect(requests).toHaveLength(1);
   });
 
@@ -90,7 +134,6 @@ describe('HunterClient.findPeople', () => {
     const { hunter, requests, usage } = client([domainSearchReply([])]);
     const first = await hunter.findPeople('empty.co.uk', who);
     expect(first.people).toEqual([]);
-    expect(first.company.noEmails).toBe(true);
     const second = await hunter.findPeople('empty.co.uk', who);
     expect(second.cached).toBe(true);
     expect(requests).toHaveLength(1);
@@ -112,7 +155,9 @@ describe('HunterClient.findPeople', () => {
 
     const stored = client([], {
       noCredits: true,
-      companies: [{ domain: 'known.co.uk', noEmails: true }],
+      domainSearches: [
+        { workspaceId: WORKSPACE, domain: 'known.co.uk', noEmails: true, emails: [], searchedAt: new Date() },
+      ],
     });
     await expect(stored.hunter.findPeople('known.co.uk', who)).resolves.toMatchObject({ people: [], cached: true });
     expect(stored.requests).toHaveLength(0);
@@ -123,8 +168,18 @@ describe('HunterClient.findPeople', () => {
     await expect(noCredits.hunter.findPeople('acme.co.uk', who)).rejects.toMatchObject({ code: 'HUNTER_NO_CREDITS' });
     const down = client([new Error('ECONNRESET')]);
     await expect(down.hunter.findPeople('acme.co.uk', who)).rejects.toMatchObject({ code: 'HUNTER_UNAVAILABLE' });
-    const noKey = client([], { key: '' });
-    await expect(noKey.hunter.findPeople('acme.co.uk', who)).rejects.toMatchObject({ code: 'PAID_CALLS_OFF' });
+    const rejected = client([json({ errors: [{ id: 'authentication_failed', code: 401 }] }, 401)]);
+    await expect(rejected.hunter.findPeople('acme.co.uk', who)).rejects.toMatchObject({
+      code: 'PROVIDER_KEY_INVALID',
+    });
+  });
+
+  it('refuses with a typed error and calls nothing when the workspace has no Hunter key', async () => {
+    const { hunter, requests, usage } = client([domainSearchReply([])], { key: '' });
+    await expect(hunter.findPeople('acme.co.uk', who)).rejects.toMatchObject({ code: 'HUNTER_KEY_MISSING' });
+    await expect(hunter.searchFor('cafes', who)).rejects.toMatchObject({ code: 'HUNTER_KEY_MISSING' });
+    expect(requests).toHaveLength(0);
+    expect(usage.rows).toHaveLength(0);
   });
 });
 

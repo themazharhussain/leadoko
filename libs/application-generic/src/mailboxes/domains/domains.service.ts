@@ -25,7 +25,7 @@ export type DomainSummary = ReturnType<typeof toDomainSummary> & { health: Domai
 
 export type DomainListQuery = PageQuery & { search?: string; status?: (typeof DNS_STATES)[number] };
 
-/** Sending domains and their SPF, DKIM and DMARC records (docs/connect.md, Domain records). */
+/** Sending domains and their SPF, DKIM and DMARC records (docs/sending.md, Domain records). */
 @Injectable()
 export class DomainsService {
   private readonly logger = new Logger(DomainsService.name);
@@ -97,7 +97,7 @@ export class DomainsService {
   }
 
   // Bounces over 30 days that named a blocklist or the sender's reputation, per domain, through the workspace's own
-  // client inboxes on it (docs/portal.md, Domain health).
+  // client inboxes on it (docs/sending.md, Domain health).
   private async reputationBlocksByDomain(workspaceId: string, domains: DomainDoc[]) {
     const blocks = new Map<string, number>();
     if (domains.length === 0) return blocks;

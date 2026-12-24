@@ -20,6 +20,8 @@ const SECRET_FIELDS = [
   'clientSecret',
   'token',
   'apiKey',
+  'providerKey',
+  'plaintext',
   'privateKey',
   'authorization',
   'cookie',

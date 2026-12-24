@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { AppError } from '../../errors/error-codes.js';
 
-// "Sign in with Google" as the domain's admin: the easy proof for a Google whole-company connect (docs/connect.md).
+// "Sign in with Google" as the domain's admin: the easy proof for a Google whole-company connect (docs/sending.md).
 // Only the person's verified address is asked for, nothing in their mailbox, so this needs no Google app review.
 
 export type GoogleSignInApp = { clientId: string; clientSecret: string; redirectUri: string };

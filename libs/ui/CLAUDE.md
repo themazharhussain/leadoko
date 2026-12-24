@@ -50,7 +50,7 @@ libs/ui/src/components/layout        Container, SiteHeader, SiteFooter.
 libs/ui/src/auth/                    Sign in, sign up, session hooks, sign out: used by every app.
 libs/ui/src/hooks/                   Shared hooks.
 libs/ui/src/utils/                   Pure helpers. apiClient, format, validation, toast.
-libs/ui/src/constants/               routes, site facts, pricing.
+libs/ui/src/constants/               routes, site facts, sending limits.
 libs/ui/src/styles/                  globals.css (design tokens) and fonts.
 ```
 
@@ -169,12 +169,10 @@ unparseable response, and a per-action fallback that names the action.
 
 ## Security
 
-- Only `NEXT_PUBLIC_*` vars reach the browser. Never put a secret in one; the
-  Stripe **publishable** key is the only key that belongs here.
+- Only `NEXT_PUBLIC_*` vars reach the browser. Never put a secret in one. Provider keys (Hunter, Anthropic,
+  MillionVerifier) are typed into a password field, sent once, and never shown again (only the last 4 characters).
 - Accounts have no password: sign up is name + email, sign in is an emailed
   link, mailboxes connect through Google / Microsoft sign-in on the API.
-- If card capture comes back, card details only ever go into Stripe Elements.
-  Never build our own card inputs.
 - Never `dangerouslySetInnerHTML` with user or API text. Template previews render
   filled tags as React text.
 - Security headers and the Content-Security-Policy live in each app's `next.config.ts`. Any

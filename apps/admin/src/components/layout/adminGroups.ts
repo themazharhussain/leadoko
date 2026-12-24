@@ -35,7 +35,7 @@ export const ADMIN_GROUPS = {
     pages: [
       { href: ROUTES.adminJobs, label: 'Jobs and errors', count: 'failures' },
       { href: ROUTES.adminSwitches, label: 'Switches' },
-      { href: ROUTES.adminCredits, label: 'Credits' },
+      { href: ROUTES.adminUsage, label: 'Usage' },
       { href: ROUTES.adminAuditLog, label: 'Audit log' },
       { href: ROUTES.adminSuperAdmins, label: 'Super admins' },
     ],

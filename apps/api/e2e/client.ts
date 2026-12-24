@@ -1,3 +1,5 @@
+import { ProviderKeyStore } from '@leadoko/application-generic/provider-keys/provider-key-store';
+import { KEY_PROVIDERS, type KeyProvider, lastFour } from '@leadoko/application-generic/provider-keys/provider-keys';
 import { VALKEY } from '@leadoko/application-generic/queues/valkey.module';
 import { DB, type Db } from '@leadoko/dal/db';
 import type { Redis } from 'ioredis';
@@ -20,6 +22,24 @@ const CALLBACK_URL = `${APP_ORIGIN}/campaigns`;
 /** The api's own database client, for a test that sets up or checks rows directly. Shares the tenancy guard. */
 export function testDb(api: TestApi): Db {
   return api.app.get<Db>(DB);
+}
+
+/** Gives a workspace its own provider keys, sealed the way the key routes seal them, without calling any provider. */
+export async function giveKeys(
+  api: TestApi,
+  workspaceId: string,
+  providers: readonly KeyProvider[] = KEY_PROVIDERS
+): Promise<void> {
+  const store = api.app.get(ProviderKeyStore);
+  for (const provider of providers) {
+    const apiKey = `test-${provider}-key-0123456789`;
+    const data = { sealed: store.seal(workspaceId, provider, apiKey), last4: lastFour(apiKey), setBy: 'test-setup' };
+    await testDb(api).providerKey.upsert({
+      where: { workspaceId_provider: { workspaceId, provider }, workspaceId },
+      create: { workspaceId, provider, ...data },
+      update: data,
+    });
+  }
 }
 
 /** A signed-in (or anonymous) browser talking to the test api. */

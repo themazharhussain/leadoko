@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AppConfig } from '../../config/config.js';
 import { APP_CONFIG } from '../../config/config.module.js';
 import { AppError } from '../../errors/error-codes.js';
+import { ProviderKeyStore } from '../../provider-keys/provider-key-store.js';
 import { HUNTER_DOMAIN_SEARCH_MICRO_USD } from '../../usage/costs.js';
 import { UsageService } from '../../usage/usage.service.js';
 import type { Attribution } from '../attribution.js';
@@ -16,24 +17,27 @@ import {
   discoverBody,
   domainSearchQuery,
   HUNTER_BASE_URL,
-  type HunterBalance,
   type HunterFailure,
   hunterFailure,
-  parseAccountReply,
   parseDiscoverReply,
   parseDomainSearchReply,
 } from './hunter-api.js';
 
-// The only code that calls Hunter (CLAUDE.md, Paid Providers). Discover and Account are free but still go through the
-// gate; Domain Search costs a credit, so the shared companies and people store is read first and every call, cached
-// or not, writes a usage_ledger row.
+// The only code that calls Hunter (CLAUDE.md, Paid Providers), always with the workspace's own key. Discover is free
+// but still goes through the gate; Domain Search costs a credit on the workspace's account, so that workspace's own
+// earlier search is read first and every call, cached or not, writes a usage_ledger row. What a search found is
+// reachable only through the searching workspace's record (domain_searches), never through another workspace's.
 
 export type CompanyDoc = Company;
 export type PersonDoc = Person;
 export type PeopleFound = { company: CompanyDoc; people: PersonDoc[]; cached: boolean };
 
-const FAILURE_CODES: Record<HunterFailure, 'HUNTER_NO_CREDITS' | 'PROVIDER_RATE_LIMITED' | 'HUNTER_UNAVAILABLE'> = {
+const FAILURE_CODES: Record<
+  HunterFailure,
+  'HUNTER_NO_CREDITS' | 'PROVIDER_RATE_LIMITED' | 'HUNTER_UNAVAILABLE' | 'PROVIDER_KEY_INVALID'
+> = {
   no_credits: 'HUNTER_NO_CREDITS',
+  key_rejected: 'PROVIDER_KEY_INVALID',
   rate_limited: 'PROVIDER_RATE_LIMITED',
   bad_request: 'HUNTER_UNAVAILABLE',
   unavailable: 'HUNTER_UNAVAILABLE',
@@ -44,21 +48,19 @@ export class HunterClient {
   private readonly logger = new Logger(HunterClient.name);
 
   constructor(
-    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'HUNTER_API_KEY' | 'HUNTER_CREDITS_DISABLED'>,
+    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'HUNTER_CREDITS_DISABLED'>,
+    private readonly keys: ProviderKeyStore,
     private readonly gate: PaidCallGate,
     private readonly usage: UsageService,
     @Inject(HTTP_FETCH) private readonly fetch: HttpFetch,
     @Inject(DB) private readonly db: Db
   ) {}
 
-  get configured(): boolean {
-    return Boolean(this.config.HUNTER_API_KEY);
-  }
-
   /** One free Discover page. Every company on it is remembered with its email counts, so a 0-email one is never searched. */
   async discover(filters: DiscoverFilters, offset: number, who: Attribution): Promise<DiscoverPage> {
-    await this.gate.open('hunter');
-    const json = await this.call('POST', '/discover', discoverBody(filters, offset));
+    const apiKey = await this.keys.require(who.workspaceId, 'hunter');
+    await this.gate.open('hunter', who.workspaceId);
+    const json = await this.call(apiKey, 'POST', '/discover', discoverBody(filters, offset));
     const page = parseDiscoverReply(json);
     for (const found of page.companies) {
       const counts = {
@@ -68,7 +70,7 @@ export class HunterClient {
       };
       await this.db.company.upsert({
         where: { domain: found.domain },
-        create: { domain: found.domain, noEmails: false, peopleFound: 0, ...counts },
+        create: { domain: found.domain, ...counts },
         update: counts,
       });
     }
@@ -87,8 +89,9 @@ export class HunterClient {
    * London, UK"), in Hunter's own industry names, or null when it could not. Free, like every Discover call.
    */
   async searchFor(query: string, who: Attribution): Promise<DiscoverFilters | null> {
-    await this.gate.open('hunter');
-    const json = await this.call('POST', '/discover', { query, limit: 1 });
+    const apiKey = await this.keys.require(who.workspaceId, 'hunter');
+    await this.gate.open('hunter', who.workspaceId);
+    const json = await this.call(apiKey, 'POST', '/discover', { query, limit: 1 });
     const filters = appliedFilters(json);
     await this.usage.record({
       ...who,
@@ -101,14 +104,16 @@ export class HunterClient {
   }
 
   /**
-   * The people at a company: from the store when searched within 90 days or known to have nobody (outreach.md §7),
-   * otherwise one Domain Search (1 credit). The caller reserves the customer's credit before calling this.
+   * The people at a company: from this workspace's own search when it searched within 90 days or found nobody
+   * (outreach.md §7), otherwise one Domain Search (1 credit on its Hunter account).
    */
   async findPeople(domain: string, who: Attribution, now = new Date()): Promise<PeopleFound> {
+    const { workspaceId } = who;
     const company = await this.companyFor(domain);
-    const fresh = company.lastSearchedAt && now.getTime() - company.lastSearchedAt.getTime() < DOMAIN_SEARCH_CACHE_MS;
-    if (company.noEmails || fresh) {
-      const people = company.noEmails ? [] : await this.db.person.findMany({ where: { companyId: company.id } });
+    const earlier = await this.db.domainSearch.findFirst({ where: { workspaceId, domain } });
+    const fresh = earlier && now.getTime() - earlier.searchedAt.getTime() < DOMAIN_SEARCH_CACHE_MS;
+    if (earlier && (earlier.noEmails || fresh)) {
+      const people = await this.peopleAt(company.id, earlier.emails);
       await this.usage.record({
         ...who,
         provider: 'hunter',
@@ -120,26 +125,27 @@ export class HunterClient {
       return { company, people, cached: true };
     }
 
-    // Refused the same way as the paid-calls switch, so lead finding stops and gives the credit back as it does then.
+    // Refused the same way as the paid-calls switch, so lead finding stops as it does then.
     if (this.config.HUNTER_CREDITS_DISABLED) {
       throw new AppError('PAID_CALLS_OFF', undefined, 'HUNTER_CREDITS_DISABLED is true');
     }
-    await this.gate.open('hunter');
-    const json = await this.call('GET', `/domain-search?${domainSearchQuery(domain)}`);
+    const apiKey = await this.keys.require(workspaceId, 'hunter');
+    await this.gate.open('hunter', workspaceId);
+    const json = await this.call(apiKey, 'GET', `/domain-search?${domainSearchQuery(domain)}`);
     const found = parseDomainSearchReply(json);
     for (const { email, ...fields } of found.people) {
       const data = { ...fields, companyId: company.id };
       await this.db.person.upsert({ where: { email }, create: { ...data, email }, update: data });
     }
-    await this.db.company.update({
-      where: { id: company.id },
-      data: {
-        lastSearchedAt: now,
-        noEmails: found.people.length === 0,
-        peopleFound: found.people.length,
-        ...(found.organization && !company.name ? { name: found.organization.slice(0, 200) } : {}),
-      },
+    const emails = found.people.map((person) => person.email);
+    await this.db.domainSearch.upsert({
+      where: { workspaceId_domain: { workspaceId, domain }, workspaceId },
+      create: { workspaceId, domain, noEmails: emails.length === 0, emails, searchedAt: now },
+      update: { noEmails: emails.length === 0, emails, searchedAt: now },
     });
+    if (found.organization && !company.name) {
+      await this.db.company.update({ where: { id: company.id }, data: { name: found.organization.slice(0, 200) } });
+    }
     await this.usage.record({
       ...who,
       provider: 'hunter',
@@ -147,35 +153,40 @@ export class HunterClient {
       costMicroUsd: HUNTER_DOMAIN_SEARCH_MICRO_USD,
       result: found.people.length ? `${found.people.length} people` : 'nobody',
     });
-    const people = await this.db.person.findMany({ where: { companyId: company.id } });
     const updated = (await this.db.company.findUnique({ where: { id: company.id } })) ?? company;
-    return { company: updated, people, cached: false };
+    return { company: updated, people: await this.peopleAt(company.id, emails), cached: false };
   }
 
-  /** Our Hunter balance, for the low-balance alert (outreach.md §8). Free, so no ledger row. */
-  async balance(): Promise<HunterBalance> {
-    await this.gate.open('hunter');
-    return parseAccountReply(await this.call('GET', '/account'));
+  private peopleAt(companyId: string, emails: string[]): Promise<PersonDoc[]> {
+    if (emails.length === 0) return Promise.resolve([]);
+    return this.db.person.findMany({ where: { companyId, email: { in: emails } } });
   }
 
   private async companyFor(domain: string): Promise<CompanyDoc> {
     // An upsert with nothing to update, so the first call makes the company and every later one reads it.
     return this.db.company.upsert({
       where: { domain },
-      create: { domain, noEmails: false, peopleFound: 0 },
+      create: { domain },
       update: {},
     });
   }
 
-  private async call(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): Promise<unknown> {
-    const apiKey = this.config.HUNTER_API_KEY;
-    if (!apiKey) throw new AppError('PAID_CALLS_OFF', undefined, 'HUNTER_API_KEY is not set');
-    const joiner = path.includes('?') ? '&' : '?';
+  private async call(
+    apiKey: string,
+    method: 'GET' | 'POST',
+    path: string,
+    body?: Record<string, unknown>
+  ): Promise<unknown> {
     let response: Response;
     try {
-      response = await this.fetch(`${HUNTER_BASE_URL}${path}${joiner}api_key=${encodeURIComponent(apiKey)}`, {
+      // The key travels in a header, so it is never part of a URL that a log or an error could carry.
+      response = await this.fetch(`${HUNTER_BASE_URL}${path}`, {
         method,
-        headers: { accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) },
+        headers: {
+          accept: 'application/json',
+          'x-api-key': apiKey,
+          ...(body ? { 'content-type': 'application/json' } : {}),
+        },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       });

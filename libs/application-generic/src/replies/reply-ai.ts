@@ -6,13 +6,14 @@ import { withThinkingOff } from '../providers/ai/thinking-off.js';
 import { REPLY_AI_JOB_ATTEMPTS } from './limits.js';
 import { type ReplyPrompt, replyVerdictSchema } from './reply-label.js';
 
-// The only code that calls Claude about a reply. Behind an interface so tests use a fake and nothing is ever spent in
-// a test.
+// The only code that calls Claude about a reply, with the workspace's own key. Behind a factory so tests use a fake and
+// nothing is ever spent in a test.
 
 export const REPLY_AI = Symbol('REPLY_AI');
 
 export type ReplyAiAnswer = { text: string | null; model: string; inputTokens: number; outputTokens: number };
 export type ReplyAi = { ask(prompt: ReplyPrompt): Promise<ReplyAiAnswer> };
+export type ReplyAiFactory = (apiKey: string, model: string) => ReplyAi;
 
 // The answer is a few words of JSON; thinking is off, so this is all the output there is.
 const MAX_TOKENS = 200;
@@ -21,11 +22,9 @@ const TIMEOUT_MS = 10_000;
 const MAX_RETRIES = 1;
 const RETRY_BACKOFF_MS = 30_000;
 
-/** REPLY_AI spends money, so it needs its own switch, paid calls allowed and a key. */
-export function isReplyAiOn(
-  config: Pick<AppConfig, 'REPLY_AI' | 'PAID_CALLS_DISABLED' | 'ANTHROPIC_API_KEY'>
-): boolean {
-  return config.REPLY_AI && !config.PAID_CALLS_DISABLED && Boolean(config.ANTHROPIC_API_KEY);
+/** REPLY_AI spends the workspace's own money, so it needs its own switch and paid calls allowed (and the key). */
+export function isReplyAiOn(config: Pick<AppConfig, 'REPLY_AI' | 'PAID_CALLS_DISABLED'>): boolean {
+  return config.REPLY_AI && !config.PAID_CALLS_DISABLED;
 }
 
 /** One question per stored reply; the job carries only ids, so the reply's words never sit on the queue. */
@@ -38,7 +37,7 @@ export function replyLabelJobOptions(inboundId: string): JobsOptions {
   };
 }
 
-export function anthropicReplyAi(apiKey: string, model: string): ReplyAi {
+export const anthropicReplyAi: ReplyAiFactory = (apiKey, model) => {
   const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: MAX_RETRIES });
   const { type, schema } = zodOutputFormat(replyVerdictSchema);
   return {
@@ -64,4 +63,4 @@ export function anthropicReplyAi(apiKey: string, model: string): ReplyAi {
       };
     },
   };
-}
+};

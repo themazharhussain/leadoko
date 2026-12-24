@@ -3,7 +3,7 @@ import { pageQuerySchema } from '../http/paging.js';
 import { ANSWER_BODY_MAX_CHARS } from './limits.js';
 import { REPLY_LABELS } from './reply-label.js';
 
-// The shapes the reply routes take and give, as zod, so validation and the docs are one thing (docs/replies.md).
+// The shapes the reply routes take and give, as zod, so validation and the docs are one thing (docs/sending.md).
 
 export const REPLY_FILTERS = ['new', 'handled'] as const;
 export type ReplyFilter = (typeof REPLY_FILTERS)[number];
@@ -26,7 +26,7 @@ export const replyViewSchema = z.object({
   role: z.string().optional(),
   org: z.string(),
   email: z.string(),
-  // The reply's own words, a short excerpt (docs/reading.md). Empty when none could be read.
+  // The reply's own words, a short excerpt (docs/sending.md). Empty when none could be read.
   message: z.string(),
   receivedAt: z.string(),
   handled: z.boolean(),
@@ -38,7 +38,7 @@ export const replyViewSchema = z.object({
   sentEmail: sentEmailSchema,
   // The email account the reply arrived in, which an answer goes out from.
   fromAddress: z.string().optional(),
-  // What the person wants (docs/replies.md, Labels). Absent while unlabelled or when labels are off.
+  // What the person wants (docs/sending.md, Labels). Absent while unlabelled or when labels are off.
   label: z.enum(REPLY_LABELS).optional(),
 });
 export type ReplyView = z.infer<typeof replyViewSchema>;

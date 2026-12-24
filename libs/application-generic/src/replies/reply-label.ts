@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isOptOutOnly } from '../leads/opt-out-reply.js';
 import { REPLY_AI_MAX_CHARS, REPLY_AI_MIN_CONFIDENCE } from './limits.js';
 
-// What a reply to a campaign email says, as a label on the Interested page (docs/replies.md, Labels). A label only
+// What a reply to a campaign email says, as a label on the Interested page (docs/sending.md, Labels). A label only
 // helps a person read the list: it never hides, answers or closes a reply. Pure, so the prompt, the masking and every
 // bad answer are tested without a model.
 

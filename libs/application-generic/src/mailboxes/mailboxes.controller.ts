@@ -61,7 +61,7 @@ const settingsQuery = z.object({ address: z.email() });
 const microsoftStartBody = z.object({ mailboxId: z.string().optional() });
 // An empty name removes it, so emails go out from the address alone.
 export const renameBody = z.object({ displayName: z.string().trim().max(80) });
-// A CSV file's text (docs/connect.md, Bulk import); 500 rows fit well within this.
+// A CSV file's text (docs/sending.md, Bulk import); 500 rows fit well within this.
 const importBody = z.object({
   csv: z.string().max(500_000).meta({ example: 'email,password,name\nanna@acme.com,abcd efgh ijkl mnop,Anna Smith' }),
 });

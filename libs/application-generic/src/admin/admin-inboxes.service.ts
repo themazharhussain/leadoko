@@ -32,7 +32,7 @@ export type AdminMailboxDetail = AdminMailboxRow & {
   series: MailboxSeriesPoint[];
 };
 
-/** Admin views of every inbox (docs/admin.md, Inboxes). Reads never return a secret; the one write is
+/** Admin views of every inbox (docs/security.md, Inboxes). Reads never return a secret; the one write is
  * pause/start/remove on a customer inbox, which goes through the same path the customer's own dashboard uses. */
 @Injectable()
 export class AdminInboxesService {

@@ -17,7 +17,7 @@ import {
 } from './campaign-dto.js';
 import { CampaignsService } from './campaigns.service.js';
 
-// docs/campaigns.md. Anyone in the workspace sees campaigns; owners and admins change them.
+// docs/sending.md. Anyone in the workspace sees campaigns; owners and admins change them.
 
 @ApiTags('Campaigns')
 @ApiCookieAuth()

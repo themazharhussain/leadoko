@@ -10,7 +10,7 @@ export const instant = false;
 
 export const metadata: Metadata = { title: 'Customer' };
 
-/** Billing, Email accounts, Campaigns and Activity; the title and tabs come from the layout. */
+/** Email accounts, Campaigns and Activity; the title and tabs come from the layout. */
 export default function Page({ params }: { params: Promise<{ id: string; tab: string }> }) {
   return (
     <Suspense>

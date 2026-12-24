@@ -94,7 +94,7 @@ model Verification {
 model Workspace {
   id                   String   @id @default(uuid(7)) @db.Uuid
   name                 String
-  status               String   @default("trial")
+  status               String   @default("active")
   timezone             String   @default("Europe/London")
   leadMode             String   @default("auto")
   createdBy            String
@@ -666,40 +666,52 @@ model RunLog {
   @@map("run_logs")
 }
 
-// ---------------------------------------------------------------- allowance, usage and billing
+// ---------------------------------------------------------------- provider keys and usage
 
-model AllowanceAccount {
+// A workspace's own key for one provider. `sealed` is AES-256-GCM, bound to this workspace and provider; the
+// full key is never returned by any route (docs of the crypto helper: libs/application-generic/src/crypto).
+model ProviderKey {
   id          String   @id @default(uuid(7)) @db.Uuid
   workspaceId String   @db.Uuid
-  month       String
-  allowance   Int
-  remaining   Int
-  packs       Int      @default(0)
-  day         String?
-  usedToday   Int      @default(0)
+  provider    String
+  sealed      String
+  last4       String
+  setBy       String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@unique([workspaceId, month])
-  @@map("credit_accounts")
+  @@unique([workspaceId, provider])
+  @@map("provider_keys")
 }
 
-model AllowanceEntry {
+// What a workspace's own Hunter Domain Search found, so the same workspace never pays twice. Another workspace
+// never reads it: the people it lists are only reachable through this row.
+model DomainSearch {
   id          String   @id @default(uuid(7)) @db.Uuid
   workspaceId String   @db.Uuid
-  sendId      String?  @db.Uuid
-  briefId     String?  @db.Uuid
-  companyId   String?  @db.Uuid
-  type        String
-  amount      Int
-  month       String
-  at          DateTime @default(now())
+  domain      String
+  noEmails    Boolean  @default(false)
+  emails      String[]
+  searchedAt  DateTime
+  createdAt   DateTime @default(now())
 
-  @@index([workspaceId, at(sort: Desc)])
-  @@map("credit_ledger")
+  @@unique([workspaceId, domain])
+  @@map("domain_searches")
 }
 
-// Shared: every paid provider call.
+// A workspace's own MillionVerifier answer for one address; never handed to another workspace.
+model EmailCheck {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  email       String
+  result      String
+  checkedAt   DateTime
+
+  @@unique([workspaceId, email])
+  @@map("email_checks")
+}
+
+// Every paid provider call a workspace made with its own key; the workspace's own usage view reads it.
 model UsageEntry {
   id                String   @id @default(uuid(7)) @db.Uuid
   provider          String
@@ -716,48 +728,6 @@ model UsageEntry {
   @@index([provider, at(sort: Desc)])
   @@index([billedWorkspaceId, at(sort: Desc)])
   @@map("usage_ledger")
-}
-
-model BillingAccount {
-  id                String    @id @default(uuid(7)) @db.Uuid
-  workspaceId       String    @unique @db.Uuid
-  status            String    @default("trial")
-  trialEndsAt       DateTime
-  trialEmails       Int
-  stripeCustomerId  String?   @unique
-  subscriptionId    String?
-  priceId           String?
-  lookupKey         String?
-  emailsPerMonth    Int?
-  amountMinor       Int?
-  currency          String?
-  periodStart       DateTime?
-  periodEnd         DateTime?
-  cancelAtPeriodEnd Boolean   @default(false)
-  /// [SavedCard]
-  card              Json?
-  /// [NextPlan]
-  nextPlan          Json?
-  /// [BillingRequest]
-  requestedBy       Json?
-  syncedAt          DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-
-  @@map("billing_accounts")
-}
-
-// Shared: the Stripe event id is the primary key, so a redelivered event is stored once.
-model StripeEvent {
-  id             String    @id
-  type           String
-  createdAt      DateTime
-  receivedAt     DateTime  @default(now())
-  handledAt      DateTime?
-  aboutWorkspace String?
-
-  @@index([receivedAt(sort: Desc)])
-  @@map("stripe_events")
 }
 
 // ---------------------------------------------------------------- lead data (shared)

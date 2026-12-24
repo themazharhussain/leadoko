@@ -21,7 +21,7 @@ export type LeasedMailbox = SendingMailbox & {
   grantId?: string;
   authFailingSince?: Date;
   secretSealed?: string;
-  // Where reading got to (docs/reading.md, Markers).
+  // Where reading got to (docs/sending.md, Markers).
   sync?: Partial<PrismaJson.SyncMarker>;
   // When the mailbox was connected (the record's createdAt): a folder's first read starts here.
   connectedAt?: Date;
@@ -114,7 +114,7 @@ export class SenderMailboxesService {
   }
 
   /**
-   * The provider refused the login. An inbox with its own login shows "reconnect" (docs/connect.md). A company-grant
+   * The provider refused the login. An inbox with its own login shows "reconnect" (docs/sending.md). A company-grant
    * inbox has nothing to reconnect, so it is paused and the hourly grant check resumes it once the grant works.
    */
   /** When the mailbox may send again after a "slow down", or null when it is not cooling down. */

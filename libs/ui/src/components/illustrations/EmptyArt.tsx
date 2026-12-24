@@ -11,7 +11,6 @@ export type EmptyArtName =
   | 'emails'
   | 'search'
   | 'blocked'
-  | 'invoices'
   | 'accounts'
   | 'websites'
   | 'team';
@@ -67,13 +66,6 @@ const ART: Record<EmptyArtName, ReactNode> = {
       <path d="M52 44h40M52 54h28M52 64h34M52 74h22" className={LINE} />
       <circle cx="104" cy="78" r="15" className={ACCENT} />
       <path d="M97 78h14" className="fill-none stroke-panel" strokeWidth="4" />
-    </>
-  ),
-  invoices: (
-    <>
-      <path d="M56 24h48v70l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4Z" className={SHAPE} />
-      <path d="M64 40h32M64 50h22M64 60h28" className={LINE} />
-      <rect x="64" y="70" width="18" height="8" rx="2" className={ACCENT} />
     </>
   ),
   accounts: (

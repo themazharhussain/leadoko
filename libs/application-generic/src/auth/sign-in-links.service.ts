@@ -17,7 +17,7 @@ const ADMIN_PATH = '/admin';
 export type LinkRequest = { intent: LinkIntent; email: string; name?: string; callbackURL: string };
 
 /**
- * Answers the sign-in and sign-up pages (docs/sign-in.md). Past the rate limit, the caller gets the same reply
+ * Answers the sign-in and sign-up pages (docs/security.md). Past the rate limit, the caller gets the same reply
  * whatever happens next: the account lookup and the email run after the reply, so neither its content nor its timing
  * says whether an address has an account.
  */
@@ -76,7 +76,7 @@ export class SignInLinksService implements BeforeApplicationShutdown {
       headers,
       body: {
         email: link.email,
-        // Staff land on the admin dashboard; the page asked for is a customer one (docs/admin.md).
+        // Staff land on the admin dashboard; the page asked for is a customer one (docs/security.md).
         callbackURL:
           account?.role === 'super_admin'
             ? this.adminUrl()

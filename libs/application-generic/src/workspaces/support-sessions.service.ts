@@ -9,7 +9,7 @@ export const SUPPORT_SESSION_MS = 60 * 60 * 1000;
 export type SupportSessionSummary = { workspaceId: string; workspaceName: string; expiresAt: Date };
 export type StaffSession = { userId: string; sessionId: string };
 
-/** Staff access to a customer workspace (docs/admin.md, Support access). Every start and end is audited. */
+/** Staff access to a customer workspace (docs/security.md, Support access). Every start and end is audited. */
 @Injectable()
 export class SupportSessionsService {
   constructor(

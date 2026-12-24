@@ -1,4 +1,4 @@
-// Public route numbers (docs/connect.md, docs/deploy.md). Never inline these elsewhere.
+// Public route numbers (docs/sending.md, docs/deploy.md). Never inline these elsewhere.
 
 const MINUTE_SECONDS = 60;
 

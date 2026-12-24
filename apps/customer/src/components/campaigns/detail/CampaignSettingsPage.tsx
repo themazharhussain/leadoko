@@ -12,6 +12,7 @@ import { deleteCampaign, updateCampaign } from '@/api/campaignsApi';
 import { useCampaign, useCampaignBrief } from '@/api/queries';
 import { workspaceKeys } from '@/api/queryKeys';
 import WhoField, { WHO_MIN } from '@/components/campaigns/WhoField';
+import MissingKeysNotice from '@/components/MissingKeysNotice';
 import SettingsSection from '@/components/settings/SettingsSection';
 import type { Brief } from '@/types/briefTypes';
 import type { Campaign, CampaignSendFrom, CampaignStep } from '@/types/types';
@@ -74,6 +75,10 @@ function SettingsForm({ campaign, brief }: { campaign: Campaign; brief: Brief | 
 
   return (
     <>
+      <MissingKeysNotice
+        needs={['hunter', 'millionverifier', 'anthropic']}
+        reason="Finding people needs Hunter, checking their addresses needs MillionVerifier, and planning the search needs Anthropic. Add them in Settings, API keys."
+      />
       <SettingsSection>
         <WhoField
           value={who}

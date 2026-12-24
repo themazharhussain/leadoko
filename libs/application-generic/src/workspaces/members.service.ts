@@ -38,7 +38,7 @@ export type TeamRow = {
 
 export type InviteInput = { email: string; role: Exclude<MemberRole, 'owner'> };
 
-/** The people in a workspace (docs/portal.md, Team): list, invite by email, make an owner, remove. */
+/** The people in a workspace (docs/sending.md, Team): list, invite by email, make an owner, remove. */
 @Injectable()
 export class MembersService {
   private readonly logger = new Logger(MembersService.name);
@@ -96,7 +96,7 @@ export class MembersService {
     const named = await this.db.workspace.findUnique({ where: { id: workspace.id }, select: { name: true } });
     const workspaceName = named?.name ?? 'Leadoko';
     // Leadoko staff never join a customer team: they open a workspace only through an audited support session
-    // (docs/admin.md). The reply is the same as for anyone, so a customer cannot use invites to find out who is staff.
+    // (docs/security.md). The reply is the same as for anyone, so a customer cannot use invites to find out who is staff.
     if (await this.isStaff(email)) return { id: newId(), name: '', email, role: input.role, status: 'invited' };
     // The team list already shows who is in this workspace, so saying so reveals nothing new.
     if (await this.isMemberHere(workspace.id, email)) {

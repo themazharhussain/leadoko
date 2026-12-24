@@ -1,7 +1,7 @@
 import { apiRequest } from '@leadoko/ui/utils/apiClient';
 import type { MailboxSignature } from '@/types/types';
 
-// Signatures (docs/signature.md in the backend).
+// Signatures (docs/sending.md in the backend).
 
 const path = (mailboxId: string, rest = '') => `/mailboxes/${encodeURIComponent(mailboxId)}/signature${rest}`;
 

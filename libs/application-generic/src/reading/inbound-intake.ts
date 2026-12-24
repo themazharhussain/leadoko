@@ -9,7 +9,7 @@ import type { BounceCauseJob, InboundReceivedJob } from './read-jobs.js';
 import type { FetchedMessage, ReadPage } from './readers/reader.js';
 import { decideRelevance, isAutoReplyText, type Relevance, type Screening, screenMessage } from './relevance.js';
 
-// One page of new messages in, only ours stored (docs/reading.md, What is ours). Anything else is dropped here
+// One page of new messages in, only ours stored (docs/sending.md, What is ours). Anything else is dropped here
 // without a trace: no record, no log line naming it, only a count.
 
 export const INBOUND_EVENTS = Symbol('INBOUND_EVENTS');
@@ -111,7 +111,7 @@ export class InboundIntake {
       // A mail app's Unsubscribe button emails "unsubscribe" in the subject, often with no words of its own.
       if (record.kind === 'reply' && isUnsubscribeSubject(message.headers.subject)) record.excerpt = 'unsubscribe';
     }
-    // A bounce keeps only its cause, never its text (docs/reading.md, Bounce cause).
+    // A bounce keeps only its cause, never its text (docs/sending.md, Bounce cause).
     const bounceText = relevance.kind === 'bounce' ? await this.bounceTextOf(page, message, evidence) : null;
     if (bounceText) {
       record.bounceCause = classifyBounce(bounceText);

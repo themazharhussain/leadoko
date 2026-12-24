@@ -16,7 +16,6 @@ type SiteHeaderProps = {
 const SECTION_LINKS = [
   { label: 'How it works', href: ROUTES.howItWorks },
   { label: 'Features', href: ROUTES.features },
-  { label: 'Pricing', href: ROUTES.pricing },
   { label: 'FAQ', href: ROUTES.faq },
 ] as const;
 

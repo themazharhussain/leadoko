@@ -20,13 +20,9 @@ export const MAILBOX_STATE: Record<MailboxDisplayStatus, Word> = {
   reconnect: { label: 'Reconnect', tone: 'waiting' },
 };
 
-/** A workspace's plan state in the Customers list and drawer, in the admin design's words. */
-export const WORKSPACE_PLAN_STATE: Record<WorkspaceState, Word> = {
-  trial: { label: 'Trial', tone: 'info' },
-  trial_ended: { label: 'Trial ended', tone: 'waiting' },
+/** A workspace in the Customers list and drawer: running, or paused by staff. */
+export const WORKSPACE_STATE: Record<WorkspaceState, Word> = {
   active: { label: 'Active', tone: 'good' },
-  payment_due: { label: 'Payment failed', tone: 'critical' },
-  stopped: { label: 'Stopped, not paid', tone: 'waiting' },
   paused: { label: 'Paused by staff', tone: 'waiting' },
 };
 

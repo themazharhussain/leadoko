@@ -2,6 +2,7 @@ import { newId } from '@leadoko/dal/ids';
 import type { Redis } from 'ioredis';
 import { describe, expect, it } from 'vitest';
 import type { AppConfig } from '../config/config.js';
+import { fakeKeys } from '../providers/test-fakes.js';
 import type { BounceAi, BounceAiAnswer } from './bounce-ai.js';
 import { BounceAiService } from './bounce-ai.service.js';
 import { bounceReportHash } from './bounce-ai-prompt.js';
@@ -11,7 +12,7 @@ import { BOUNCE_AI_DAILY_MAX } from './limits.js';
 
 // A fake Claude, a fake Valkey and a fake store: nothing is ever spent or written in this test.
 
-const ON = { BOUNCE_AI: true, PAID_CALLS_DISABLED: false, ANTHROPIC_API_KEY: 'key' } as AppConfig;
+const ON = { BOUNCE_AI: true, PAID_CALLS_DISABLED: false, AI_MODEL_FAST: 'claude-haiku-5-5' } as AppConfig;
 
 function fakeValkey() {
   const values = new Map<string, string>();
@@ -45,7 +46,7 @@ function fakeAi(answer: Partial<BounceAiAnswer> | Error) {
   return { ai, asked };
 }
 
-function setup(answer: Partial<BounceAiAnswer> | Error, config: AppConfig = ON) {
+function setup(answer: Partial<BounceAiAnswer> | Error, config: AppConfig = ON, key: string | null = 'sk-ant-key') {
   const valkey = fakeValkey();
   const { ai, asked } = fakeAi(answer);
   const stored: BounceCause[] = [];
@@ -54,7 +55,13 @@ function setup(answer: Partial<BounceAiAnswer> | Error, config: AppConfig = ON) 
       stored.push(cause);
     },
   } as unknown as InboundMessagesService;
-  const service = new BounceAiService(config, valkey as unknown as Redis, ai, store);
+  const service = new BounceAiService(
+    config,
+    valkey as unknown as Redis,
+    () => ai,
+    fakeKeys(key ? { anthropic: key } : {}),
+    store
+  );
   return { service, valkey, asked, stored };
 }
 
@@ -73,10 +80,11 @@ describe('BounceAiService', () => {
     expect([...valkey.values.values()]).toContain('reputation_block');
   });
 
-  it('never pays twice for the same report', async () => {
+  it('never pays twice for the same report in one workspace', async () => {
     const { service, asked, stored } = setup(CONFIDENT);
-    await service.process(job());
-    await service.process(job());
+    const first = job();
+    await service.process(first);
+    await service.process({ ...first, inboundId: newId() });
     expect(asked).toHaveLength(1);
     expect(stored).toEqual(['reputation_block', 'reputation_block']);
   });
@@ -84,8 +92,9 @@ describe('BounceAiService', () => {
   it('keeps the word-list cause for an unsure or invalid answer, and does not ask about that report again', async () => {
     for (const text of ['{"cause":"transient","confidence":0.5}', 'not json', null]) {
       const { service, asked, stored } = setup({ text });
-      await service.process(job());
-      await service.process(job());
+      const first = job();
+      await service.process(first);
+      await service.process({ ...first, inboundId: newId() });
       expect(asked).toHaveLength(1);
       expect(stored).toEqual([]);
     }
@@ -95,7 +104,6 @@ describe('BounceAiService', () => {
     for (const config of [
       { ...ON, BOUNCE_AI: false },
       { ...ON, PAID_CALLS_DISABLED: true },
-      { ...ON, ANTHROPIC_API_KEY: undefined },
     ]) {
       const { service, asked } = setup(CONFIDENT, config as AppConfig);
       await service.process(job());
@@ -104,6 +112,20 @@ describe('BounceAiService', () => {
     const { service, asked } = setup(CONFIDENT);
     await service.process({ inboundId: 'x', report: 'y' });
     expect(asked).toHaveLength(0);
+  });
+
+  it('ends the job without asking when the workspace has no Anthropic key', async () => {
+    const { service, asked, stored } = setup(CONFIDENT, ON, null);
+    await service.process(job());
+    expect(asked).toHaveLength(0);
+    expect(stored).toEqual([]);
+  });
+
+  it("keeps each workspace's answers apart: the same report in another workspace is asked again", async () => {
+    const { service, asked } = setup(CONFIDENT);
+    await service.process(job());
+    await service.process(job());
+    expect(asked).toHaveLength(2);
   });
 
   it('lets a failed call fail the job for a retry, caching nothing and freeing the report', async () => {
@@ -116,15 +138,20 @@ describe('BounceAiService', () => {
   it('retries later rather than paying while another job asks about the same report', async () => {
     const { service, asked, valkey } = setup(CONFIDENT);
     const report = 'another report';
-    valkey.values.set(`bounce-ai:asking:${bounceReportHash(report)}`, '1');
-    await expect(service.process(job(report))).rejects.toThrow('being asked');
+    const queued = job(report);
+    valkey.values.set(`bounce-ai:asking:${queued.workspaceId}:${bounceReportHash(report)}`, '1');
+    await expect(service.process(queued)).rejects.toThrow('being asked');
     expect(asked).toHaveLength(0);
   });
 
   it('stops asking past the daily maximum, leaving the word-list cause', async () => {
     const { service, asked, stored, valkey } = setup(CONFIDENT);
-    valkey.values.set(`bounce-ai:asked:${new Date().toISOString().slice(0, 10)}`, String(BOUNCE_AI_DAILY_MAX));
-    await service.process(job());
+    const queued = job();
+    valkey.values.set(
+      `bounce-ai:asked:${queued.workspaceId}:${new Date().toISOString().slice(0, 10)}`,
+      String(BOUNCE_AI_DAILY_MAX)
+    );
+    await service.process(queued);
     expect(asked).toHaveLength(0);
     expect(stored).toEqual([]);
   });

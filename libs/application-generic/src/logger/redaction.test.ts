@@ -27,6 +27,12 @@ describe('log redaction', () => {
     expect(line).toContain('[redacted]');
   });
 
+  it('hides provider keys, in a request body or a logged error', () => {
+    const line = logged({ body: { apiKey: 'hunter2-hunter' }, err: { options: { providerKey: 'hunter2-anthropic' } } });
+
+    expect(line).not.toContain('hunter2');
+  });
+
   it('keeps ordinary fields', () => {
     expect(logged({ mailbox: { id: 'm1', address: 'anna@acme.com' } })).toContain('anna@acme.com');
   });

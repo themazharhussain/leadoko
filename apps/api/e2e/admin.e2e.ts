@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, forgetLinkLimits, requestLink, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/admin.md: the super_admin role, admin lists and support access. Staff sign in with the emailed link only.
+// docs/security.md: the super_admin role, admin lists and support access. Staff sign in with the emailed link only.
 
 let api: TestApi;
 let carol: Client;
@@ -33,7 +33,7 @@ async function signInAsStaff(email: string): Promise<Client> {
 describe('The admin guard', () => {
   it('hides every admin route from customers, and opens them to staff straight after the emailed link', async () => {
     expect((await carol.get('/admin/overview')).status).toBe(404);
-    expect((await carol.get(`/admin/workspaces/${carolWorkspace}/invoices`)).status).toBe(404);
+    expect((await carol.get('/admin/usage')).status).toBe(404);
     expect((await carol.post(`/admin/workspaces/${carolWorkspace}/support-session`, { reason: 'Check' })).status).toBe(
       404
     );
@@ -86,41 +86,32 @@ describe('Admin lists and support access', () => {
     expect(list.items).toEqual([
       expect.objectContaining({ id: carolWorkspace, ownerEmail: 'carol.admin@example.com', members: 1 }),
     ]);
-    // The admin design's columns: status, plan, emails this period and people interested, with the pill counts.
-    expect(list.items[0]).toMatchObject({
-      state: 'trial',
-      plan: 'Free trial',
-      emailsThisMonth: 0,
-      emailLimit: 100,
-      interested: 0,
-      domain: null,
-    });
-    expect(list.counts).toMatchObject({ all: 1, trial: 1, payment: 0 });
-    const onTrial = (await staff.get('/admin/workspaces?search=CAROL&status=trial')).json.items;
-    expect(onTrial.map((row: { id: string }) => row.id)).toEqual([carolWorkspace]);
-    expect((await staff.get('/admin/workspaces?search=CAROL&status=payment')).json.items).toEqual([]);
+    // The admin design's columns: status and people interested, with the pill counts.
+    expect(list.items[0]).toMatchObject({ state: 'active', interested: 0, domain: null });
+    expect(list.items[0]).not.toHaveProperty('plan');
+    expect(list.counts).toMatchObject({ all: 2, paused: 0 });
+    expect((await staff.get('/admin/workspaces?search=CAROL&status=paused')).json.items).toEqual([]);
     expect((await staff.get('/admin/workspaces?status=everything')).status).toBe(400);
 
     const detail = (await staff.get(`/admin/workspaces/${carolWorkspace}`)).json;
     expect(detail.members).toEqual([expect.objectContaining({ email: 'carol.admin@example.com', role: 'owner' })]);
-    // What the admin design's drawer shows: the plan state, owner, plan and this period's use, never a secret.
+    // What the admin design's drawer shows: the state, owner and which provider keys are set, never a key.
     expect(detail).toMatchObject({
-      state: 'trial',
+      state: 'active',
       owner: { email: 'carol.admin@example.com' },
-      plan: { onTrial: true, emailsPerMonth: 100 },
-      usage: { used: 0, allowance: 100 },
+      providerKeys: [
+        { provider: 'hunter', isSet: false },
+        { provider: 'anthropic', isSet: false },
+        { provider: 'millionverifier', isSet: false },
+      ],
       mailboxList: [],
       campaigns: [],
-      billing: null,
       mailboxesNeedingHelp: 0,
       campaignsRunning: 0,
     });
-    // Carol signed in with the emailed link, so staff see when; a trial has no invoices to read from Stripe.
+    expect(detail).not.toHaveProperty('billing');
+    // Carol signed in with the emailed link, so staff see when.
     expect(Date.parse(detail.owner.lastSignInAt)).toBeGreaterThan(Date.now() - 3_600_000);
-    expect((await staff.get(`/admin/workspaces/${carolWorkspace}/invoices`)).json).toEqual({
-      items: [],
-      nextCursor: null,
-    });
     expect((await staff.get(`/admin/workspaces/${newId()}`)).status).toBe(404);
     expect((await staff.get('/admin/workspaces?cursor=forged')).json.code).toBe('INVALID_CURSOR');
   });

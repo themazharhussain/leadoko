@@ -16,7 +16,7 @@ import { wordingsOf } from './email-versions.js';
 import { sendFromOf } from './send-from.js';
 import { type VersionStats, VersionStatsService, versionKey } from './version-stats.service.js';
 
-// Campaign CRUD (docs/campaigns.md). Every read and write is pinned to the caller's workspace; a campaign's
+// Campaign CRUD (docs/sending.md). Every read and write is pinned to the caller's workspace; a campaign's
 // mailboxes are checked to be the workspace's own before they are saved.
 
 type StoredCampaign = Campaign;

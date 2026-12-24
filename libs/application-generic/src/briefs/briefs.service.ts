@@ -2,26 +2,24 @@ import { DB, type Db, type Prisma } from '@leadoko/dal/db';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import { AllowanceService } from '../allowance/allowance.service.js';
 import { AppError } from '../errors/error-codes.js';
 import { type Page, type PageQuery, pageQuery, toPage } from '../http/paging.js';
 import { LeadAiService } from '../providers/ai/lead-ai.service.js';
 import type { SearchPlan } from '../providers/ai/lead-prompts.js';
 import { QUEUES } from '../queues/queue-names.js';
-import { localDay } from '../shared/local-time.js';
 import { AuditService } from '../workspaces/audit.service.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import type { BriefStatus } from './brief.schema.js';
 import { fillJobOptions } from './brief-jobs.js';
 import { newSliceDrafts, type SliceDraft, slicesFromPlan } from './brief-plan.js';
 import { type BriefDoc, type BriefView, toBriefView, toPickView, toRunView, toWaitlistView } from './brief-views.js';
-import { DAILY_SEARCH_CAP, LEAD_SCHEDULE_EVERY_MS, REVIEW_FIRST_ON } from './limits.js';
+import { LEAD_SCHEDULE_EVERY_MS, REVIEW_FIRST_ON } from './limits.js';
 import { MorningService } from './morning.service.js';
 import type { PickStatus } from './pick.schema.js';
 import type { WaitlistStatus } from './waitlist.schema.js';
 
 // The customer's side of lead finding (outreach.md §2, §4): briefs and their plans, the waiting list, the review
-// tick list and credits. Every read and write is scoped to the active workspace; the campaign a brief feeds is
+// tick list. Every read and write is scoped to the active workspace; the campaign a brief feeds is
 // checked to be in the same workspace before it is saved.
 
 export type NewBrief = { text: string; campaignId: string; mode?: 'auto' | 'review'; allowRisky?: boolean };
@@ -41,7 +39,6 @@ export class BriefsService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly ai: LeadAiService,
-    private readonly allowance: AllowanceService,
     private readonly morning: MorningService,
     private readonly audit: AuditService,
     @InjectQueue(QUEUES.LEADS_FILL) private readonly fillQueue: Queue
@@ -222,14 +219,6 @@ export class BriefsService {
       take,
     });
     return toPage(rows, page, toRunView);
-  }
-
-  /** The current period's emails (docs/billing.md): the trial's, or the paid month's from its billing date. */
-  async creditsFor(workspace: ActiveWorkspace, now = new Date()) {
-    const settings = await this.db.workspace.findUnique({ where: { id: workspace.id }, select: { timezone: true } });
-    const day = localDay(now, settings?.timezone ?? 'Europe/London').key;
-    const balance = await this.allowance.balance(workspace.id, now, day);
-    return { ...balance, dailyCap: DAILY_SEARCH_CAP };
   }
 
   /** Automatic while review-first is off (REVIEW_FIRST_ON); otherwise what was asked, else the workspace's default. */

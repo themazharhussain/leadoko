@@ -13,11 +13,14 @@ export type DbOptions = {
 /**
  * The one way the apps reach the database. Every query passes the tenancy guard (tenancy.ts) and comes back with
  * the dates inside json columns as Date objects (json-dates.ts). A mailbox's sealed secret is never selected unless
- * the query asks for it with `omit: { secretSealed: false }`.
+ * the query asks for it with `omit: { secretSealed: false }`; a provider key's `sealed` text works the same way.
  */
 export function createDb({ url, poolSize = 10 }: DbOptions) {
   const adapter = new PrismaPg({ connectionString: url, max: poolSize, connectionTimeoutMillis: 10_000 });
-  const client = new PrismaClient({ adapter, omit: { mailbox: { secretSealed: true } } });
+  const client = new PrismaClient({
+    adapter,
+    omit: { mailbox: { secretSealed: true }, providerKey: { sealed: true } },
+  });
   return client.$extends({
     name: 'leadoko',
     query: {

@@ -14,8 +14,8 @@ import { QUEUES } from '../queues/queue-names.js';
 import { AuditService } from '../workspaces/audit.service.js';
 import { AdminCampaignsService } from './admin-campaigns.service.js';
 import { type AdminControl, isControlKey, listControls } from './admin-controls.js';
-import { AdminCreditsService } from './admin-credits.service.js';
 import { AdminJobsService } from './admin-jobs.service.js';
+import { AdminUsageService } from './admin-usage.service.js';
 import { SuperAdminGuard } from './super-admin.guard.js';
 
 const queueName = z.enum(Object.values(QUEUES));
@@ -62,29 +62,26 @@ const retryReply = z.object({ queue: queueName, retried: z.number() });
 const controlRow = z.object({ key: z.string(), title: z.string(), what: z.string(), on: z.boolean() });
 const controlBody = z.object({ on: z.boolean(), reason: z.string().trim().max(300).optional() });
 
-const creditsReply = z.object({
+const usageReply = z.object({
   monthStart: z.string(),
-  providers: z.array(
+  workspaces: z.array(
     z.object({
-      provider: z.enum(['hunter', 'millionverifier', 'claude']),
-      paidCalls: z.number(),
-      cachedCalls: z.number(),
-      costMicroUsd: z.number(),
-      balance: z
-        .object({
-          left: z.number(),
-          total: z.number().nullable(),
-          used: z.number().nullable(),
-          resetsAt: z.string().nullable(),
-          plan: z.string().nullable(),
+      workspaceId: z.string(),
+      name: z.string(),
+      providers: z.array(
+        z.object({
+          provider: z.enum(['hunter', 'millionverifier', 'claude']),
+          paidCalls: z.number(),
+          cachedCalls: z.number(),
+          costMicroUsd: z.number(),
         })
-        .nullable(),
-      balanceMissing: z.enum(['not_set_up', 'unavailable', 'not_offered']).nullable(),
+      ),
+      costMicroUsd: z.number(),
     })
   ),
 });
 
-/** Campaigns, queues, the emergency switches and provider credits, for staff (docs/admin.md, Operations). */
+/** Campaigns, queues, the emergency switches and provider usage, for staff (docs/security.md, Operations). */
 @ApiTags('Admin')
 @ApiCookieAuth()
 @Controller('admin')
@@ -93,7 +90,7 @@ export class AdminOpsController {
   constructor(
     private readonly campaigns: AdminCampaignsService,
     private readonly jobs: AdminJobsService,
-    private readonly creditsService: AdminCreditsService,
+    private readonly usageService: AdminUsageService,
     private readonly audit: AuditService,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
@@ -155,14 +152,14 @@ export class AdminOpsController {
     return result;
   }
 
-  @Get('credits')
+  @Get('usage')
   @ApiOperation({
-    summary: 'Each paid provider: balance left (read live) and this month’s use from our ledger (super_admin)',
+    summary: 'This month’s provider use per workspace, from our ledger; what their own keys spent (super_admin)',
   })
-  @ApiOkResponse({ schema: apiSchema(creditsReply) })
+  @ApiOkResponse({ schema: apiSchema(usageReply) })
   @ApiErrors(401, 404)
-  credits() {
-    return this.creditsService.credits();
+  usage() {
+    return this.usageService.usage();
   }
 
   @Get('controls')

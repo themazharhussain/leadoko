@@ -9,7 +9,7 @@ import { OPEN_PIXEL_MAX_PER_WINDOW, OPEN_PIXEL_WINDOW_SECONDS } from '../sending
 import { OPEN_PIXEL_GIF } from './open-pixel.js';
 import { OpenTrackingService } from './open-tracking.service.js';
 
-// The open pixel (docs/campaigns.md, Open tracking; CLAUDE.md, Public routes). Every answer is the same tiny gif
+// The open pixel (docs/sending.md, Open tracking; CLAUDE.md, Public routes). Every answer is the same tiny gif
 // with the same headers, whatever the ticket, so the address reveals nothing about what it is or whether it counted.
 
 @ApiTags('Public')

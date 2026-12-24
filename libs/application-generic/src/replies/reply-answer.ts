@@ -4,7 +4,7 @@ import type { ConnectionKind } from '../sending/adapters/adapter.js';
 import type { OutboundEmail, ReplyTo } from '../sending/outbound-email.js';
 import type { StoredReply } from './reply-view.js';
 
-// The answer a customer sends to a reply, as the email to reserve (docs/replies.md, Answering). Pure, so the shape
+// The answer a customer sends to a reply, as the email to reserve (docs/sending.md, Answering). Pure, so the shape
 // of every answer is tested without a mailbox: it threads under the person's reply, signs with the mailbox's
 // signature, and carries no opt-out line, because it is a personal email to someone who asked for it.
 

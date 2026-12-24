@@ -12,7 +12,7 @@ import { StatsService } from './stats.service.js';
 import { WeeklyFactsService } from './weekly-facts.service.js';
 import { weeklyReportValues } from './weekly-report-values.js';
 
-// The Monday email (docs/portal.md, Weekly summary): last week's campaign numbers for every workspace, to its owners
+// The Monday email (docs/sending.md, Weekly summary): last week's campaign numbers for every workspace, to its owners
 // and admins. Each workspace claims its week with one conditional update, so a retried job never emails it twice.
 
 const WEEK_DAYS = 7;

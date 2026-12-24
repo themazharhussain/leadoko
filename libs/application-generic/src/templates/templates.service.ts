@@ -14,7 +14,7 @@ import {
   type TemplateView,
 } from './template-dto.js';
 
-// Saved emails (docs/contacts.md, Saved emails). Every read and write is pinned to the caller's workspace; a
+// Saved emails (docs/sending.md, Saved emails). Every read and write is pinned to the caller's workspace; a
 // campaign says which saved email it came from, which is how "used by" is answered.
 
 type TemplateEmail = PrismaJson.TemplateEmail;

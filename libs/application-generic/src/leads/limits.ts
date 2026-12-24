@@ -1,4 +1,4 @@
-// Do-not-contact and lead import numbers (docs/contacts.md). Never inline these elsewhere.
+// Do-not-contact and lead import numbers (docs/sending.md). Never inline these elsewhere.
 
 const MINUTE_SECONDS = 60;
 

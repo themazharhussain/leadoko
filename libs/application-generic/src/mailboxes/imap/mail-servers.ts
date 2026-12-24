@@ -1,4 +1,4 @@
-// IMAP and SMTP settings for the providers we recognise (docs/connect.md, Other providers). A customer on one of
+// IMAP and SMTP settings for the providers we recognise (docs/sending.md, Other providers). A customer on one of
 // these only types an address and a password; anyone else types their server settings.
 
 export const SECURITY = ['tls', 'starttls'] as const;

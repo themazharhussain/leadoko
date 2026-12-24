@@ -2,7 +2,7 @@ import type { Mailbox } from '@leadoko/dal/db';
 import { containsText } from '../http/paging.js';
 import { MAILBOX_STATUSES, type MailboxStatus } from '../mailboxes/mailbox.schema.js';
 
-// How the admin inbox list differs from a customer's (docs/admin.md, Inboxes): it covers every workspace, and shows
+// How the admin inbox list differs from a customer's (docs/security.md, Inboxes): it covers every workspace, and shows
 // "sending" for a ready inbox that sent campaign mail today. Pure: the service reads.
 
 // "sending" is shown, never stored: the mailbox stays ready, and the day row says whether it sent today.

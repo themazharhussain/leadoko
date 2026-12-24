@@ -20,7 +20,7 @@ type RunCounts = IntakeCounts & { pages: number; restarts: string[]; stoppedEarl
 
 /**
  * Runs one mailbox.poll job: lease → reader → store what is ours → move the marker, page by page
- * (docs/reading.md). Only the engine's sender role calls this, because only it talks to mail providers.
+ * (docs/sending.md). Only the engine's sender role calls this, because only it talks to mail providers.
  */
 @Injectable()
 export class ReadService {

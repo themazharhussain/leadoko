@@ -14,15 +14,14 @@ import { useAdminList } from '@/hooks/useAdminList';
 import type { AuditEntry } from '@/types/types';
 import { auditFacts } from './auditDetails';
 
-/** What the API filters on: "staff" (their actions and support visits) or "billing" (plans and payments). */
+/** What the API filters on: "staff" (their actions and support visits) or "provider_key" (API keys added or removed). */
 const FILTERS = [
   { value: 'all', label: 'All' },
   { value: 'staff', label: 'Staff only' },
-  { value: 'billing', label: 'Billing' },
+  { value: 'provider_key', label: 'API keys' },
 ];
 
-// Plan changes and payments are logged by Stripe's webhooks, with "stripe" as the author.
-const byWords = (entry: AuditEntry) => (entry.userId === 'stripe' ? 'Stripe' : (entry.userEmail ?? entry.userId));
+const byWords = (entry: AuditEntry) => entry.userEmail ?? entry.userId;
 
 const STAFF_PREFIXES = ['support.', 'admin.', 'user.role.'];
 const isStaff = (entry: AuditEntry) => STAFF_PREFIXES.some((prefix) => entry.action.startsWith(prefix));

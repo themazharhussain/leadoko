@@ -245,40 +245,11 @@ export function parseDomainSearchReply(json: unknown): { organization?: string; 
   return { ...(reply.data.organization ? { organization: reply.data.organization } : {}), people };
 }
 
-const accountReplySchema = z.object({
-  data: z.object({
-    plan_name: z.string().nullish(),
-    reset_date: z.string().nullish(),
-    requests: z
-      .object({
-        credits: z.object({ used: z.number(), available: z.number(), remaining: z.number().nullish() }).nullish(),
-        searches: z.object({ used: z.number(), available: z.number(), remaining: z.number().nullish() }).nullish(),
-      })
-      .partial()
-      .nullish(),
-  }),
-});
-
-export type HunterBalance = { plan?: string; resetDate?: string; used: number; available: number; remaining: number };
-
-/** The searches balance from GET /account: the single credits pool when the team has one, else the searches quota. */
-export function parseAccountReply(json: unknown): HunterBalance {
-  const { data } = accountReplySchema.parse(json);
-  const pool = data.requests?.credits ?? data.requests?.searches ?? { used: 0, available: 0, remaining: 0 };
-  return {
-    ...(data.plan_name ? { plan: data.plan_name } : {}),
-    ...(data.reset_date ? { resetDate: data.reset_date } : {}),
-    used: pool.used,
-    available: pool.available,
-    remaining: pool.remaining ?? Math.max(0, pool.available - pool.used),
-  };
-}
-
 const errorReplySchema = z.object({
   errors: z.array(z.object({ id: z.string().nullish(), code: z.number().nullish() })),
 });
 
-export type HunterFailure = 'no_credits' | 'rate_limited' | 'bad_request' | 'unavailable';
+export type HunterFailure = 'no_credits' | 'rate_limited' | 'key_rejected' | 'bad_request' | 'unavailable';
 
 /** What a non-200 reply means to us; the provider's words never leave this function. */
 export function hunterFailure(status: number, json: unknown): HunterFailure {
@@ -287,7 +258,8 @@ export function hunterFailure(status: number, json: unknown): HunterFailure {
   // Hunter answers 429 when the usage limit (credits) is reached and 403 when the rate limit is.
   if (status === 429 || id === 'usage_limit_reached' || id === 'no_credits') return 'no_credits';
   if (status === 403 && id === 'too_many_requests') return 'rate_limited';
-  if (status === 403 || status === 400 || status === 401 || status === 422) return 'bad_request';
+  if (status === 401) return 'key_rejected';
+  if (status === 403 || status === 400 || status === 422) return 'bad_request';
   return 'unavailable';
 }
 

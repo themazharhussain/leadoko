@@ -16,7 +16,7 @@ import { DO_NOT_CONTACT_HAND_LIST_NAME, DO_NOT_CONTACT_SIMILAR_MAX, DO_NOT_CONTA
 import type { SuppressionReason } from './suppression.schema.js';
 import type { SuppressionListSource } from './suppression-list.schema.js';
 
-// Do not contact, the customer's view of the suppressions collection (docs/contacts.md). A list only groups
+// Do not contact, the customer's view of the suppressions collection (docs/sending.md). A list only groups
 // entries; the planner and the sender read suppressions directly, so an entry blocks the moment it is written.
 // Opt-outs and bounces are suppressions with no list: shown by a check, never removable from here.
 

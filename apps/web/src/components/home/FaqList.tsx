@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { FAQS } from '@/constants/content';
-import { FirstTierPrice } from './PricingSection';
 import { PageSection, SectionHeader } from './SectionHeader';
 
 /** Native <details>: keyboard and screen reader friendly with no script. */
@@ -27,9 +26,10 @@ export default function FaqList() {
               {faq.answer}
             </FaqItem>
           ))}
-          <FaqItem question="What happens after the free trial?">
-            Your plan starts from <FirstTierPrice /> a month for 1,000 emails unless you cancel. There’s no contract,
-            and you can cancel any time.
+          <FaqItem question="What does Leadoko cost?">
+            Nothing. Leadoko is free. You bring your own Hunter, Anthropic and MillionVerifier keys, and those providers
+            bill you directly for what you use. Keys are stored encrypted and never shown again, only their last 4
+            characters.
           </FaqItem>
         </Reveal>
       </div>

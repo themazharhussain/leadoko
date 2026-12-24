@@ -8,18 +8,14 @@ import { formatNumber, formatShortDate } from '@leadoko/ui/utils/format';
 import { listWorkspaces } from '@/api/adminApi';
 import { adminKeys } from '@/api/queryKeys';
 import AdminList from '@/components/AdminList';
-import UsageBar from '@/components/UsageBar';
 import { useAdminList } from '@/hooks/useAdminList';
 import type { WorkspaceRow } from '@/types/types';
-import { tagProps, WORKSPACE_PLAN_STATE } from '@/utils/words';
+import { tagProps, WORKSPACE_STATE } from '@/utils/words';
 import WorkspaceDrawer from './WorkspaceDrawer';
-
-const NEARLY_OUT = 0.9;
 
 const FILTERS = [
   { value: 'all', label: 'All' },
-  { value: 'trial', label: 'On trial' },
-  { value: 'payment', label: 'Payment failed', attention: true },
+  { value: 'paused', label: 'Paused', attention: true },
 ];
 
 // The admin design's Customers columns (leadoko-admin.html, Workspaces).
@@ -44,20 +40,7 @@ const COLUMNS: Column<WorkspaceRow>[] = [
         (w.ownerEmail ?? 'No owner')
       ),
   },
-  { key: 'status', header: 'Status', cell: (w) => <StatusTag {...tagProps(WORKSPACE_PLAN_STATE[w.state])} /> },
-  { key: 'plan', header: 'Plan', wideOnly: true, cell: (w) => w.plan },
-  {
-    key: 'used',
-    header: 'Emails this month',
-    wideOnly: true,
-    cell: (w) => (
-      <UsageBar
-        value={w.emailsThisMonth}
-        max={w.emailLimit}
-        attention={w.emailLimit > 0 && w.emailsThisMonth / w.emailLimit > NEARLY_OUT}
-      />
-    ),
-  },
+  { key: 'status', header: 'Status', cell: (w) => <StatusTag {...tagProps(WORKSPACE_STATE[w.state])} /> },
   {
     key: 'interested',
     header: 'Interested',

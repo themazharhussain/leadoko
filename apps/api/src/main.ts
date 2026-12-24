@@ -21,8 +21,6 @@ await runStartup('api', async () => {
   const app = await NestFactory.create<NestFastifyApplication>(ApiModule, createApiAdapter(), {
     bufferLogs: true,
     abortOnError: false,
-    // Stripe's webhook signature is checked on the exact bytes it sent (libs/application-generic/src/billing/stripe-webhook.controller.ts).
-    rawBody: true,
   });
   app.useLogger(app.get(Logger));
 

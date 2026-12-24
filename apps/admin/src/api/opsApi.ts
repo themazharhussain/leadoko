@@ -1,6 +1,6 @@
 import { apiRequest } from '@leadoko/ui/utils/apiClient';
 import { listPath, type Page, type PageParams } from '@leadoko/ui/utils/paging';
-import type { AdminCampaign, Control, Credits, Jobs } from '@/types/types';
+import type { AdminCampaign, Control, Jobs, Usage } from '@/types/types';
 
 /** GET /admin/campaigns?search=&status=&workspaceId=: every campaign across every customer, newest first. */
 export function listCampaigns(params: PageParams): Promise<Page<AdminCampaign>> {
@@ -17,9 +17,9 @@ export function deleteCampaign(campaignId: string): Promise<{ ok: true }> {
   return apiRequest(`/admin/campaigns/${encodeURIComponent(campaignId)}`, { method: 'DELETE' });
 }
 
-/** GET /admin/credits: each paid provider's balance (read live) and this month's use. */
-export function getCredits(): Promise<Credits> {
-  return apiRequest<Credits>('/admin/credits');
+/** GET /admin/usage: what each workspace's own provider keys spent this month. */
+export function getUsage(): Promise<Usage> {
+  return apiRequest<Usage>('/admin/usage');
 }
 
 /** GET /admin/jobs: every queue's depth, and failed jobs grouped by reason. Short lists, not paged. */

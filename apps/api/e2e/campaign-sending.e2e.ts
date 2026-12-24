@@ -20,7 +20,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// docs/campaigns.md, Sending: the planner reserves due steps for a ready mailbox and the campaign.send job sends
+// docs/sending.md, Sending: the planner reserves due steps for a ready mailbox and the campaign.send job sends
 // them through the shared mailbox.send flow, against the test database with the provider replaced. No email leaves.
 
 /** Records every email the "provider" accepted. */
@@ -364,100 +364,6 @@ describe('campaign.send', () => {
     } finally {
       await db.workspace.update({ where: { id: workspaceId }, data: { pause: Prisma.DbNull } });
     }
-  });
-});
-
-describe('monthly emails', () => {
-  // Each test gets a workspace and a ready mailbox of its own, so its allowance starts full.
-  async function ownWorkspace() {
-    const workspace = await db.workspace.create({
-      data: { name: 'Allowance Co', createdBy: 'user-1', timezone: 'Europe/London' },
-    });
-    const mailbox = await db.mailbox.create({
-      data: {
-        workspaceId: workspace.id,
-        address: `${randomUUID()}@allowance.co`,
-        kind: 'client',
-        provider: 'google',
-        auth: 'app_password',
-        status: 'ready',
-        readyAt: new Date('2026-10-01'),
-        health: { band: 'healthy', coldFactor: 1 },
-      },
-    });
-    // A trial big enough for these tests and long enough for any day they plan.
-    await db.billingAccount.create({
-      data: { workspaceId: workspace.id, status: 'trial', trialEndsAt: new Date('2030-01-01'), trialEmails: 1000 },
-    });
-    return { id: workspace.id, mailboxId: mailbox.id };
-  }
-  const remaining = async (id: string) =>
-    (await db.allowanceAccount.findFirst({ where: { workspaceId: id, month: 'trial' } }))?.remaining;
-  const job = (id: string, campaignId: string, leadId: string, step: number) => ({
-    ...jobFor(campaignId, leadId, step),
-    workspaceId: id,
-  });
-
-  it('counts the first email and each follow-up, one each, when it is planned', async () => {
-    const own = await ownWorkspace();
-    const campaign = await seedCampaign([{ email: 'count@acme.com', companyDomain: domain() }], {
-      workspaceId: own.id,
-      mailboxIds: [own.mailboxId],
-    });
-    expect(await planner.planCampaign(campaign, MORNING)).toBe(1);
-    expect(await remaining(own.id)).toBe(999);
-    const lead = await db.lead.findFirst({ where: { workspaceId: own.id, campaignId: campaign.id } });
-    if (!lead) throw new Error('No lead');
-    const intro = await db.campaignSend.findFirst({ where: { workspaceId: own.id, leadId: lead.id, step: 0 } });
-    expect(intro?.charged).toBe(true);
-    expect(await sender.process(job(own.id, campaign.id, lead.id, 0), 'job', intro?.dueAt)).toBe('sent');
-    expect(await remaining(own.id)).toBe(999);
-
-    const friday = new Date('2026-11-06T09:00:00Z');
-    await db.lead.updateMany({ where: { id: lead.id, workspaceId: own.id }, data: { nextDueAt: friday } });
-    expect(await planner.planCampaign(campaign, friday)).toBe(1);
-    expect(await remaining(own.id)).toBe(998);
-  });
-
-  it('gives the email back when the step never goes, once', async () => {
-    const own = await ownWorkspace();
-    const campaign = await seedCampaign([{ email: 'back@acme.com', companyDomain: domain() }], {
-      workspaceId: own.id,
-      mailboxIds: [own.mailboxId],
-    });
-    await planner.planCampaign(campaign, MORNING);
-    expect(await remaining(own.id)).toBe(999);
-    const lead = await db.lead.findFirst({ where: { workspaceId: own.id, campaignId: campaign.id } });
-    if (!lead) throw new Error('No lead');
-    await db.campaign.updateMany({ where: { id: campaign.id, workspaceId: own.id }, data: { status: 'paused' } });
-    const late = new Date('2026-11-03T18:00:00Z');
-    expect(await sender.process(job(own.id, campaign.id, lead.id, 0), 'job', late)).toBe('released');
-    expect(await sender.process(job(own.id, campaign.id, lead.id, 0), 'job', late)).toBe('not_found');
-    expect(await remaining(own.id)).toBe(1000);
-  });
-
-  it('plans nothing once the month is used up, follow-ups included, and stops at the last email', async () => {
-    const own = await ownWorkspace();
-    const campaign = await seedCampaign(
-      [
-        { email: 'one@acme.com', companyDomain: domain() },
-        { email: 'two@acme.com', companyDomain: domain() },
-      ],
-      { workspaceId: own.id, mailboxIds: [own.mailboxId] }
-    );
-    await db.allowanceAccount.create({
-      data: { workspaceId: own.id, month: 'trial', allowance: 1000, remaining: 1 },
-    });
-    expect(await planner.planCampaign(campaign, MORNING)).toBe(1);
-    expect(await remaining(own.id)).toBe(0);
-    expect(await db.campaignSend.count({ where: { workspaceId: own.id } })).toBe(1);
-
-    const lead = await db.lead.findFirst({ where: { workspaceId: own.id, campaignId: campaign.id, status: 'active' } });
-    if (!lead) throw new Error('No lead');
-    const friday = new Date('2026-11-06T09:00:00Z');
-    await db.lead.updateMany({ where: { id: lead.id, workspaceId: own.id }, data: { nextStep: 1, nextDueAt: friday } });
-    expect(await planner.planCampaign(campaign, friday)).toBe(0);
-    expect(await db.campaignSend.count({ where: { workspaceId: own.id } })).toBe(1);
   });
 });
 

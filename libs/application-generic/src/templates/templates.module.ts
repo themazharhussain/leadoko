@@ -4,7 +4,7 @@ import { WorkspacesModule } from '../workspaces/workspaces.module.js';
 import { TemplatesController } from './templates.controller.js';
 import { TemplatesService } from './templates.service.js';
 
-/** The api's saved email routes (docs/contacts.md, Saved emails). */
+/** The api's saved email routes (docs/sending.md, Saved emails). */
 @Module({
   // WorkspacesModule: the routes' WorkspaceGuard and the audit log.
   imports: [WorkspacesModule],

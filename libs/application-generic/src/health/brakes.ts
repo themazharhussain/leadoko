@@ -10,7 +10,7 @@ import {
 } from './brake-limits.js';
 import type { HEALTH_REASONS } from './health-event.schema.js';
 
-// The health brakes (docs/outreach.md, Health): from a mailbox's bounces over 30 days, its sending domain and its last
+// The health brakes (docs/leads.md, Health): from a mailbox's bounces over 30 days, its sending domain and its last
 // standing, decide what sending may do today (carry on, slow down or pause). Pure, so every band is tested directly.
 
 // Emails sent from the mailbox over 30 days and how many of them bounced.
@@ -28,7 +28,7 @@ export type PriorHealth = { band?: HealthBand; heldUntil?: Date; restUntil?: Dat
 export type BrakeInput = {
   bounces30d?: Bounces;
   prior?: PriorHealth;
-  // SPF or DMARC on the sending domain failing since this moment (docs/connect.md, DNS gate).
+  // SPF or DMARC on the sending domain failing since this moment (docs/sending.md, DNS gate).
   dnsFailingSince?: Date;
   // Bounces over 30 days whose text says the receiver refused the sender's reputation (libs/application-generic/src/reading/bounce-cause.ts).
   // Told to the owner, never a brake of its own: the bounce quarantine already acts on the count.
@@ -88,7 +88,7 @@ export function stateOf(health: { band: HealthBand; coldFactor: number } | null 
 const PAUSED = { state: 'paused', coldFactor: 0 } as const;
 
 /**
- * The DNS gate (docs/connect.md): a sending domain whose SPF or DMARC has failed for the grace period stops every
+ * The DNS gate (docs/sending.md): a sending domain whose SPF or DMARC has failed for the grace period stops every
  * send from it, and lifts the moment the records pass.
  */
 export function dnsGateClosed(dnsFailingSince: Date | undefined, now: Date): boolean {

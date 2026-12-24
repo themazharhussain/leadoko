@@ -17,7 +17,7 @@ import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 // Script: gives one person the super_admin role, creating their account if they have none. Usage: npm run script -- make-super-admin <email>
-// For the first super admin, or when none can sign in; after that, a super admin can use Admin, Staff (docs/admin.md). It shows the change and
+// For the first super admin, or when none can sign in; after that, a super admin can use Admin, Staff (docs/security.md). It shows the change and
 // asks you to type "yes" first. A new account signs in later with an emailed link, like anyone else.
 
 @Module({
@@ -61,7 +61,7 @@ try {
     const by = `scripts/make-super-admin.ts (${userInfo().username})`;
     const result = await grantSuperAdmin({ auth, audit: app.get(AuditService) }, email, { label: by });
     print(
-      `Done${result.created ? ': account created' : ''}. Next: they sign in with the emailed link, like everyone (docs/admin.md).`
+      `Done${result.created ? ': account created' : ''}. Next: they sign in with the emailed link, like everyone (docs/security.md).`
     );
   }
 } catch (error) {

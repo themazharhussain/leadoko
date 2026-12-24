@@ -15,7 +15,7 @@ const supportBody = z.object({
 });
 const supportReply = z.object({ workspaceId: z.string(), workspaceName: z.string(), expiresAt: z.string() });
 
-/** Support access to a customer workspace (docs/admin.md). */
+/** Support access to a customer workspace (docs/security.md). */
 @ApiTags('Admin')
 @ApiCookieAuth()
 @Controller('admin')

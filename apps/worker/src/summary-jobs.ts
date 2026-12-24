@@ -7,7 +7,7 @@ import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs
 import type { Queue } from 'bullmq';
 import { EngineWorkers } from './engine-workers.js';
 
-// The Monday summary email (docs/portal.md, Weekly summary): one schedule in Valkey, so many engines run it once;
+// The Monday summary email (docs/sending.md, Weekly summary): one schedule in Valkey, so many engines run it once;
 // each workspace then claims its own week, so a retry never sends it twice. Early Monday, so it is there with the
 // first coffee in every European timezone.
 const WEEKLY_AT = { pattern: '0 7 * * 1', tz: 'Europe/London' };

@@ -1,7 +1,7 @@
 'use client';
 
 import { TickIcon } from '@leadoko/ui/components/icons';
-import { SAFE_DAILY_PER_MAILBOX } from '@leadoko/ui/constants/pricing';
+import { SAFE_DAILY_PER_MAILBOX } from '@leadoko/ui/constants/sending';
 import { motion } from 'motion/react';
 import { useSeen } from '@/components/motion/useSeen';
 import { LIMITS } from '@/constants/content';

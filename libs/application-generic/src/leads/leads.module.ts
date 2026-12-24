@@ -16,7 +16,7 @@ import { SuppressionsService } from './suppressions.service.js';
 })
 export class LeadsCoreModule {}
 
-/** The api's lead routes (docs/campaigns.md) and do-not-contact routes (docs/contacts.md). */
+/** The api's lead routes (docs/sending.md) and do-not-contact routes (docs/sending.md). */
 @Module({
   // WorkspacesModule: the routes' WorkspaceGuard.
   imports: [LeadsCoreModule, WorkspacesModule],

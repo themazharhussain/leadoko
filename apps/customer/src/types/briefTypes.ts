@@ -34,7 +34,7 @@ export type Brief = {
   text: string;
   plan: SearchPlan;
   status: BriefStatus;
-  pausedReason?: 'customer' | 'monthly_limit' | 'no_campaign';
+  pausedReason?: 'customer' | 'no_campaign';
   mode: LeadMode;
   allowRisky: boolean;
   dailyNeed: number;
@@ -101,14 +101,4 @@ export type MorningRun = {
   checks: number;
   skipped: Record<string, number>;
   stoppedBecause?: string;
-};
-
-export type Credits = {
-  month: string;
-  allowance: number;
-  used: number;
-  remaining: number;
-  /** Company searches started today, against dailyCap. */
-  searchesToday: number;
-  dailyCap: number;
 };

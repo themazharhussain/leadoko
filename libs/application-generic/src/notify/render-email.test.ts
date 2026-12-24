@@ -9,7 +9,7 @@ const reason = 'You received this because you have an account.';
 
 // One filled-in example of every email, so a template asking for a value nobody gives fails here.
 const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
-  'account/welcome': { first_name: 'Anna', free_emails: '100' },
+  'account/welcome': { first_name: 'Anna' },
   'account/sign-in-link': { url, minutes: 10, reason },
   'account/invite': {
     workspace_name: 'Acme Ltd',
@@ -46,50 +46,7 @@ const EXAMPLES: { [Name in EmailName]: EmailValues[Name] } = {
     out_of_office: '2',
     interested_people: [{ name: 'Jo', company: 'Acme', snippet: 'Yes please', reply_url: 'https://example.com/i' }],
     campaigns: [{ name: 'Salons', sent: '200', replies: '10', waiting: '3' }],
-    emails_used: '642',
-    emails_allowance: '1,000',
-    usage_percent: '64',
-    usage_reset_date: 'December 1, 2026',
     preferences_url: 'https://example.com/settings',
-  },
-  'payment/failed': {
-    first_name: 'Anna',
-    plan_name: '1,000 emails a month',
-    amount_due: '$94.80',
-    card_brand: 'Visa',
-    card_last4: '4242',
-    attempt_date: 'November 2, 2026',
-    retry_date: 'November 5, 2026',
-    suspend_date: 'November 9, 2026',
-  },
-  'payment/upcoming': {
-    first_name: 'Anna',
-    plan_name: '1,000 emails a month',
-    amount: '$94.80',
-    vat_included: true,
-    card: 'Visa ending 4242',
-    payment_date: 'December 4, 2026',
-  },
-  'payment/invoice': {
-    first_name: 'Anna',
-    invoice_number: 'LK-1',
-    invoice_date: 'November 1, 2026',
-    billing_period: 'November 2026',
-    card_brand: 'Visa',
-    card_last4: '4242',
-    billing_name: 'Anna',
-    billing_company: 'Acme',
-    billing_address: 'London',
-    billing_vat_number: '',
-    line_items: [{ description: 'Leadoko', detail: '1,000 emails', amount: '$79.00' }],
-    subtotal: '$79.00',
-    vat_charged: true,
-    vat_rate: '20',
-    vat_amount: '$15.80',
-    total: '$94.80',
-    next_amount: '$94.80',
-    next_billing_date: 'December 1, 2026',
-    invoice_pdf_url: 'https://example.com/invoice.pdf',
   },
   'account/terms-updated': {
     first_name: 'Anna',
@@ -154,15 +111,8 @@ describe('renderEmail', () => {
     expect(render('account/sign-in-link').text).not.toContain('already has one');
   });
 
-  it('leaves out what is not given: free emails, a tax ID, empty lists', () => {
-    expect(render('account/welcome', { first_name: 'Anna' }).text).not.toContain('free emails');
-    expect(render('account/welcome').text).toContain('Your account comes with 100 free emails.');
-    expect(render('payment/invoice').text).not.toMatch(/Tax ID\s*\n/);
-    // No tax charged by Stripe: the invoice has no tax row at all.
-    expect(render('payment/invoice').text).toContain('Tax (20%)');
-    expect(render('payment/invoice', { ...EXAMPLES['payment/invoice'], vat_charged: false }).text).not.toContain(
-      'Tax ('
-    );
+  it('says the account is free and leaves out empty lists', () => {
+    expect(render('account/welcome').text).toContain('Leadoko is free.');
     const quiet = render('updates/weekly-report', {
       ...EXAMPLES['updates/weekly-report'],
       interested_people: [],

@@ -1,10 +1,8 @@
-import { PLAN_TIERS, PRICING } from '@leadoko/ui/constants/pricing';
 import { SITE, SOCIAL_LINKS } from '@leadoko/ui/constants/site';
-import { formatNumber } from '@leadoko/ui/utils/format';
 
 /**
  * What the home page tells search engines: who we are, the site, and the
- * product with its real plan prices, so results can show "from $99 a month".
+ * product, which is free.
  */
 export function homeStructuredData(): Record<string, unknown> {
   const organisationId = `${SITE.url}/#organisation`;
@@ -37,13 +35,7 @@ export function homeStructuredData(): Record<string, unknown> {
         operatingSystem: 'Web',
         description: SITE.description,
         publisher: { '@id': organisationId },
-        offers: PLAN_TIERS.map((emails, index) => ({
-          '@type': 'Offer',
-          name: `${formatNumber(emails)} emails a month`,
-          price: PRICING.monthly[index],
-          priceCurrency: 'USD',
-          url: `${SITE.url}/#pricing`,
-        })),
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: SITE.url },
       },
     ],
   };

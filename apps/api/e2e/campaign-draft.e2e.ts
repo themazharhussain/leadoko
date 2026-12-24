@@ -1,14 +1,13 @@
 import { KIND_OF_BUSINESS_QUESTION } from '@leadoko/application-generic/campaigns/campaign-draft';
-import { DRAFT_AI } from '@leadoko/application-generic/campaigns/campaign-draft.service';
 import { loadConfig } from '@leadoko/application-generic/config/config';
 import { APP_CONFIG } from '@leadoko/application-generic/config/config.module';
-import type { LeadAi } from '@leadoko/application-generic/providers/ai/lead-ai';
+import { LEAD_AI, type LeadAi } from '@leadoko/application-generic/providers/ai/lead-ai';
 import { HTTP_FETCH } from '@leadoko/application-generic/providers/http-fetch';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Client, signIn, testDb } from './client.js';
+import { type Client, giveKeys, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/campaigns.md, Draft: "Tell us about your campaign" against the test database with Claude and Hunter replaced
+// docs/sending.md, Draft: "Tell us about your campaign" against the test database with Claude and Hunter replaced
 // by scripts. Nothing is ever spent: the fake answers from a list, and the "off" api has paid calls disabled.
 
 const ANSWER = {
@@ -50,8 +49,6 @@ const fakeFetch: typeof fetch = async (input) => {
 const onConfig = {
   ...loadConfig(process.env),
   PAID_CALLS_DISABLED: false,
-  ANTHROPIC_API_KEY: 'test-key',
-  HUNTER_API_KEY: 'test-key',
 };
 
 let api: TestApi;
@@ -60,10 +57,11 @@ let anna: Client;
 beforeAll(async () => {
   api = await startTestApi([
     { provide: APP_CONFIG, useValue: onConfig },
-    { provide: DRAFT_AI, useValue: scripted },
+    { provide: LEAD_AI, useValue: () => scripted },
     { provide: HTTP_FETCH, useValue: fakeFetch },
   ]);
   anna = await signIn(api, 'anna.draft@example.com', 'Anna Draft');
+  await giveKeys(api, (await anna.get('/workspaces/current')).json.id, ['anthropic', 'hunter']);
 });
 
 afterAll(async () => {
@@ -148,6 +146,18 @@ describe('POST /campaigns/draft', () => {
   });
 });
 
+describe("without the workspace's own Anthropic key", () => {
+  it('is refused with a message that names the key and where to add it, and asks nothing', async () => {
+    const ben = await signIn(api, 'ben.draft@example.com', 'Ben Draft');
+    const before = scripted.asked.length;
+    const reply = await ben.post('/campaigns/draft', { said: 'Owners of vegan cafés in Bristol.' });
+    expect(reply.status).toBe(409);
+    expect(reply.json.code).toBe('ANTHROPIC_KEY_MISSING');
+    expect(reply.json.message).toContain('Settings, API keys');
+    expect(scripted.asked.length).toBe(before);
+  });
+});
+
 describe('with paid calls switched off', () => {
   let offApi: TestApi;
   let carl: Client;
@@ -155,9 +165,10 @@ describe('with paid calls switched off', () => {
   beforeAll(async () => {
     offApi = await startTestApi([
       { provide: APP_CONFIG, useValue: { ...onConfig, PAID_CALLS_DISABLED: true } },
-      { provide: DRAFT_AI, useValue: scripted },
+      { provide: LEAD_AI, useValue: () => scripted },
     ]);
     carl = await signIn(offApi, 'carl.draft@example.com', 'Carl Draft');
+    await giveKeys(offApi, (await carl.get('/workspaces/current')).json.id, ['anthropic']);
   });
 
   afterAll(async () => {

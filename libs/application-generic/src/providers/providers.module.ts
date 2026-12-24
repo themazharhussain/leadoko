@@ -1,6 +1,4 @@
 import { Module } from '@nestjs/common';
-import type { AppConfig } from '../config/config.js';
-import { APP_CONFIG } from '../config/config.module.js';
 import { anthropicLeadAi, LEAD_AI } from './ai/lead-ai.js';
 import { LeadAiService } from './ai/lead-ai.service.js';
 import { HTTP_FETCH, realFetch } from './http-fetch.js';
@@ -17,18 +15,13 @@ import {
 
 /**
  * The paid providers lead finding uses (CLAUDE.md, Paid Providers): Hunter, MillionVerifier and Claude, each behind
- * the gate and the shared store. The database is global (DbModule), the ledger comes from UsageModule.
+ * the gate and called with the workspace's own key. The database is global (DbModule), the ledger comes from UsageModule.
  */
 @Module({
   providers: [
     PaidCallGate,
     { provide: HTTP_FETCH, useValue: realFetch },
-    {
-      provide: LEAD_AI,
-      inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) =>
-        config.ANTHROPIC_API_KEY ? anthropicLeadAi(config.ANTHROPIC_API_KEY, config.AI_MODEL_SMART) : null,
-    },
+    { provide: LEAD_AI, useValue: anthropicLeadAi },
     HunterClient,
     MillionVerifierClient,
     LeadAiService,
@@ -36,6 +29,6 @@ import {
     { provide: PIN_CONNECTION, useValue: pinConnection },
     WebsiteCheckService,
   ],
-  exports: [PaidCallGate, HunterClient, MillionVerifierClient, LeadAiService, WebsiteCheckService],
+  exports: [PaidCallGate, LEAD_AI, HunterClient, MillionVerifierClient, LeadAiService, WebsiteCheckService],
 })
 export class ProvidersModule {}

@@ -27,7 +27,7 @@ export type AdminCampaignRow = {
 
 type SendCount = { sent: number; today: number };
 
-/** Every workspace's campaigns for staff (docs/admin.md). Reads span every workspace; the pause/resume and delete
+/** Every workspace's campaigns for staff (docs/security.md). Reads span every workspace; the pause/resume and delete
  * writes run through the customer's own campaign service, pinned to the campaign's workspace and audited there. */
 @Injectable()
 export class AdminCampaignsService {

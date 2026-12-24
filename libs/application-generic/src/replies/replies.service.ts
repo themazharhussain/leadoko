@@ -11,7 +11,7 @@ import type { ReplyFilter, ReplySummary, ReplyView } from './reply-dto.js';
 import { NOT_WANTED_LABELS } from './reply-label.js';
 import { CAMPAIGN_REPLY_FILTER, type ReplyRecords, type StoredReply, toReplyView } from './reply-view.js';
 
-// The Interested page (docs/replies.md): every reply a person wrote to a campaign email, who wrote it and what they
+// The Interested page (docs/sending.md): every reply a person wrote to a campaign email, who wrote it and what they
 // answered. Every read is pinned to the caller's workspace; the records a reply points at are loaded with it.
 
 const DAY_MS = 24 * 60 * 60 * 1000;

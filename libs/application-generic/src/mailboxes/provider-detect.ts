@@ -2,7 +2,7 @@ import { resolveMx } from 'node:dns/promises';
 import { CONSUMER_DOMAINS, type PresetName, presetFor } from './imap/mail-servers.js';
 import { consumerProvider, type MailProvider, providerOfDomain } from './mail-provider.js';
 
-// Which connect method an address needs (docs/connect.md): Google, Microsoft, or any other provider over IMAP and
+// Which connect method an address needs (docs/sending.md): Google, Microsoft, or any other provider over IMAP and
 // SMTP. The classifier itself is mail-provider.ts; this file narrows its answer to the three ways of connecting.
 
 export type DetectedProvider = 'google' | 'microsoft' | 'other';

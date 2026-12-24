@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { JWT } from 'google-auth-library';
 import { AppError } from '../../errors/error-codes.js';
 
-// "Google whole company" (docs/connect.md): the company's super admin authorises our service account's client ID
+// "Google whole company" (docs/sending.md): the company's super admin authorises our service account's client ID
 // with exactly these three scopes, and we then act as each picked person without any password.
 export const DELEGATION_SCOPES = [
   'https://www.googleapis.com/auth/gmail.modify',

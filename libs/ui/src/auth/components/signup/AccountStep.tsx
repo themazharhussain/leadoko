@@ -36,7 +36,7 @@ export default function AccountStep({ initial, onDone }: AccountStepProps) {
       await createAccount(values);
       onDone(values);
     } catch (error) {
-      setFailure(errorMessage(error, 'We couldn’t start your trial. Please try again.'));
+      setFailure(errorMessage(error, 'We couldn’t create your account. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -44,7 +44,7 @@ export default function AccountStep({ initial, onDone }: AccountStepProps) {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="grid gap-5">
-      <AuthIntro title="Start your free trial">14 days free. No card needed today.</AuthIntro>
+      <AuthIntro title="Create your free account">Free. Bring your own keys.</AuthIntro>
 
       <Field htmlFor={form.id('name')} label="Your name" error={form.errors.name}>
         <Input

@@ -1,6 +1,6 @@
 import type { WeeklyReportValues } from '../notify/email-subjects.js';
 
-// The weekly report's numbers written for people (docs/portal.md, Weekly summary), pure so the rates are tested
+// The weekly report's numbers written for people (docs/sending.md, Weekly summary), pure so the rates are tested
 // without a database: delivered is sent less bounced, and each rate has one decimal place.
 
 export type WeeklyFacts = {
@@ -16,7 +16,6 @@ export type WeeklyFacts = {
   // The newest replies still waiting; `replyUrl` opens them in the app.
   waitingPeople: { name: string; company: string; snippet: string; replyUrl: string }[];
   campaigns: { name: string; sent: number; replies: number; waiting: number }[];
-  usage: { used: number; allowance: number; resetDate: string };
 };
 
 export type WeeklyReportPerson = { firstName: string; weekStart: string; weekEnd: string; preferencesUrl: string };
@@ -52,10 +51,6 @@ export function weeklyReportValues(facts: WeeklyFacts, person: WeeklyReportPerso
       replies: count(campaign.replies),
       waiting: count(campaign.waiting),
     })),
-    emails_used: count(facts.usage.used),
-    emails_allowance: count(facts.usage.allowance),
-    usage_percent: String(Math.min(100, Math.round((facts.usage.used / Math.max(1, facts.usage.allowance)) * 100))),
-    usage_reset_date: facts.usage.resetDate,
     preferences_url: person.preferencesUrl,
   };
 }

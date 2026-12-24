@@ -24,7 +24,7 @@ import { contactsCsv } from './contacts-csv.js';
 import { contactsQuery, contactsReply, importBody, importReply } from './contacts-dto.js';
 import { CONTACT_EXPORTS_PER_WINDOW, CONTACT_IMPORTS_PER_WINDOW, CONTACT_WINDOW_SECONDS } from './limits.js';
 
-// docs/contacts.md. Anyone in the workspace sees contacts; owners and admins add them.
+// docs/sending.md. Anyone in the workspace sees contacts; owners and admins add them.
 
 @ApiTags('Contacts')
 @ApiCookieAuth()

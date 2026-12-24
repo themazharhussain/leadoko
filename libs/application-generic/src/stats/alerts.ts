@@ -4,7 +4,7 @@ import { healthAdvice, healthChangeWords } from '../health/health-transition.js'
 import type { DomainHealth } from '../mailboxes/domains/domain-health.js';
 import type { MailboxStatus } from '../mailboxes/mailbox.schema.js';
 
-// What needs a look, in plain words with a next step (docs/portal.md, Alerts): stopped and slowed inboxes from the
+// What needs a look, in plain words with a next step (docs/sending.md, Alerts): stopped and slowed inboxes from the
 // brakes' stored verdict, broken domain records, and recoveries from the last week's health events. Pure, so every
 // sentence is tested without a database. Reuses the words the health email uses (libs/application-generic/src/health/health-transition.ts).
 

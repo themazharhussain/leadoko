@@ -8,7 +8,7 @@ import Popover from '../ui/Popover';
 type WorkspaceSwitcherProps = {
   /** The workspace (or the dashboard) the person is in. */
   name: string;
-  /** Under the name: the plan, or what the dashboard is for. */
+  /** Under the name: what the dashboard is for. */
   detail?: ReactNode;
   /** The menu: a few links to places that belong to this workspace. */
   children: ReactNode;

@@ -36,7 +36,6 @@ export const SITE = {
   legalUpdated: 'October 28, 2026',
   /** Last real change to the public pages, for the sitemap. Update when they change. */
   contentUpdated: '2026-10-19',
-  trialDays: 14,
 } as const;
 
 /** Social profile URLs, used in links and in the home page's structured data. */

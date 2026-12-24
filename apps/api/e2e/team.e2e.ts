@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, openLink, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/portal.md, Team: one workspace per company, one workspace per person, people added by email.
+// docs/sending.md, Team: one workspace per company, one workspace per person, people added by email.
 
 let api: TestApi;
 let anna: Client;

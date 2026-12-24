@@ -52,7 +52,6 @@ function commonValues(context: EmailContext): Record<string, string> {
     needs_you_url: appLink(context, '/interested'),
     campaigns_url: appLink(context, '/campaigns/new'),
     email_accounts_url: appLink(context, '/email-accounts'),
-    billing_url: appLink(context, '/settings'),
     company_legal_name: COMPANY.legalName,
     company_address: COMPANY.address,
     company_vat_number: COMPANY.vatNumber,

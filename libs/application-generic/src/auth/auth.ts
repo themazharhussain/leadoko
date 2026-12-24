@@ -4,7 +4,6 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { magicLink } from 'better-auth/plugins/magic-link';
 import { openAPI } from 'better-auth/plugins/open-api';
-import { TRIAL_EMAILS } from '../billing/trial.js';
 import type { AppConfig } from '../config/config.js';
 import { emailContextFrom } from '../notify/email-links.js';
 import type { EmailOutbox } from '../notify/email-outbox.js';
@@ -137,7 +136,7 @@ async function queueWelcome(
 ) {
   try {
     const firstName = displayNameOrFallback(user.name.split(' ')[0], 'person', 'there');
-    const values = { first_name: firstName, free_emails: TRIAL_EMAILS.toLocaleString('en-US') };
+    const values = { first_name: firstName };
     // Keyed by the new account, so one person is welcomed once.
     await outbox.queueEmail('account/welcome', user.email, values, [user.id]);
   } catch (error) {

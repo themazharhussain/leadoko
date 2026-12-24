@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/contacts.md, Saved emails: the template routes and the link from a campaign, against the test database.
+// docs/sending.md, Saved emails: the template routes and the link from a campaign, against the test database.
 
 let api: TestApi;
 let anna: Client;

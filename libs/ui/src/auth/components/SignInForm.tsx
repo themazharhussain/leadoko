@@ -50,7 +50,7 @@ export default function SignInForm() {
       </Button>
 
       <p className="text-muted text-sm">
-        New to Leadoko? <Link href={ROUTES.signUp}>Start a free trial</Link>
+        New to Leadoko? <Link href={ROUTES.signUp}>Get started free</Link>
       </p>
     </form>
   );

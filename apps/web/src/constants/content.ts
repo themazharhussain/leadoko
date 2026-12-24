@@ -1,6 +1,6 @@
 /** Copy for the home page sections. Kept out of the components so they stay about layout. */
 
-export const RISK_REMOVERS = ['No card needed', 'No contract', 'Cancel any time'] as const;
+export const RISK_REMOVERS = ['Free to use', 'Bring your own keys', 'Remove your keys any time'] as const;
 
 /** Mailboxes Leadoko connects to. Shown as text chips, never third-party logos. */
 export const PROVIDERS = ['Google Workspace', 'Microsoft 365', 'IMAP / SMTP', 'Outlook', 'Gmail'] as const;
@@ -34,7 +34,7 @@ export const STATS = [
   { value: LIMITS.followUps, label: 'follow-ups after the first email' },
   { value: LIMITS.newPeoplePerDay, label: 'new people a day from each inbox' },
   { value: LIMITS.sendingHours, label: 'sending hours a day, 08:00 to 18:00 on weekdays' },
-  { value: 14, label: 'day free trial, no card needed' },
+  { value: 3, label: 'provider keys, all yours: Hunter, Anthropic and MillionVerifier' },
 ] as const;
 
 export const FAQS = [

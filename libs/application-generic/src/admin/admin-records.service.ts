@@ -20,7 +20,7 @@ export type AdminAuditRow = {
   details?: Record<string, unknown>;
 };
 
-/** Admin lists of domains and audit entries across every workspace (docs/admin.md). Read only. */
+/** Admin lists of domains and audit entries across every workspace (docs/security.md). Read only. */
 @Injectable()
 export class AdminRecordsService {
   constructor(
@@ -82,9 +82,6 @@ export class AdminRecordsService {
 // support visits and admin actions such as pausing it. Anything else is an action prefix, e.g. "campaign.".
 const STAFF_ACTIONS = 'staff';
 const STAFF_NAME = 'Leadoko staff';
-// "billing" is every plan change, payment and new card, which Stripe's webhooks log (billing-audit.ts).
-const BILLING_ACTIONS = 'billing';
-const BILLING_PREFIXES = ['plan.', 'payment.', 'card.'];
 
 function actionFilter(action: string | undefined): Prisma.AuditEntryWhereInput {
   if (!action) return {};
@@ -97,7 +94,6 @@ function actionFilter(action: string | undefined): Prisma.AuditEntryWhereInput {
       ],
     };
   }
-  if (action === BILLING_ACTIONS) return { OR: BILLING_PREFIXES.map((prefix) => ({ action: startsWithText(prefix) })) };
   return { action: startsWithText(action) };
 }
 

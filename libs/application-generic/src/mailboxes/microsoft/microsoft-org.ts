@@ -1,7 +1,7 @@
 import { AppError } from '../../errors/error-codes.js';
 import { AUTHORITY, GRAPH, graphGet, type MicrosoftApp, tokenRequest } from './microsoft-signin.js';
 
-// "Microsoft whole company" (docs/connect.md): a Global Administrator consents once, and we act as the app itself
+// "Microsoft whole company" (docs/sending.md): a Global Administrator consents once, and we act as the app itself
 // for that organisation. Application permissions reach every mailbox there, so we only ever touch picked ones.
 
 export const REQUIRED_APP_ROLES = ['Mail.Send', 'Mail.ReadWrite', 'User.Read.All'];

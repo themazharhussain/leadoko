@@ -7,7 +7,6 @@ const PAGES: { path: string; priority: number; changeFrequency: 'weekly' | 'mont
   { path: ROUTES.home, priority: 1, changeFrequency: 'weekly' },
   { path: ROUTES.terms, priority: 0.3, changeFrequency: 'yearly' },
   { path: ROUTES.privacy, priority: 0.3, changeFrequency: 'yearly' },
-  { path: ROUTES.refunds, priority: 0.3, changeFrequency: 'yearly' },
   { path: ROUTES.cookies, priority: 0.3, changeFrequency: 'yearly' },
 ];
 

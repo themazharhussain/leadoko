@@ -8,6 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "setup:local": "node scripts/setup.mjs",
+    "test:setup": "node --test scripts/setup.test.mjs",
     "dev": "nx run-many -t dev --parallel=10 --projects=@leadoko/application-generic,@leadoko/api,@leadoko/worker,@leadoko/web,@leadoko/customer,@leadoko/admin",
     "dev:api": "nx run-many -t dev --parallel=3 --projects=@leadoko/application-generic,@leadoko/api",
     "dev:worker": "nx run-many -t dev --parallel=3 --projects=@leadoko/application-generic,@leadoko/worker",

@@ -12,9 +12,6 @@ export type CandidatePerson = { id: string; email: string };
 export type PickDeps = {
   // The highest-scored company still waiting, or null.
   nextCompany: () => Promise<WaitingCompany | null>;
-  // Counts one company search against today's search cap, and takes it back when the search cost nothing.
-  countSearch: () => Promise<void>;
-  uncountSearch: () => Promise<void>;
   // The people at the company, best first (choose-person.ts), with the AI's tie-break applied.
   peopleFor: (company: WaitingCompany) => Promise<CandidatePerson[]>;
   verify: (person: CandidatePerson) => Promise<Verification>;
@@ -33,10 +30,11 @@ export type MorningTally = {
   creditsUsed: number;
   checks: number;
   skipped: Record<string, number>;
-  stoppedBecause?: 'done' | 'waitlist_empty' | 'checker_down' | 'provider_down' | 'nothing_needed';
+  stoppedBecause?: 'done' | 'waitlist_empty' | 'checker_down' | 'provider_down' | 'nothing_needed' | 'search_cap';
 };
 
-export type MorningOptions = { allowRisky: boolean; need: number };
+// maxSearches: what is left of today's search cap, so a mistake cannot spend a month of the workspace's Hunter credits.
+export type MorningOptions = { allowRisky: boolean; need: number; maxSearches: number };
 
 /** while found < need and the waiting list is not empty: take the best company, pay once, try its people in order. */
 export async function runMorningPick(deps: PickDeps, options: MorningOptions): Promise<MorningTally> {
@@ -44,9 +42,9 @@ export async function runMorningPick(deps: PickDeps, options: MorningOptions): P
   if (options.need <= 0) return { ...tally, stoppedBecause: 'nothing_needed' };
 
   while (tally.taken < options.need) {
+    if (tally.creditsUsed >= options.maxSearches) return { ...tally, stoppedBecause: 'search_cap' };
     const company = await deps.nextCompany();
     if (!company) return { ...tally, stoppedBecause: 'waitlist_empty' };
-    await deps.countSearch();
     tally.creditsUsed += 1;
 
     let people: CandidatePerson[];
@@ -54,12 +52,10 @@ export async function runMorningPick(deps: PickDeps, options: MorningOptions): P
       people = await deps.peopleFor(company);
     } catch {
       // Hunter down or out of credits (§10): the search does not count, the company stays waiting, the morning stops.
-      await deps.uncountSearch();
       tally.creditsUsed -= 1;
       return { ...tally, stoppedBecause: 'provider_down' };
     }
     if (people.length === 0) {
-      await deps.uncountSearch();
       tally.creditsUsed -= 1;
       await deps.skipCompany(company, 'nobody_found');
       count(tally, 'nobody_found');

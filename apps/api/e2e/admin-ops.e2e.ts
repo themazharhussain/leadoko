@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/admin.md, Operations: campaigns across workspaces, queue depths with retry, and the read-only switches.
+// docs/security.md, Operations: campaigns across workspaces, queue depths with retry, and the read-only switches.
 
 let api: TestApi;
 let staff: Client;

@@ -3,6 +3,7 @@ import { newId } from '@leadoko/dal/ids';
 import type { Redis } from 'ioredis';
 import { describe, expect, it } from 'vitest';
 import type { AppConfig } from '../config/config.js';
+import { fakeKeys } from '../providers/test-fakes.js';
 import type { InboundReceivedJob } from '../reading/read-jobs.js';
 import { REPLY_AI_DAILY_MAX } from './limits.js';
 import type { ReplyAi, ReplyAiAnswer } from './reply-ai.js';
@@ -10,7 +11,7 @@ import { ReplyLabelsService } from './reply-labels.service.js';
 
 // A fake Claude, a fake Valkey, a fake queue and a fake database: nothing is ever spent or written in this test.
 
-const ON = { REPLY_AI: true, PAID_CALLS_DISABLED: false, ANTHROPIC_API_KEY: 'key' } as AppConfig;
+const ON = { REPLY_AI: true, PAID_CALLS_DISABLED: false, AI_MODEL_FAST: 'claude-haiku-5-5' } as AppConfig;
 const OFF = { ...ON, REPLY_AI: false } as AppConfig;
 
 const JOB = { workspaceId: newId(), inboundId: newId() };
@@ -59,14 +60,22 @@ function fakeAi(answer: Partial<ReplyAiAnswer> | Error) {
 function setup(
   reply: { excerpt?: string } | null,
   answer: Partial<ReplyAiAnswer> | Error = {},
-  config: AppConfig = ON
+  config: AppConfig = ON,
+  key: string | null = 'sk-ant-key'
 ) {
   const valkey = fakeValkey();
   const inbound = fakeInbound(reply);
   const { ai, asked } = fakeAi(answer);
   const queued: InboundReceivedJob[] = [];
   const jobs = { ask: async (job: InboundReceivedJob) => void queued.push(job) };
-  const service = new ReplyLabelsService(config, valkey as unknown as Redis, ai, jobs, inbound.db);
+  const service = new ReplyLabelsService(
+    config,
+    valkey as unknown as Redis,
+    () => ai,
+    fakeKeys(key ? { anthropic: key } : {}),
+    jobs,
+    inbound.db
+  );
   return { service, valkey, writes: inbound.writes, asked, queued };
 }
 
@@ -137,8 +146,16 @@ describe('ReplyLabelsService.process', () => {
 
   it('stops asking past the daily maximum', async () => {
     const { service, valkey, asked } = setup({ excerpt: 'Sure' }, { text: '{"label":"interested","confidence":1}' });
-    valkey.values.set(`reply-ai:asked:${new Date().toISOString().slice(0, 10)}`, REPLY_AI_DAILY_MAX);
+    valkey.values.set(`reply-ai:asked:${JOB.workspaceId}:${new Date().toISOString().slice(0, 10)}`, REPLY_AI_DAILY_MAX);
     await service.process(JOB);
+    expect(asked).toEqual([]);
+  });
+
+  it('queues nothing and asks nothing when the workspace has no Anthropic key', async () => {
+    const { service, queued, asked } = setup({ excerpt: 'Sure' }, {}, ON, null);
+    expect(await service.received(JOB)).toBe('skipped');
+    await service.process(JOB);
+    expect(queued).toEqual([]);
     expect(asked).toEqual([]);
   });
 

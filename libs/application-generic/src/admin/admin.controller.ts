@@ -12,7 +12,6 @@ import { inboxStatsReply } from '../stats/stats.controller.js';
 import { INBOX_STATS_DAYS_DEFAULT, INBOX_STATS_DAYS_MAX } from '../stats/stats.service.js';
 import { cleanDisplayName } from '../text/display-name.js';
 import { MEMBER_ROLES } from '../workspaces/member.schema.js';
-import { AdminBillingService } from './admin-billing.service.js';
 import { adminMailboxQuery, adminMailboxRow } from './admin-inbox-schemas.js';
 import { AdminInboxesService } from './admin-inboxes.service.js';
 import { AdminRecordsService } from './admin-records.service.js';
@@ -24,14 +23,13 @@ const inWorkspace = z.object({ workspaceId: z.string(), workspaceName: z.string(
 
 const workspaceListQuery = pageQuerySchema.extend({
   search: searchParam.meta({ description: 'Part of the workspace name, any case' }),
-  status: z.enum(['trial', 'payment']).optional().meta({ description: 'On trial, or a payment Stripe is retrying' }),
+  status: z.enum(['paused']).optional().meta({ description: 'Only workspaces paused by staff' }),
 });
 const adminDomainQuery = domainListQuery.extend({ workspaceId: workspaceIdParam });
 const auditQuery = pageQuerySchema.extend({
   workspaceId: workspaceIdParam,
   action: z.string().trim().max(100).optional().meta({
-    description:
-      'Action prefix, e.g. "mailbox", or "staff" for every staff action, or "billing" for plans and payments',
+    description: 'Action prefix, e.g. "mailbox" or "provider_key", or "staff" for every staff action',
   }),
 });
 
@@ -51,10 +49,7 @@ const workspaceRow = z.object({
   status: z.literal('paused').optional(),
   ownerName: z.string().nullable(),
   domain: z.string().nullable(),
-  state: z.enum(['trial', 'trial_ended', 'active', 'payment_due', 'stopped', 'paused']),
-  plan: z.string(),
-  emailsThisMonth: z.number(),
-  emailLimit: z.number(),
+  state: z.enum(['active', 'paused']),
   interested: z.number().meta({ description: 'Replies to campaign emails nobody has dealt with yet' }),
 });
 const pauseBody = z.object({ reason: z.string().trim().min(3).max(300) });
@@ -81,36 +76,14 @@ const workspaceDetail = z.object({
   campaignsRunning: z.number(),
   domains: z.number(),
   domain: z.string().nullable(),
-  state: z.enum(['trial', 'trial_ended', 'active', 'payment_due', 'stopped', 'paused']),
+  state: z.enum(['active', 'paused']),
   pause: z.object({ at: z.string(), by: z.string(), reason: z.string() }).nullable(),
   owner: z.object({ name: z.string(), email: z.string(), lastSignInAt: z.string().nullable() }).nullable(),
-  plan: z.object({ emailsPerMonth: z.number(), onTrial: z.boolean() }).nullable(),
-  usage: z.object({ used: z.number(), allowance: z.number() }),
-  billing: z
-    .object({
-      amountMinor: z.number(),
-      currency: z.string(),
-      renewsAt: z.string().nullable(),
-      endsAt: z.string().nullable(),
-      owing: z.boolean(),
-      card: z.object({ brand: z.string(), last4: z.string(), expMonth: z.number(), expYear: z.number() }).nullable(),
-      nextPlan: z.object({ emailsPerMonth: z.number(), amountMinor: z.number(), startsAt: z.string() }).nullable(),
-    })
-    .nullable()
-    .meta({ description: 'What a paying customer pays, from our billing record; null on a trial' }),
+  providerKeys: z
+    .array(z.object({ provider: z.enum(['hunter', 'anthropic', 'millionverifier']), isSet: z.boolean() }))
+    .meta({ description: 'Which provider keys the workspace has set, for support; never the keys' }),
   mailboxList: z.array(z.object({ id: z.string(), address: z.string(), status: z.string() })),
   campaigns: z.array(z.object({ id: z.string(), name: z.string(), status: z.string() })),
-});
-const invoicesQuery = z.object({ cursor: z.string().max(100).optional() });
-const invoiceRow = z.object({
-  id: z.string(),
-  number: z.string(),
-  date: z.string(),
-  totalMinor: z.number(),
-  taxMinor: z.number(),
-  currency: z.string(),
-  status: z.string(),
-  pdfUrl: z.string().nullable(),
 });
 const auditRow = z.object({
   id: z.string(),
@@ -124,7 +97,7 @@ const auditRow = z.object({
   details: z.record(z.string(), z.unknown()).optional(),
 });
 
-/** Platform staff views across every customer (docs/admin.md). Read only; changes go through a support session. */
+/** Platform staff views across every customer (docs/security.md). Read only; changes go through a support session. */
 @ApiTags('Admin')
 @ApiCookieAuth()
 @Controller('admin')
@@ -133,8 +106,7 @@ export class AdminController {
   constructor(
     private readonly workspaces: AdminWorkspacesService,
     private readonly inboxes: AdminInboxesService,
-    private readonly records: AdminRecordsService,
-    private readonly billing: AdminBillingService
+    private readonly records: AdminRecordsService
   ) {}
 
   @Get('overview')
@@ -160,15 +132,6 @@ export class AdminController {
   @ApiErrors(401, 404)
   getWorkspace(@Param('id') id: string) {
     return this.workspaces.get(idParam(id));
-  }
-
-  @Get('workspaces/:id/invoices')
-  @ApiOperation({ summary: 'A customer’s invoices, read from Stripe with our key (super_admin)' })
-  @ApiQueryFrom(invoicesQuery)
-  @ApiOkResponse({ schema: apiSchema(pageReply(invoiceRow)) })
-  @ApiErrors(400, 401, 404)
-  workspaceInvoices(@Param('id') id: string, @Query() query: unknown) {
-    return this.billing.invoices(idParam(id), parseBody(invoicesQuery, query).cursor);
   }
 
   @Post('workspaces/:id/pause')

@@ -35,6 +35,30 @@ describe('sealSecret / openSecret', () => {
   });
 });
 
+describe('sealSecret with a context', () => {
+  const context = 'provider-key:workspace-1:hunter';
+
+  it('round-trips with the same context', () => {
+    expect(openSecret(sealSecret('hunter-key', key, context), key, context)).toBe('hunter-key');
+  });
+
+  it('refuses another context, as when a sealed value is copied to another workspace or provider', () => {
+    const sealed = sealSecret('hunter-key', key, context);
+
+    expect(() => openSecret(sealed, key, 'provider-key:workspace-2:hunter')).toThrow();
+    expect(() => openSecret(sealed, key, 'provider-key:workspace-1:anthropic')).toThrow();
+    expect(() => openSecret(sealed, key)).toThrow();
+  });
+
+  it('keeps old values sealed without a context readable', () => {
+    expect(openSecret(sealSecret('old-token', key), key)).toBe('old-token');
+  });
+
+  it('refuses to open a value sealed without a context when one is asked for', () => {
+    expect(() => openSecret(sealSecret('old-token', key), key, context)).toThrow();
+  });
+});
+
 describe('secretKeyFromBase64', () => {
   it('refuses a key that is not 32 bytes', () => {
     expect(() => secretKeyFromBase64(randomBytes(16).toString('base64'))).toThrow('32 bytes');

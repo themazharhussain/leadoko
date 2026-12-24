@@ -2,7 +2,6 @@ import { TickIcon } from '@leadoko/ui/components/icons';
 import Container from '@leadoko/ui/components/layout/Container';
 import ButtonLink from '@leadoko/ui/components/ui/ButtonLink';
 import { ROUTES } from '@leadoko/ui/constants/routes';
-import { SITE } from '@leadoko/ui/constants/site';
 import { Reveal } from '@/components/motion/Reveal';
 import { RISK_REMOVERS } from '@/constants/content';
 
@@ -25,7 +24,7 @@ export default function FinalCta() {
           </p>
           <div className="relative flex flex-wrap justify-center gap-3">
             <ButtonLink href={ROUTES.signUp} variant="primary" size="lg">
-              Start free for {SITE.trialDays} days
+              Start free
             </ButtonLink>
             <ButtonLink href={ROUTES.howItWorks} variant="outline" size="lg">
               See how it works

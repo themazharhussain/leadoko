@@ -22,7 +22,7 @@ export async function planSuperAdmin(auth: Auth, email: string): Promise<GrantPl
 }
 
 /**
- * Makes `email` a super_admin (docs/admin.md). Someone without an account gets one now, made a super admin from the
+ * Makes `email` a super_admin (docs/security.md). Someone without an account gets one now, made a super admin from the
  * start, so the sign-up hook gives them no customer workspace and no welcome email. They sign in with an emailed link.
  */
 export async function grantSuperAdmin(deps: StaffDeps, email: string, by: ChangedBy): Promise<GrantResult> {

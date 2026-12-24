@@ -4,10 +4,10 @@ import Notice from '@leadoko/ui/components/ui/Notice';
 import Panel, { PanelHeader } from '@leadoko/ui/components/ui/Panel';
 import StatStrip from '@leadoko/ui/components/ui/StatStrip';
 import Table, { CellText, type Column } from '@leadoko/ui/components/ui/Table';
-import { formatDateTime, formatNumber, formatPercent } from '@leadoko/ui/utils/format';
+import { formatDateTime, formatNumber } from '@leadoko/ui/utils/format';
 import PauseActions from '@/components/workspaces/PauseActions';
 import type { WorkspaceDetail } from '@/types/types';
-import { signInWords } from './customerWords';
+import { keysWords, signInWords } from './customerWords';
 
 type Member = WorkspaceDetail['members'][number];
 
@@ -21,7 +21,6 @@ const MEMBER_COLUMNS: Column<Member>[] = [
 
 /** The customer at a glance: the numbers that matter, everyone in it, and pausing them. */
 export default function OverviewTab({ detail }: { detail: WorkspaceDetail }) {
-  const { used, allowance } = detail.usage;
   return (
     <>
       {detail.pause ? (
@@ -31,16 +30,7 @@ export default function OverviewTab({ detail }: { detail: WorkspaceDetail }) {
       ) : null}
       <StatStrip
         stats={[
-          {
-            label: 'Plan',
-            value: detail.plan ? formatNumber(detail.plan.emailsPerMonth) : 'None',
-            note: detail.plan?.onTrial ? 'free trial emails' : 'emails a month',
-          },
-          {
-            label: 'Used this month',
-            value: formatNumber(used),
-            note: `${formatPercent(used, allowance)} of the plan`,
-          },
+          { label: 'Provider keys', value: keysWords(detail), note: 'set by the workspace' },
           { label: 'Last sign-in', value: signInWords(detail.owner?.lastSignInAt ?? null), note: 'by the owner' },
           {
             label: 'Email accounts',

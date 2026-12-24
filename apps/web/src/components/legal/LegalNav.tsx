@@ -8,7 +8,6 @@ import { usePathname } from 'next/navigation';
 const DOCUMENTS = [
   { label: 'Terms of use', href: ROUTES.terms },
   { label: 'Privacy policy', href: ROUTES.privacy },
-  { label: 'Refunds and cancellation', href: ROUTES.refunds },
   { label: 'Cookie policy', href: ROUTES.cookies },
 ] as const;
 

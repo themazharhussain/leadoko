@@ -3,7 +3,7 @@ import { unknownMergeTags } from '../campaigns/merge.js';
 import type { AiPrompt } from '../providers/ai/lead-ai.js';
 import { WRITING_WHO_MAX_CHARS } from '../replies/limits.js';
 
-// What Claude is asked for "Write it for me" (docs/replies.md, Writing help) and the shape each answer must have.
+// What Claude is asked for "Write it for me" (docs/sending.md, Writing help) and the shape each answer must have.
 // AI output is untrusted input: it is validated here before a customer sees it, and it never chooses who an email
 // goes to. Pure, so every prompt and every bad answer is tested without a model.
 
@@ -77,7 +77,7 @@ export type ReplyAsk = {
   // The person's first name, or empty when unknown.
   firstName: string;
   company: string;
-  // The reply's own words (an excerpt, docs/reading.md).
+  // The reply's own words (an excerpt, docs/sending.md).
   excerpt: string;
   sentSubject: string;
   sentBody: string;

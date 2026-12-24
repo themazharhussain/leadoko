@@ -48,10 +48,3 @@ export function verificationFromResult(result: string): Verification {
       return 'unknown';
   }
 }
-
-const creditsReplySchema = z.object({ credits: z.number() });
-
-/** The balance from GET /api/v3/credits?api=KEY. */
-export function parseCreditsReply(json: unknown): number {
-  return creditsReplySchema.parse(json).credits;
-}

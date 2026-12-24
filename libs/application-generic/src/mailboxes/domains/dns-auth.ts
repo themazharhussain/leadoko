@@ -1,6 +1,6 @@
 import { Resolver } from 'node:dns/promises';
 
-// Checks a sending domain's SPF, DKIM and DMARC records (docs/connect.md, Domain records). Google and Yahoo require
+// Checks a sending domain's SPF, DKIM and DMARC records (docs/sending.md, Domain records). Google and Yahoo require
 // SPF and DMARC from bulk senders, and missing records are the most common silent reason mail lands in spam.
 //
 // SPF and DMARC can be read straight from DNS, so they decide whether a domain passes. DKIM cannot: its key sits

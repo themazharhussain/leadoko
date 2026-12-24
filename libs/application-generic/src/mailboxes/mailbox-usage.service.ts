@@ -9,7 +9,7 @@ import { todayIn } from '../stats/periods.js';
 import type { MailboxStatus } from './mailbox.schema.js';
 import type { MailboxRow, MailboxUsage } from './mailbox-summary.js';
 
-// What each client inbox may send today and has sent (docs/portal.md, Daily limit): its campaign limit today
+// What each client inbox may send today and has sent (docs/sending.md, Daily limit): its campaign limit today
 // (libs/application-generic/src/sending/cold-limits.ts) against the emails that reached `sent` today, and its sent,
 // bounced and replied counts over 7 days. Read for one page of inboxes at a time.
 

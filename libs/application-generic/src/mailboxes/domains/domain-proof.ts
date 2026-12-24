@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { resolveTxt } from 'node:dns/promises';
 
 // The DNS record that proves a workspace controls a domain before it may use a whole-company grant
-// (docs/connect.md). The code is different for every workspace and domain, so one company's record can never be
+// (docs/sending.md). The code is different for every workspace and domain, so one company's record can never be
 // reused by another workspace, and nobody can work it out without our secret.
 
 const RECORD_PREFIX = '_leadoko';

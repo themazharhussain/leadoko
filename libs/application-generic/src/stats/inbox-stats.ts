@@ -1,6 +1,6 @@
 import type { LeadStatus } from '../leads/lead.schema.js';
 
-// Per-inbox counts for the portal (docs/portal.md, Per inbox), added up from what the send and reply loops record:
+// Per-inbox counts for the portal (docs/sending.md, Per inbox), added up from what the send and reply loops record:
 // campaign emails from the campaign `sends` rows by step, and replies, bounces and opt-outs from the leads each one
 // stopped.
 

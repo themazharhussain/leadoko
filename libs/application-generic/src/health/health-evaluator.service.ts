@@ -6,7 +6,7 @@ import { BRAKE_BOUNCE_WINDOW_DAYS } from './brake-limits.js';
 import { brakesFor } from './brakes.js';
 import { HealthStateService } from './health-state.service.js';
 
-// The nightly look at every ready inbox (docs/outreach.md, Health): its bounces over 30 days, its sending domain's
+// The nightly look at every ready inbox (docs/leads.md, Health): its bounces over 30 days, its sending domain's
 // records and its last standing go through the brakes (brakes.ts), and HealthStateService stores the verdict and
 // tells the owners about any change.
 

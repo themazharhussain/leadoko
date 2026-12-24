@@ -16,7 +16,7 @@ import {
 } from './template-dto.js';
 import { TemplatesService } from './templates.service.js';
 
-// docs/contacts.md, Saved emails. Anyone in the workspace reads them; owners and admins change them.
+// docs/sending.md, Saved emails. Anyone in the workspace reads them; owners and admins change them.
 
 @ApiTags('Saved emails')
 @ApiCookieAuth()

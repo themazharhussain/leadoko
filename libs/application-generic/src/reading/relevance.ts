@@ -1,6 +1,6 @@
 import type { InboundHeaders } from './headers.js';
 
-// Is this message ours? (docs/reading.md, What is ours; CLAUDE.md, Mailbox secrets: "we read only what the product
+// Is this message ours? (docs/sending.md, What is ours; CLAUDE.md, Mailbox secrets: "we read only what the product
 // needs"). Pure functions, so every rule is tested on real header samples without a mailbox.
 
 export const INBOUND_KINDS = ['reply', 'bounce', 'auto_reply'] as const;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { UsageService } from '../../usage/usage.service.js';
 import type { PaidCallGate } from '../paid-call-gate.js';
-import { fakeGate, fakeUsage } from '../test-fakes.js';
-import type { LeadAi } from './lead-ai.js';
+import { fakeGate, fakeKeys, fakeUsage } from '../test-fakes.js';
+import type { LeadAi, LeadAiFactory } from './lead-ai.js';
 import { LeadAiService } from './lead-ai.service.js';
 
-function service(answer: string | null | Error, options: { off?: boolean; key?: string; ai?: boolean } = {}) {
+function service(answer: string | null | Error, options: { off?: boolean; key?: string } = {}) {
   const asked: string[] = [];
   const ai: LeadAi = {
     ask: async (prompt) => {
@@ -16,27 +16,43 @@ function service(answer: string | null | Error, options: { off?: boolean; key?: 
   };
   const gate = fakeGate(options.off);
   const usage = fakeUsage();
+  const keysUsed: string[] = [];
+  const makeAi: LeadAiFactory = (apiKey) => {
+    keysUsed.push(apiKey);
+    return ai;
+  };
   const lead = new LeadAiService(
-    { PAID_CALLS_DISABLED: options.off ?? false, ANTHROPIC_API_KEY: options.key ?? 'key' },
+    { PAID_CALLS_DISABLED: options.off ?? false, AI_MODEL_SMART: 'claude-sonnet-5-5' },
+    fakeKeys(options.key === '' ? {} : { anthropic: options.key ?? 'sk-ant-key' }),
     gate as unknown as PaidCallGate,
     usage as unknown as UsageService,
-    options.ai === false ? null : ai
+    makeAi
   );
-  return { lead, asked, usage, gate };
+  return { lead, asked, usage, gate, keysUsed };
 }
 
-const who = {};
+const who = { workspaceId: '0197a1c2-0000-7000-8000-000000000001' };
 
 describe('LeadAiService', () => {
-  it('answers null and asks nothing when paid calls are off or there is no key', async () => {
+  it('answers null and asks nothing when paid calls are off or the workspace has no key', async () => {
     const off = service('{"score":90,"reason":"x"}', { off: true });
     expect(await off.lead.scoreCompany('brief', 'plan', { domain: 'a.com' }, who)).toBeNull();
     expect(off.asked).toHaveLength(0);
-    expect(off.lead.available).toBe(false);
     const noKey = service('{"score":90,"reason":"x"}', { key: '' });
     expect(await noKey.lead.scoreCompany('brief', 'plan', { domain: 'a.com' }, who)).toBeNull();
-    const noAi = service('{"score":90,"reason":"x"}', { ai: false });
-    expect(await noAi.lead.scoreCompany('brief', 'plan', { domain: 'a.com' }, who)).toBeNull();
+    expect(noKey.asked).toHaveLength(0);
+  });
+
+  it("refuses to plan a brief without the workspace's Anthropic key, naming the key", async () => {
+    const noKey = service('{}', { key: '' });
+    await expect(noKey.lead.planBrief('brief', who)).rejects.toMatchObject({ code: 'ANTHROPIC_KEY_MISSING' });
+    expect(noKey.asked).toHaveLength(0);
+  });
+
+  it("asks with the workspace's own key", async () => {
+    const { lead, keysUsed } = service('{"score":77,"reason":"Fits"}', { key: 'sk-ant-mine' });
+    await lead.scoreCompany('brief', 'plan', { domain: 'a.com' }, who);
+    expect(keysUsed).toEqual(['sk-ant-mine']);
   });
 
   it('validates the answer with zod and writes a ledger row costed from the tokens', async () => {

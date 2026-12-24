@@ -3,7 +3,7 @@ import type { AiPrompt } from '../providers/ai/lead-ai.js';
 import { discoverFiltersSchema } from '../providers/hunter/hunter-api.js';
 import { unknownMergeTags } from './merge.js';
 
-// What Claude is asked when a customer describes a new campaign in their own words (docs/campaigns.md, Draft), and
+// What Claude is asked when a customer describes a new campaign in their own words (docs/sending.md, Draft), and
 // the shape its answer must have. AI output is untrusted input: it is validated here before a customer sees it, and
 // it never chooses a recipient, a mailbox or an amount. Pure, so every prompt and every bad answer is tested
 // without a model.

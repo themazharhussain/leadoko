@@ -54,7 +54,7 @@ const alertsReply = z.object({
   domainHealths: z.array(z.enum(DOMAIN_HEALTHS)).optional(),
 });
 
-/** The customer portal's numbers and alerts (docs/portal.md). Workspace-scoped, client inboxes only. */
+/** The customer portal's numbers and alerts (docs/sending.md). Workspace-scoped, client inboxes only. */
 @ApiTags('Stats')
 @ApiCookieAuth()
 @ApiSecurity('workspace')

@@ -13,7 +13,7 @@ export type SheetProps = {
   /** Shows a Back button for windows with several screens. */
   onBack?: () => void;
   onClose: () => void;
-  /** While true (a payment going through), Close, Escape and a click outside do nothing. */
+  /** While true (a save going through), Close, Escape and a click outside do nothing. */
   locked?: boolean;
   footer?: ReactNode;
   children: ReactNode;

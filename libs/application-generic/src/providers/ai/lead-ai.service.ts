@@ -1,13 +1,16 @@
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { z } from 'zod';
 import type { AppConfig } from '../../config/config.js';
 import { APP_CONFIG } from '../../config/config.module.js';
+import { AppError } from '../../errors/error-codes.js';
+import { ProviderKeyStore } from '../../provider-keys/provider-key-store.js';
 import { claudeCostMicroUsd } from '../../usage/costs.js';
 import { UsageService } from '../../usage/usage.service.js';
 import type { UsageOp } from '../../usage/usage-ledger.schema.js';
 import type { Attribution } from '../attribution.js';
 import { PaidCallGate } from '../paid-call-gate.js';
-import { type AiPrompt, LEAD_AI, type LeadAi } from './lead-ai.js';
+import { isKeyRefusal } from './key-refusal.js';
+import { type AiPrompt, LEAD_AI, type LeadAi, type LeadAiFactory } from './lead-ai.js';
 import {
   buildIntroPrompt,
   buildOpeningLinesPrompt,
@@ -27,28 +30,27 @@ import {
   validPersonChoice,
 } from './lead-prompts.js';
 
-// Every Claude question lead finding asks, through the gate, validated with zod and written to the ledger. Each
-// method answers null when the AI is off or did not answer; callers decide what that means (outreach.md §10: keep
-// taking from the scored waiting list, never pause a brief for it).
+// Every Claude question lead finding asks, with the workspace's own Anthropic key, through the gate, validated with zod
+// and written to the ledger. Planning a brief is something a person asked for, so with no key it is refused with
+// ANTHROPIC_KEY_MISSING. The rest (scoring, ranking, opening lines) is background work: with no key, or when the AI
+// is off or did not answer, a method answers null and callers carry on without it (outreach.md §10: keep taking from
+// the scored waiting list, never pause a brief for it).
 
 @Injectable()
 export class LeadAiService {
   private readonly logger = new Logger(LeadAiService.name);
 
   constructor(
-    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'PAID_CALLS_DISABLED' | 'ANTHROPIC_API_KEY'>,
+    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'PAID_CALLS_DISABLED' | 'AI_MODEL_SMART'>,
+    private readonly keys: ProviderKeyStore,
     private readonly gate: PaidCallGate,
     private readonly usage: UsageService,
-    @Optional() @Inject(LEAD_AI) private readonly ai: LeadAi | null
+    @Inject(LEAD_AI) private readonly makeAi: LeadAiFactory
   ) {}
-
-  get available(): boolean {
-    return Boolean(this.ai) && !this.config.PAID_CALLS_DISABLED && Boolean(this.config.ANTHROPIC_API_KEY);
-  }
 
   /** outreach.md §4: the brief, or a change to its plan, as a search plan. */
   planBrief(text: string, who: Attribution, current?: SearchPlan, editNote?: string): Promise<SearchPlan | null> {
-    return this.ask('plan', buildPlanPrompt(text, current, editNote), searchPlanSchema, who);
+    return this.ask('plan', buildPlanPrompt(text, current, editNote), searchPlanSchema, who, true);
   }
 
   /** outreach.md §5: a company's fit, once, when it joins the waiting list. */
@@ -91,15 +93,21 @@ export class LeadAiService {
     op: UsageOp,
     prompt: AiPrompt,
     schema: T,
-    who: Attribution
+    who: Attribution,
+    keyRequired = false
   ): Promise<z.infer<T> | null> {
-    if (!this.ai || !this.available) return null;
-    await this.gate.open('claude');
+    if (this.config.PAID_CALLS_DISABLED) return null;
+    const apiKey = keyRequired
+      ? await this.keys.require(who.workspaceId, 'anthropic')
+      : await this.keys.find(who.workspaceId, 'anthropic');
+    if (!apiKey) return null;
+    await this.gate.open('claude', who.workspaceId);
     let answer: Awaited<ReturnType<LeadAi['ask']>>;
     try {
-      answer = await this.ai.ask(prompt, schema);
+      answer = await this.makeAi(apiKey, this.config.AI_MODEL_SMART).ask(prompt, schema);
     } catch (error) {
       this.logger.warn({ op, reason: error instanceof Error ? error.name : 'unknown' }, 'Claude did not answer');
+      if (keyRequired && isKeyRefusal(error)) throw new AppError('PROVIDER_KEY_INVALID');
       return null;
     }
     const parsed = parseAnswer(answer.text, schema);

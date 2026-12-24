@@ -26,7 +26,7 @@ const teamRow = z.object({
   status: z.enum(['active', 'invited']),
 });
 
-/** The people in the current workspace (docs/portal.md, Team). */
+/** The people in the current workspace (docs/sending.md, Team). */
 @ApiTags('Workspaces')
 @ApiCookieAuth()
 @ApiSecurity('workspace')

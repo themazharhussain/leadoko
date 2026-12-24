@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/connect.md. Success paths that need real accounts (a real app password, a finished Microsoft sign-in, an
+// docs/sending.md. Success paths that need real accounts (a real app password, a finished Microsoft sign-in, an
 // approved company grant) are checked by hand; everything else is here.
 
 // Tests that really contact Gmail's servers. Skip them offline with E2E_OFFLINE=1.

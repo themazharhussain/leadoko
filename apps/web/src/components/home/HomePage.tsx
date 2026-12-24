@@ -5,10 +5,9 @@ import FaqList from './FaqList';
 import FinalCta from './FinalCta';
 import HowItWorks from './HowItWorks';
 import HeroSection from './hero/HeroSection';
-import PricingSection from './PricingSection';
 import StatsRow from './StatsRow';
 
-/** The marketing home page: dark from top to bottom, a hero then steps, features, pricing and questions. */
+/** The marketing home page: dark from top to bottom, a hero then steps, features and questions. */
 export default function HomePage() {
   return (
     <div className="min-h-dvh bg-canvas text-base leading-[1.6]">
@@ -18,7 +17,6 @@ export default function HomePage() {
         <StatsRow />
         <HowItWorks />
         <FeatureBento />
-        <PricingSection />
         <FaqList />
         <FinalCta />
       </main>

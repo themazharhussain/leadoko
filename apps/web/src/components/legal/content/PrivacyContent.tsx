@@ -15,7 +15,6 @@ const PROVIDERS = [
   'An AI provider, to sort replies and help write emails.',
   'A business contact data provider.',
   'An email address checking provider.',
-  'A payment provider.',
 ] as const;
 
 export default function PrivacyContent() {
@@ -35,15 +34,24 @@ export default function PrivacyContent() {
 
       <LegalHeading>Our two roles</LegalHeading>
       <p>
-        For your account, billing and our own emails to you, we decide how data is used, so we are the controller. For
-        the personal data in your campaigns and contact lists, and in mailboxes you connect, our customer decides who to
+        For your account and our own emails to you, we decide how data is used, so we are the controller. For the
+        personal data in your campaigns and contact lists, and in mailboxes you connect, our customer decides who to
         contact and why, and we process that data on their instructions.
       </p>
 
       <LegalHeading>Our customers</LegalHeading>
       <p>
-        When you sign up we collect your name, email, company and billing details, plus how you use the app. We use this
-        to run your account, take payment, provide support and improve {SITE.name}.
+        When you sign up we collect your name, email and company, plus how you use the app. We use this to run your
+        account, provide support and improve {SITE.name}.
+      </p>
+
+      <LegalHeading>Provider keys</LegalHeading>
+      <p>
+        {SITE.name} is free, and each workspace adds its own Hunter, Anthropic and MillionVerifier keys. We store each
+        key encrypted, tied to your workspace and the provider it belongs to, and we open it only for the call that
+        needs it. We never show it again after you save it (only the last 4 characters), never write it to logs, and
+        never share it with another workspace. Only owners and admins can add, replace or remove a key, and each of
+        those actions is recorded without the key itself. When you remove a key we delete it immediately.
       </p>
 
       <LegalHeading>Team members</LegalHeading>
@@ -115,8 +123,8 @@ export default function PrivacyContent() {
 
       <LegalHeading>Keeping it safe</LegalHeading>
       <p>
-        Data is encrypted in transit and at rest. Mailbox passwords and access tokens are encrypted separately, and
-        access is limited to the people and systems that need it.
+        Data is encrypted in transit and at rest. Mailbox passwords, access tokens and provider keys are encrypted
+        separately, and access is limited to the people and systems that need it.
       </p>
 
       <LegalHeading>How long we keep it</LegalHeading>

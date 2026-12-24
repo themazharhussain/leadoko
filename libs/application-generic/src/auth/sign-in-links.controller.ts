@@ -26,7 +26,7 @@ const signUpBody = z.object({
 // The same reply whatever happens next, so it never says whether an address has an account.
 const linkReply = z.object({ status: z.literal(true) });
 
-/** The sign-in and sign-up pages ask for their emailed link here (docs/sign-in.md). */
+/** The sign-in and sign-up pages ask for their emailed link here (docs/security.md). */
 @ApiTags('Auth')
 @Controller()
 export class SignInLinksController {

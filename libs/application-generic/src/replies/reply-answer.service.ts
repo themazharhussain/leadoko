@@ -20,7 +20,7 @@ import { RepliesService } from './replies.service.js';
 import { answerKey, answerReplyTo, buildAnswerEmail } from './reply-answer.js';
 import { answerSubject } from './reply-view.js';
 
-// Answering a reply from Leadoko (docs/replies.md, Answering): the answer is reserved like every other email and
+// Answering a reply from Leadoko (docs/sending.md, Answering): the answer is reserved like every other email and
 // queued for the engine's sender, which is the only code that talks to a mailbox. The api never sends anything.
 
 @Injectable()

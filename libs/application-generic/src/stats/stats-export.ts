@@ -1,7 +1,7 @@
 import type { InboxStatsReply } from './stats.service.js';
 import { toCsv } from './stats-csv.js';
 
-// The CSV download of the per-inbox numbers (docs/portal.md, Export): one row per inbox and a totals row, with the
+// The CSV download of the per-inbox numbers (docs/sending.md, Export): one row per inbox and a totals row, with the
 // same words the dashboard uses, so a spreadsheet and the screen never disagree.
 
 const HEADER = [

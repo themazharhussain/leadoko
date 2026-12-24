@@ -1,4 +1,4 @@
-// Who receives a domain's mail, judged from its MX hosts (docs/outreach.md). Pure: the DNS
+// Who receives a domain's mail, judged from its MX hosts (docs/leads.md). Pure: the DNS
 // lookup lives in domains/mail-provider-lookup.service.ts. Google and Microsoft are the two filters that matter most;
 // Zoho and Yahoo are cheap to tell apart and judge mail on their own; everything else is "other".
 

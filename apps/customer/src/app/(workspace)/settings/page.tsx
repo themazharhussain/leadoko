@@ -1,11 +1,6 @@
-import type { Metadata } from 'next';
-import PlanTab from '@/components/settings/PlanTab';
-
-// The dashboard shell waits for the signed-in person before showing this page, so it can't render instantly.
-export const instant = false;
-
-export const metadata: Metadata = { title: 'Your subscription' };
+import { ROUTES } from '@leadoko/ui/constants/routes';
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <PlanTab />;
+  redirect(ROUTES.apiKeys);
 }

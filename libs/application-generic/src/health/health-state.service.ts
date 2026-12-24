@@ -6,7 +6,7 @@ import { EmailOutbox } from '../notify/email-outbox.js';
 import { displayNameOrFallback } from '../text/display-name.js';
 import { healthAdvice, healthChangeWords, healthEventFor, healthKey } from './health-transition.js';
 
-// Stores the brakes' verdict on a mailbox and tells the customer about every change (docs/outreach.md,
+// Stores the brakes' verdict on a mailbox and tells the customer about every change (docs/leads.md,
 // Health: alerts). The change is claimed with one conditional update on the stored key, so two runs of the same
 // evaluation record one event and send one email.
 

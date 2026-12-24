@@ -12,10 +12,10 @@ import type { Job, Queue } from 'bullmq';
 import { EngineWorkers } from './engine-workers.js';
 
 /**
- * Reading new mail (docs/reading.md): the scheduler plans one mailbox.poll per mailbox each slot, the sender role
+ * Reading new mail (docs/sending.md): the scheduler plans one mailbox.poll per mailbox each slot, the sender role
  * reads (the only code that talks to a mail provider), and inbound.received stops a lead's sequence on a reply or bounce and labels the reply (the worker role).
  * bounce.classify asks Claude the cause of a bounce the word lists could not place (worker role, one at a time).
- * reply.classify asks Claude what a reply to a campaign email wants (docs/replies.md, Labels; worker role, one at a time).
+ * reply.classify asks Claude what a reply to a campaign email wants (docs/sending.md, Labels; worker role, one at a time).
  */
 @Injectable()
 export class PollJobs implements OnApplicationBootstrap {

@@ -3,13 +3,13 @@ export const QUEUE_PREFIX = 'leadoko';
 
 // Every queue in one place, named as in the blueprint, so producers and consumers can never drift apart.
 export const QUEUES = {
-  // One check for new mail in one mailbox, processed only by the sender role (docs/reading.md).
+  // One check for new mail in one mailbox, processed only by the sender role (docs/sending.md).
   MAILBOX_POLL: 'mailbox.poll',
   // The scheduler's tick that queues a mailbox.poll for every mailbox.
   MAILBOX_POLL_PLAN: 'mailbox.poll-plan',
   // A stored inbound message, for the modules that act on it (reply handling).
   INBOUND_RECEIVED: 'inbound.received',
-  // A bounce the word lists could not place, asked of Claude off the read path (docs/reading.md, Bounce cause).
+  // A bounce the word lists could not place, asked of Claude off the read path (docs/sending.md, Bounce cause).
   BOUNCE_CLASSIFY: 'bounce.classify',
   REPLY_CLASSIFY: 'reply.classify',
   // The scheduler's tick that queues leads.fill and leads.morning for the briefs that need them (outreach.md §5, §6).
@@ -22,7 +22,7 @@ export const QUEUES = {
   CAMPAIGN_PLAN: 'campaign.plan',
   CAMPAIGN_SEND: 'campaign.send',
   HEALTH_NIGHTLY: 'health.nightly',
-  // The Monday email to every workspace's owners and admins with last week's numbers (docs/portal.md).
+  // The Monday email to every workspace's owners and admins with last week's numbers (docs/sending.md).
   SUMMARY_WEEKLY: 'summary.weekly',
   MAILBOX_IMPORT: 'mailbox.import',
   GRANTS_CHECK: 'grants.check',
@@ -33,8 +33,6 @@ export const QUEUES = {
   SEND_RECLAIM: 'send.reclaim',
   // One email to one of our own users (an alert, the weekly report), sent with retries (libs/application-generic/src/notify/email-outbox.ts).
   SYSTEM_EMAIL: 'system.email',
-  // One Stripe webhook event, acted on once by the worker (libs/application-generic/src/billing/billing-events.service.ts).
-  BILLING_EVENT: 'billing.event',
   // Deletes rows whose time is up (libs/application-generic/src/cleanup).
   DB_CLEANUP: 'db.cleanup',
 } as const;

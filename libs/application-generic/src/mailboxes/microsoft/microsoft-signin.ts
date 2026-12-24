@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError } from '../../errors/error-codes.js';
 
-// "Sign in with Microsoft" for one inbox (docs/connect.md). Plain HTTPS calls to Microsoft's sign-in service and
+// "Sign in with Microsoft" for one inbox (docs/sending.md). Plain HTTPS calls to Microsoft's sign-in service and
 // Graph; no library, so every request we make is visible here.
 
 export const AUTHORITY = 'https://login.microsoftonline.com';

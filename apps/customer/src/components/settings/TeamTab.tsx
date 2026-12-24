@@ -72,7 +72,7 @@ export default function TeamTab() {
           onConfirm={() => promote.mutate(promoting)}
           onCancel={() => setPromoting(null)}
         >
-          They can do everything you can, including billing and removing other owners.
+          They can do everything you can, including API keys and removing other owners.
         </ConfirmPanel>
       ) : null}
       <PagedList list={list} empty={{ title: 'Just you so far', text: 'Invite someone below.', art: 'team' }}>

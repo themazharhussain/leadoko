@@ -17,7 +17,7 @@ import {
 import type { ImapHeaderFetch, ImapSession, OpenImapSession } from './imap-session.js';
 import type { FetchedMessage, MailReader, ReadContext, ReadPage } from './reader.js';
 
-// Google app password and every other IMAP server (docs/reading.md, IMAP): INBOX and the junk folder, each with its
+// Google app password and every other IMAP server (docs/sending.md, IMAP): INBOX and the junk folder, each with its
 // own UIDVALIDITY + UIDNEXT marker. Gmail's tabs are not visible over IMAP, so everything in INBOX is "inbox".
 
 export type ImapReaderDeps = { openSession: OpenImapSession; lookup?: Lookup };

@@ -4,7 +4,7 @@ import { pickVersion, type VersionResult, wordingsOf } from '../campaigns/email-
 
 type VersionLead = Pick<Lead, 'id' | 'workspaceId' | 'campaignId' | 'version'>;
 
-/** Gives each new person their email version (docs/campaigns.md, Versions), counted from the campaign's own people. */
+/** Gives each new person their email version (docs/sending.md, Versions), counted from the campaign's own people. */
 @Injectable()
 export class CampaignVersionsService {
   constructor(@Inject(DB) private readonly db: Db) {}

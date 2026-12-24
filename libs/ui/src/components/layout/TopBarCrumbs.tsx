@@ -13,8 +13,14 @@ export default function TopBarCrumbs() {
   );
 }
 
+// Short words a path writes in lower case that people read in capitals.
+const ACRONYMS = new Set(['api', 'dns', 'imap', 'smtp']);
+
 const shorten = (segment: string) => {
-  const text = decodeURIComponent(segment).replaceAll('-', ' ');
+  const text = decodeURIComponent(segment)
+    .split('-')
+    .map((word) => (ACRONYMS.has(word) ? word.toUpperCase() : word))
+    .join(' ');
   const short = text.length > 18 ? `${text.slice(0, 8)}…` : text;
   return short.charAt(0).toUpperCase() + short.slice(1);
 };

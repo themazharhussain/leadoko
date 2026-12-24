@@ -1,9 +1,9 @@
 import type { DnsState } from './dns-auth.js';
 
-// A sending domain as a traffic light (docs/portal.md, Domain health). Green: SPF and DMARC pass and no receiving
+// A sending domain as a traffic light (docs/sending.md, Domain health). Green: SPF and DMARC pass and no receiving
 // server has recently refused the domain's reputation. Amber: something to look at that is not stopping mail: DKIM
 // not confirmed, a check that has not run or could not read DNS, or a bounce that named a blocklist or the sender's
-// reputation (we do not check blocklists ourselves, docs/connect.md). Red: SPF or DMARC failing, which is what the
+// reputation (we do not check blocklists ourselves, docs/sending.md). Red: SPF or DMARC failing, which is what the
 // DNS gate stops sending for. Pure, so every combination is a row in the test.
 
 export const DOMAIN_HEALTHS = ['green', 'amber', 'red'] as const;

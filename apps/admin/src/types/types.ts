@@ -9,7 +9,6 @@ export type Overview = {
   domains: { total: number; failing: number };
   signupsLast7Days: number;
   // Not sent by GET /admin/overview yet; shown only when present.
-  trials?: number;
   sentToday?: number;
   campaignsFlying?: number;
   interestedThisMonth?: number;
@@ -28,37 +27,12 @@ export type WorkspaceRow = {
   // The customer's website (their first domain), under the name; null until they add one.
   domain: string | null;
   state: WorkspaceState;
-  plan: string;
-  emailsThisMonth: number;
-  emailLimit: number;
   // Replies to campaign emails nobody has dealt with yet.
   interested: number;
 };
 
-/** The plan as staff see it, or paused by staff. */
-export type WorkspaceState = 'trial' | 'trial_ended' | 'active' | 'payment_due' | 'stopped' | 'paused';
-
-export type AdminBilling = {
-  amountMinor: number;
-  currency: string;
-  renewsAt: string | null;
-  // Set when the customer cancelled: the plan runs until then.
-  endsAt: string | null;
-  owing: boolean;
-  card: { brand: string; last4: string; expMonth: number; expYear: number } | null;
-  nextPlan: { emailsPerMonth: number; amountMinor: number; startsAt: string } | null;
-};
-
-export type AdminInvoice = {
-  id: string;
-  number: string;
-  date: string;
-  totalMinor: number;
-  taxMinor: number;
-  currency: string;
-  status: string;
-  pdfUrl: string | null;
-};
+/** Running, or paused by staff. */
+export type WorkspaceState = 'active' | 'paused';
 
 export type WorkspaceDetail = {
   id: string;
@@ -68,10 +42,8 @@ export type WorkspaceDetail = {
   state: WorkspaceState;
   pause: { at: string; by: string; reason: string } | null;
   owner: { name: string; email: string; lastSignInAt: string | null } | null;
-  plan: { emailsPerMonth: number; onTrial: boolean } | null;
-  usage: { used: number; allowance: number };
-  // What a paying customer pays, from our billing record; null on a trial.
-  billing: AdminBilling | null;
+  // Which provider keys the workspace has set, for support. Never the keys.
+  providerKeys: { provider: 'hunter' | 'anthropic' | 'millionverifier'; isSet: boolean }[];
   members: {
     userId: string;
     email: string;
@@ -246,22 +218,14 @@ export type Jobs = { queues: QueueStats[]; failures: FailureGroup[] };
 /** An emergency switch as the engine booted with it. Changed in the server settings, never from here. */
 export type Control = { key: string; title: string; what: string; on: boolean };
 
-export type CreditsProvider = 'hunter' | 'millionverifier' | 'claude';
+export type UsageProvider = 'hunter' | 'millionverifier' | 'claude';
 
-/** One paid provider: its balance read live, and this month's use from our own records. */
-export type ProviderCredits = {
-  provider: CreditsProvider;
-  paidCalls: number;
-  cachedCalls: number;
+/** What one workspace's own provider keys spent this month, from our records. */
+export type WorkspaceUsage = {
+  workspaceId: string;
+  name: string;
+  providers: { provider: UsageProvider; paidCalls: number; cachedCalls: number; costMicroUsd: number }[];
   costMicroUsd: number;
-  balance: {
-    left: number;
-    total: number | null;
-    used: number | null;
-    resetsAt: string | null;
-    plan: string | null;
-  } | null;
-  balanceMissing: 'not_set_up' | 'unavailable' | 'not_offered' | null;
 };
 
-export type Credits = { monthStart: string; providers: ProviderCredits[] };
+export type Usage = { monthStart: string; workspaces: WorkspaceUsage[] };

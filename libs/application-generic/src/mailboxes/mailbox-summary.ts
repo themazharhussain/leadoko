@@ -28,7 +28,7 @@ export type MailboxSummary = {
   auth: string;
   status: MailboxStatus;
   grantId?: string;
-  // How sending from it is going (docs/outreach.md, Health): the band, and why it is not healthy (null when it is).
+  // How sending from it is going (docs/leads.md, Health): the band, and why it is not healthy (null when it is).
   health: HealthBand;
   healthReason: HealthReason | null;
 } & Partial<MailboxUsage>;

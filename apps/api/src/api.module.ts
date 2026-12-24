@@ -1,7 +1,6 @@
 import { AdminModule } from '@leadoko/application-generic/admin/admin.module';
 import { AuthModule } from '@leadoko/application-generic/auth/auth.module';
 import { SessionGuard } from '@leadoko/application-generic/auth/session.guard';
-import { BillingModule } from '@leadoko/application-generic/billing/billing.module';
 import { BriefsModule } from '@leadoko/application-generic/briefs/briefs.module';
 import { CampaignsModule } from '@leadoko/application-generic/campaigns/campaigns.module';
 import { ConfigModule } from '@leadoko/application-generic/config/config.module';
@@ -13,6 +12,10 @@ import { createLoggerModule } from '@leadoko/application-generic/logger/logger.m
 import { MailboxesModule } from '@leadoko/application-generic/mailboxes/mailboxes.module';
 import { EmailOutboxModule } from '@leadoko/application-generic/notify/email-outbox.module';
 import { NotifyModule } from '@leadoko/application-generic/notify/notify.module';
+import {
+  ProviderKeysCoreModule,
+  ProviderKeysModule,
+} from '@leadoko/application-generic/provider-keys/provider-keys.module';
 import { QueuesModule } from '@leadoko/application-generic/queues/queues.module';
 import { ValkeyModule } from '@leadoko/application-generic/queues/valkey.module';
 import { RepliesModule } from '@leadoko/application-generic/replies/replies.module';
@@ -33,8 +36,9 @@ import { HealthController } from './health.controller.js';
     ValkeyModule,
     QueuesModule,
     EmailOutboxModule,
-    BillingModule,
     UsageModule,
+    ProviderKeysCoreModule,
+    ProviderKeysModule,
     NotifyModule,
     AuthModule,
     MembersModule,

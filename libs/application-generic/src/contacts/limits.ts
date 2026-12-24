@@ -1,4 +1,4 @@
-// Contact numbers (docs/contacts.md). Never inline these elsewhere.
+// Contact numbers (docs/sending.md). Never inline these elsewhere.
 
 const MINUTE_SECONDS = 60;
 

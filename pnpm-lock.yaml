@@ -295,9 +295,6 @@ importers:
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
-      stripe:
-        specifier: 23.1.0
-        version: 23.1.0(@types/node@24.19.2)
     devDependencies:
       '@leadoko/testing':
         specifier: workspace:*
@@ -335,9 +332,6 @@ importers:
       '@leadoko/ui':
         specifier: workspace:*
         version: link:../../libs/ui
-      '@stripe/stripe-js':
-        specifier: 10.2.1
-        version: 10.2.1
       '@tanstack/react-query':
         specifier: ^5.104.4
         version: 5.108.9(@types/react@19.3.4)(react@19.3.0)
@@ -536,9 +530,6 @@ importers:
       sanitize-html:
         specifier: 2.19.0
         version: 2.19.0
-      stripe:
-        specifier: 23.1.0
-        version: 23.1.0(@types/node@24.19.2)
       undici:
         specifier: 8.14.1
         version: 8.14.1
@@ -1984,10 +1975,6 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
-
-  '@stripe/stripe-js@10.2.1':
-    resolution: {integrity: sha512-diHeR1/FeWZZzuFXEvkjRMzydgKEpxUTrKEUxSV8NcpeZY3Kl8C4Gerw/JSMK+3oXsBRJtgkG7ckviQJ651moA==}
-    engines: {node: '>=12.16'}
 
   '@swc/cli@0.8.1':
     resolution: {integrity: sha512-L+ACCGHCiS0VqHVep/INLVnvRvJ2XooQFLZq4L8snhxw1jsqz+XRcY313UsyPVturPPE1shW3jic7rt3qEQTSQ==}
@@ -4602,15 +4589,6 @@ packages:
     resolution: {integrity: sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ==}
     engines: {node: '>=22'}
 
-  stripe@23.1.0:
-    resolution: {integrity: sha512-fVUfMSfTPoukfoV//MUKAx2+YxyKmYaYtnAL9VkfnHfaPNQylFdWZMD+zgUFerI8rjbaiER8Vzj2XEUQ2AhAsQ==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@types/node': '>=20'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   strtok3@10.10.1:
     resolution: {integrity: sha512-uuXU2KlNtsS0DzVX2XrWkinJexA8aKUORvf4h1sbejC8YB572RgXo5iwo3hK/io/dEp77eR2101wHZF3Tm2z9A==}
     engines: {node: '>=18'}
@@ -5971,8 +5949,6 @@ snapshots:
   '@sindresorhus/is@7.2.0': {}
 
   '@standard-schema/spec@1.1.0': {}
-
-  '@stripe/stripe-js@10.2.1': {}
 
   '@swc/cli@0.8.1(@swc/core@1.16.20(@swc/helpers@0.5.24))(chokidar@5.0.0)(supports-color@10.2.2)':
     dependencies:
@@ -8709,10 +8685,6 @@ snapshots:
   strip-final-newline@3.0.0: {}
 
   strip-json-comments@5.1.0: {}
-
-  stripe@23.1.0(@types/node@24.19.2):
-    optionalDependencies:
-      '@types/node': 24.19.2
 
   strtok3@10.10.1:
     dependencies:

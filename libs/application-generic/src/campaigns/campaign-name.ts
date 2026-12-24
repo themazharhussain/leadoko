@@ -1,5 +1,5 @@
 // Campaign names are unique within a workspace, ignoring case and extra spaces, among campaigns not deleted
-// (docs/campaigns.md, Names). The database holds it with a unique index on `nameKey`; this is the rule it uses.
+// (docs/sending.md, Names). The database holds it with a unique index on `nameKey`; this is the rule it uses.
 
 /** How a name is compared: "Dorset  Salons" and "dorset salons" are the same campaign name. */
 export function nameKeyOf(name: string): string {

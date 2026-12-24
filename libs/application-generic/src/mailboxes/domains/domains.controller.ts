@@ -36,7 +36,7 @@ export const domainSummary = z.object({
   }),
 });
 
-/** Sending domains of connected inboxes, with their SPF, DKIM and DMARC records (docs/connect.md). */
+/** Sending domains of connected inboxes, with their SPF, DKIM and DMARC records (docs/sending.md). */
 @ApiTags('Domains')
 @ApiCookieAuth()
 @ApiSecurity('workspace')

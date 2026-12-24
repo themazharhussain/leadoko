@@ -1,10 +1,14 @@
 import { createHash } from 'node:crypto';
 import { DB, type Db } from '@leadoko/dal/db';
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import { isOverLimit } from '../auth/link-rate-limit.js';
+import type { AppConfig } from '../config/config.js';
+import { APP_CONFIG } from '../config/config.module.js';
 import { AppError } from '../errors/error-codes.js';
-import type { LeadAi } from '../providers/ai/lead-ai.js';
+import { ProviderKeyStore } from '../provider-keys/provider-key-store.js';
+import { isKeyRefusal } from '../providers/ai/key-refusal.js';
+import { LEAD_AI, type LeadAi, type LeadAiFactory } from '../providers/ai/lead-ai.js';
 import { HunterClient } from '../providers/hunter/hunter.client.js';
 import type { DiscoverFilters } from '../providers/hunter/hunter-api.js';
 import { aiOffBecause, PaidCallGate } from '../providers/paid-call-gate.js';
@@ -24,11 +28,9 @@ import {
 import type { CampaignDraftAsk, CampaignDraftReply } from './campaign-dto.js';
 import { aimsAtOwners, SMALL_BUSINESS_HEADCOUNTS, tidySearch, widerSearches } from './draft-search.js';
 
-// "Tell us about your campaign" (docs/campaigns.md, Draft): one Claude question per press through the paid-call
+// "Tell us about your campaign" (docs/sending.md, Draft): one Claude question per press through the paid-call
 // gate, validated with zod and written to the ledger, then a free Discover count for an honest "about N
 // businesses". Nothing is saved here: the customer reads the draft, changes it, and saves it as a campaign.
-
-export const DRAFT_AI = Symbol('DRAFT_AI');
 
 // Drafting costs money; nobody describes more campaigns than this in an hour by hand.
 const DRAFTS_PER_HOUR = 30;
@@ -49,12 +51,15 @@ export class CampaignDraftService {
     private readonly gate: PaidCallGate,
     private readonly usage: UsageService,
     private readonly hunter: HunterClient,
-    @Optional() @Inject(DRAFT_AI) private readonly ai: LeadAi | null = null
+    private readonly keys: ProviderKeyStore,
+    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'AI_MODEL_SMART'>,
+    @Inject(LEAD_AI) private readonly makeAi: LeadAiFactory
   ) {}
 
   async draft(workspace: ActiveWorkspace, ask: CampaignDraftAsk): Promise<CampaignDraftReply> {
-    // Off is said before the limit is counted, so a switched-off button never uses up anyone's allowance.
-    if (!this.ai || this.gate.paidCallsOff) throw new AppError('DRAFT_UNAVAILABLE', undefined, aiOffBecause(this.ai));
+    // Off and a missing key are said before the limit is counted, so a refused button never uses up the limit.
+    if (this.gate.paidCallsOff) throw new AppError('DRAFT_UNAVAILABLE', undefined, aiOffBecause());
+    const ai = this.makeAi(await this.keys.require(workspace.id, 'anthropic'), this.config.AI_MODEL_SMART);
     const { name: businessName, sells } = await this.sender(workspace.id);
     const prompt = buildDraftPrompt({ ...ask, businessName, sells });
     const sameKey = sameAnswerKey(workspace.id, prompt);
@@ -63,11 +68,11 @@ export class CampaignDraftService {
     if (await isOverLimit(this.valkey, `campaigns:draft:${workspace.id}`, DRAFTS_PER_HOUR, HOUR_SECONDS)) {
       throw new AppError('RATE_LIMITED');
     }
-    await this.gate.open('claude');
+    await this.gate.open('claude', workspace.id);
     // An answer our checks refuse (a field too long, a missing one) is asked for once more before it is an error.
     let result: ReturnType<typeof readDraftAnswer> = null;
     for (let attempt = 1; attempt <= DRAFT_ATTEMPTS && !result; attempt += 1) {
-      result = await this.askOnce(workspace.id, prompt);
+      result = await this.askOnce(workspace.id, ai, prompt);
     }
     if (!result) throw new AppError('DRAFT_FAILED');
     let reply: CampaignDraftReply =
@@ -83,13 +88,14 @@ export class CampaignDraftService {
   /** One question to Claude, written to the ledger; the checked answer, or null when it is unusable. */
   private async askOnce(
     workspaceId: string,
+    ai: LeadAi,
     prompt: ReturnType<typeof buildDraftPrompt>
   ): Promise<ReturnType<typeof readDraftAnswer>> {
-    if (!this.ai) return null;
     let answer: Awaited<ReturnType<LeadAi['ask']>>;
     try {
-      answer = await this.ai.ask(prompt, campaignDraftAnswerSchema, { temperature: 0 });
+      answer = await ai.ask(prompt, campaignDraftAnswerSchema, { temperature: 0 });
     } catch (error) {
+      if (isKeyRefusal(error)) throw new AppError('PROVIDER_KEY_INVALID');
       this.logger.warn({ reason: error instanceof Error ? error.name : 'unknown' }, 'Claude did not answer');
       throw new AppError('DRAFT_FAILED');
     }

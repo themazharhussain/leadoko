@@ -1,6 +1,6 @@
 import { type CompanyRoom, companyHasRoom } from '../leads/lead-rules.js';
 
-// What one ready mailbox sends today (docs/campaigns.md): every follow-up due, then new first emails while the day's
+// What one ready mailbox sends today (docs/sending.md): every follow-up due, then new first emails while the day's
 // limits allow. Pure: the planner service gathers the candidates and reserves what this picks.
 
 export type FollowUpCandidate = { leadId: string; step: number };

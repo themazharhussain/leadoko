@@ -27,7 +27,7 @@ type MailboxDoc = Mailbox;
 type Outcome = 'works' | 'refused' | 'revoked' | 'unclear';
 
 /**
- * Finds inboxes whose own login stopped working and marks them "reconnect" (docs/connect.md, Reconnect needed).
+ * Finds inboxes whose own login stopped working and marks them "reconnect" (docs/sending.md, Reconnect needed).
  * Inboxes connected through a company grant have no login of their own; the hourly grant check covers them.
  */
 @Injectable()

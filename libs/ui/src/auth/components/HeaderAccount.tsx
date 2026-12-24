@@ -8,7 +8,7 @@ import { cn } from '../../utils/cn';
 import { useSessionHint } from '../hooks/useSessionHint';
 import { useSignedInHome } from '../hooks/useSignedInHome';
 
-/** The right end of the site header: "Dashboard" for someone signed in, "Log in" and "Start free trial" for everyone else. */
+/** The right end of the site header: "Dashboard" for someone signed in, "Log in" and "Get started free" for everyone else. */
 export default function HeaderAccount() {
   const home = useSignedInHome();
   const hint = useSessionHint();
@@ -32,7 +32,7 @@ export default function HeaderAccount() {
         Log in
       </Link>
       <ButtonLink href={ROUTES.signUp} variant="primary" size="sm">
-        Start free trial
+        Get started free
       </ButtonLink>
     </span>
   );

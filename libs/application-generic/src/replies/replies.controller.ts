@@ -10,7 +10,7 @@ import { RepliesService } from './replies.service.js';
 import { ReplyAnswerService } from './reply-answer.service.js';
 import { answerBodySchema, replyListQuery, replySummarySchema, replyViewSchema } from './reply-dto.js';
 
-// docs/replies.md. Every member reads replies; owners and admins answer them or mark them handled. Every id is loaded
+// docs/sending.md. Every member reads replies; owners and admins answer them or mark them handled. Every id is loaded
 // with the caller's workspace.
 
 @ApiTags('Replies')

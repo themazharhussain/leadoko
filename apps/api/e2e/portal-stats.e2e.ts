@@ -12,7 +12,7 @@ import { type Client, signIn, testDb } from './client.js';
 import { deliverQueuedEmails } from './system-emails.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/portal.md: the numbers, alerts, domain health, daily limits and the CSV. Every reply is scoped to the
+// docs/sending.md: the numbers, alerts, domain health, daily limits and the CSV. Every reply is scoped to the
 // workspace's own inboxes: Ben's data never appears.
 
 let api: TestApi;
@@ -363,7 +363,7 @@ describe('Weekly summary', () => {
     await deliverQueuedEmails(api.app, api.mailer);
     const email = api.mailer.sentTo('anna.stats@example.com').at(-1);
     expect(email?.subject).toMatch(/^Your week on Leadoko: \d+ people replied$/);
-    expect(email?.text).toContain('emails used this month');
+    expect(email?.text).toContain('people replied this week');
     expect(api.mailer.sentTo('anna.stats@example.com')).toHaveLength(sentBefore + 1);
 
     // Run again the same week: nobody is emailed twice.

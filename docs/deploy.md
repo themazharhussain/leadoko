@@ -1,67 +1,78 @@
-# Deploying the backend
+# Deploying
 
-The same steps for the dev server and production. Only the settings file differs.
+The same steps work for a dev server and for production. Only the settings file differs. For a laptop, see the README.
 
-## Settings
+## Ports
 
-`APP_ENV` picks the settings file (`libs/application-generic/src/config/load-env.ts`). Nothing set means `.env.local`.
-The api reads it from `apps/api/` and the worker from `apps/worker/`; both take the same settings
-(`apps/api/.env.example`).
+| Port | App                | Notes                                        |
+| ---- | ------------------ | -------------------------------------------- |
+| 3000 | Website            | Next.js                                      |
+| 3001 | Customer dashboard | Next.js                                      |
+| 3002 | Admin dashboard    | Next.js                                      |
+| 3003 | API                | Put your reverse proxy in front of it        |
+| 3004 | Engine health      | `GET /health`, this machine only, not public |
 
-| `APP_ENV`    | File               | Where                                                  |
-| ------------ | ------------------ | ------------------------------------------------------ |
-| not set      | `.env.local`       | your laptop                                            |
-| `dev`        | `.env.development` | the dev server, or a laptop: `APP_ENV=dev pnpm ...`    |
-| `production` | `.env.production`  | production, or a laptop: `APP_ENV=production pnpm ...` |
+Give each web app its own address. Set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CUSTOMER_URL`, `NEXT_PUBLIC_ADMIN_URL` and
+`NEXT_PUBLIC_API_BASE_URL` in all three, so links between them work. On the API set `WEB_URL`, `CUSTOMER_URL`,
+`ADMIN_URL` and `API_URL`, and list the three web addresses in `CORS_ORIGINS`.
 
-On a laptop, start the api and worker with the file you want (each app has the same three commands):
+## Settings files
 
-```
-pnpm --filter @leadoko/api start:local         # .env.local, rebuilds on every change
-pnpm --filter @leadoko/api start:dev           # .env.development (the dev database)
-pnpm --filter @leadoko/api start:production    # .env.production: real customers' data, for debugging only
-```
+`APP_ENV` picks the settings file (`libs/application-generic/src/config/load-env.ts`). The API reads it from
+`apps/api/`, the engine from `apps/worker/`. Both take the same settings (see `apps/api/.env.example`).
 
-`pnpm dev:api` and `pnpm dev:worker` from the repo root do the same as `start:local`, and build the shared library
-first.
+| `APP_ENV`    | File               | Where          |
+| ------------ | ------------------ | -------------- |
+| not set      | `.env.local`       | your laptop    |
+| `dev`        | `.env.development` | the dev server |
+| `production` | `.env.production`  | production     |
 
-All three can sit on one laptop. On a server, set `APP_ENV` once in the server's shell profile
-(`export APP_ENV=production`) so `pnpm` commands read the right file, and PM2 sets it from
-`ecosystem.config.cjs --env production`. Settings PM2 or the shell already give the process win over the file. The app
-checks every setting at startup and stops with a list of anything missing.
+Set `APP_ENV` once in the server's shell profile (`export APP_ENV=production`). Settings that PM2 or the shell already
+give a process win over the file. The app checks every setting at startup and stops with a list of anything missing.
 
-### Laptop-only settings
-
-`MAIL_ALLOW_PRIVATE_HOSTS` and `MAIL_TLS_INSECURE` exist only for local mail tests. Leave
-both out of `.env.development` and `.env.production`, or set them to `false`. Production ignores them anyway
-(`libs/application-generic/src/mailboxes/imap/mail-host-rules.ts`): mailboxes there never reach a server on our own network and always have
-their certificate checked.
+Three secrets are required and must be the same in the API and engine files: `BETTER_AUTH_SECRET`,
+`LINK_SIGNING_SECRET` and `MAILBOX_ENCRYPTION_KEY` (each from `openssl rand -base64 32`). Back up
+`MAILBOX_ENCRYPTION_KEY`: losing it makes every stored mailbox login and provider key unreadable. In production
+`SWAGGER_ENABLED` must be `false`, and `MAIL_ALLOW_PRIVATE_HOSTS` and `MAIL_TLS_INSECURE` are ignored.
 
 ## First deploy
 
-```
+```bash
 pnpm install --frozen-lockfile
 pnpm build:api && pnpm build:worker
 pnpm --filter @leadoko/dal db:migrate:status
-pnpm --filter @leadoko/dal db:migrate:deploy       # creates every table on a new database
-pm2 start ecosystem.config.cjs --env production   # or --env dev on the dev server
+pnpm --filter @leadoko/dal db:migrate:deploy      # creates every table on a new database
+pm2 start ecosystem.config.cjs --env production   # or --env dev
 pm2 save
 ```
 
 ## Every later deploy
 
-```
+```bash
 pnpm install --frozen-lockfile
 pnpm build:api && pnpm build:worker
 pnpm --filter @leadoko/dal db:migrate:status
-pnpm --filter @leadoko/dal db:migrate:deploy       # before restarting, so new code finds the tables it expects
-pm2 reload ecosystem.config.cjs --env production  # or --env dev
+pnpm --filter @leadoko/dal db:migrate:deploy      # before restarting, so new code finds its tables
+pm2 reload ecosystem.config.cjs --env production
 ```
 
-New indexes on large tables are built before the deploy that needs them (`CREATE INDEX CONCURRENTLY` in its own migration) (apps/api/CLAUDE.md, Deploy and rollback).
+Add before you remove: a column or field is added and deployed first, and removed in a later release. New indexes on
+large tables are built in their own migration with `CREATE INDEX CONCURRENTLY`.
 
-## Making the first super admin
+## Behind the proxy
 
+The proxy terminates TLS and passes a single `X-Forwarded-For` value, which the API uses to find the caller's IP for
+rate limits. Run the web apps with `next start -p <port>` after `pnpm build`.
+
+## First staff account
+
+```bash
+pnpm --filter @leadoko/api script make-super-admin person@example.com   # shows the change, asks you to type "yes"
 ```
-pnpm --filter @leadoko/api script make-super-admin person@example.com
-```
+
+Then sign in with the emailed link; the link lands on the admin dashboard.
+
+## Sending emails of our own (sign-in links, alerts)
+
+`SYSTEM_EMAIL_PROVIDER` is `log` (written to the log, local only), `resend` or `sendgrid` (needs the matching key).
+Use a real provider on any server.

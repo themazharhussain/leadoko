@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/signature.md: reading, writing, bulk saving and importing a mailbox signature. Gmail is a fake here; the real
+// docs/sending.md: reading, writing, bulk saving and importing a mailbox signature. Gmail is a fake here; the real
 // import is checked by hand with a whole-company mailbox.
 
 // Whatever Gmail "has" for each address in this file; missing means Gmail has no signature.

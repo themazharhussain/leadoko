@@ -5,7 +5,7 @@ import { gmailPlacement } from '../placement.js';
 import { failWith, getIfReadable, getJson, getOk, objectsIn } from './http-read.js';
 import type { FetchedMessage, MailReader, ReadContext, ReadPage } from './reader.js';
 
-// Google whole company (docs/reading.md, Gmail API): history.list from the stored historyId finds what was added,
+// Google whole company (docs/sending.md, Gmail API): history.list from the stored historyId finds what was added,
 // then messages.get with format=metadata reads only the headers we ask for.
 
 const GMAIL = 'https://gmail.googleapis.com/gmail/v1/users/me';

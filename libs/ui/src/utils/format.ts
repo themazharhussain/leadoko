@@ -9,19 +9,6 @@ export function formatNumber(value: number): string {
   return value.toLocaleString(LOCALE);
 }
 
-/** "$99", "$1,299". Whole units only, used for plan prices. */
-export function formatPrice(symbol: string, amount: number): string {
-  return `${symbol}${formatNumber(amount)}`;
-}
-
-/** Price per single unit in minor units: "9.9¢", "12¢". */
-export function formatPerUnit(total: number, units: number, minorUnit: string): string {
-  const minor = (total / units) * 100;
-  const shown = minor < 10 ? minor.toFixed(1) : String(Math.round(minor));
-
-  return `${shown}${minorUnit}`;
-}
-
 /** Leadoko charges in US dollars. An old account with another code still prints, with the code as its prefix. */
 const CURRENCY_SYMBOL: Record<string, string> = { USD: '$' };
 

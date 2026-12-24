@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Client, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/replies.md: the reply routes against the test database. Replies are seeded the way reading stores them; no
+// docs/sending.md: the reply routes against the test database. Replies are seeded the way reading stores them; no
 // mailbox is contacted, and an answer only ever reaches the send queue.
 
 let api: TestApi;

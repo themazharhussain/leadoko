@@ -3,8 +3,10 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AdminLookups } from '../admin/admin-lookups.js';
 import type { AppConfig } from '../config/config.js';
 import { APP_CONFIG } from '../config/config.module.js';
+import { AppError } from '../errors/error-codes.js';
 import { appLink, emailContextFrom } from '../notify/email-links.js';
 import { EmailOutbox } from '../notify/email-outbox.js';
+import { ProviderKeyStore } from '../provider-keys/provider-key-store.js';
 import { LeadAiService } from '../providers/ai/lead-ai.service.js';
 import type { SearchPlan } from '../providers/ai/lead-prompts.js';
 import { HunterClient } from '../providers/hunter/hunter.client.js';
@@ -35,6 +37,7 @@ export class WaitlistService {
   constructor(
     @Inject(DB) private readonly db: Db,
     private readonly hunter: HunterClient,
+    private readonly keys: ProviderKeyStore,
     private readonly ai: LeadAiService,
     private readonly websites: WebsiteCheckService,
     private readonly lookups: AdminLookups,
@@ -48,6 +51,8 @@ export class WaitlistService {
     if (brief?.status !== 'on') return { added: 0, pagesRead: 0, stopped: 'brief_off' };
     // Paused by staff: no paid lookups (Hunter, MillionVerifier) and nothing found while paused.
     if (await isWorkspacePaused(this.db, workspaceId)) return { added: 0, pagesRead: 0, stopped: 'workspace_paused' };
+    // Without the workspace's own Hunter key there is nothing to read: the job ends now, and the next slot looks again.
+    if (!(await this.keys.has(workspaceId, 'hunter'))) return { added: 0, pagesRead: 0, stopped: 'keys_missing' };
     // Only good fits count: a list full of low scores is never emailed, so it is not full.
     const waiting = await this.db.waitlistEntry.count({
       where: { workspaceId, briefId, status: 'waiting', score: { gte: MIN_FIT_SCORE } },
@@ -74,12 +79,7 @@ export class WaitlistService {
       orderBy: [{ round: 'asc' }, { id: 'asc' }],
     });
     if (open) return open;
-    const widened = await this.ai.planBrief(
-      brief.text,
-      { workspaceId: brief.workspaceId, briefId: brief.id },
-      brief.plan as SearchPlan,
-      WIDEN_NOTE
-    );
+    const widened = await this.widenedPlan(brief);
     if (!widened) return null;
     const labels = await this.db.slice.findMany({
       where: { workspaceId: brief.workspaceId, briefId: brief.id },
@@ -110,6 +110,26 @@ export class WaitlistService {
     this.logger.log({ briefId: brief.id, round, slices: drafts.length }, 'Brief widened with new slices');
     brief.sliceRounds = round;
     return this.nextOpenSlice(brief, now);
+  }
+
+  // Planning needs the workspace's own Anthropic key; without a working one the list is simply not widened.
+  private async widenedPlan(brief: BriefDoc): Promise<SearchPlan | null> {
+    try {
+      return await this.ai.planBrief(
+        brief.text,
+        { workspaceId: brief.workspaceId, briefId: brief.id },
+        brief.plan as SearchPlan,
+        WIDEN_NOTE
+      );
+    } catch (error) {
+      if (
+        error instanceof AppError &&
+        (error.code === 'ANTHROPIC_KEY_MISSING' || error.code === 'PROVIDER_KEY_INVALID')
+      ) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   // One Discover page for a slice, returning the good fits added. The bookmark moves first, so a crash never re-reads it.
@@ -201,7 +221,10 @@ export class WaitlistService {
         where: { workspaceId, kind: 'domain', value: { in: domains } },
         select: { value: true },
       }),
-      this.db.company.findMany({ where: { domain: { in: domains }, noEmails: true }, select: { domain: true } }),
+      this.db.domainSearch.findMany({
+        where: { workspaceId, domain: { in: domains }, noEmails: true },
+        select: { domain: true },
+      }),
     ]);
     return {
       listedDomains: new Set(listed.map((row) => row.domain)),

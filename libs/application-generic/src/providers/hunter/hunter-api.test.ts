@@ -6,7 +6,6 @@ import {
   discoverFiltersSchema,
   domainSearchQuery,
   hunterFailure,
-  parseAccountReply,
   parseDiscoverReply,
   parseDomainSearchReply,
 } from './hunter-api.js';
@@ -132,25 +131,6 @@ describe('parseDomainSearchReply', () => {
   });
 });
 
-describe('parseAccountReply', () => {
-  it('prefers the single credits pool, else the searches quota', () => {
-    const pooled = parseAccountReply({
-      data: {
-        plan_name: 'Growth',
-        reset_date: '2026-11-11',
-        requests: {
-          credits: { used: 550, available: 10000, remaining: 9450 },
-          searches: { used: 1, available: 2, remaining: 1 },
-        },
-      },
-    });
-    expect(pooled).toEqual({ plan: 'Growth', resetDate: '2026-11-11', used: 550, available: 10000, remaining: 9450 });
-    expect(parseAccountReply({ data: { requests: { searches: { used: 30, available: 100 } } } })).toMatchObject({
-      remaining: 70,
-    });
-  });
-});
-
 describe('hunterFailure and cleanDomain', () => {
   it("names the failure without keeping Hunter's words", () => {
     expect(hunterFailure(429, { errors: [{ id: 'usage_limit_reached', code: 429 }] })).toBe('no_credits');
@@ -158,6 +138,7 @@ describe('hunterFailure and cleanDomain', () => {
     expect(hunterFailure(400, { errors: [{ id: 'wrong_params', code: 400, details: 'missing domain' }] })).toBe(
       'bad_request'
     );
+    expect(hunterFailure(401, { errors: [{ id: 'authentication_failed', code: 401 }] })).toBe('key_rejected');
     expect(hunterFailure(502, 'gateway')).toBe('unavailable');
   });
 

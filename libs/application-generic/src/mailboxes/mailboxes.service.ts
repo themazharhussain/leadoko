@@ -332,7 +332,7 @@ export class MailboxesService {
     return new Set(found.map((mailbox) => mailbox.address));
   }
 
-  /** The one place a mailbox is created or updated, so every method gets the same rules (docs/connect.md). */
+  /** The one place a mailbox is created or updated, so every method gets the same rules (docs/sending.md). */
   private async save(input: SaveInput): Promise<MailboxSummary> {
     // Names from Google, Microsoft or a CSV are cleaned, not refused: the person typed nothing we can ask them to fix.
     const displayName = input.displayName ? displayNameOrFallback(input.displayName, 'person', '') : undefined;

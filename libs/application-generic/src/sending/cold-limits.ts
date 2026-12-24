@@ -8,14 +8,14 @@ import {
   COLD_RAMP_STEP,
 } from './limits.js';
 
-// What a mailbox may do for campaigns (docs/campaigns.md, Sending limits): whether it
+// What a mailbox may do for campaigns (docs/sending.md, Sending limits): whether it
 // may send cold email at all, how many a day, and how many new people it may start on. Pure rules for the campaign
 // sender once built; ColdLimitsService reads the mailbox and answers them.
 
 export type ColdSender = {
   status: MailboxStatus;
   band: HealthBand;
-  // SPF or DMARC on the sending domain failing since this moment (docs/connect.md, DNS gate).
+  // SPF or DMARC on the sending domain failing since this moment (docs/sending.md, DNS gate).
   dnsFailingSince?: Date;
 };
 

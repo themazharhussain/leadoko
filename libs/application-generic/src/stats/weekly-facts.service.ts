@@ -1,13 +1,12 @@
 import { DB, type Db, type Prisma } from '@leadoko/dal/db';
 import { isId } from '@leadoko/dal/ids';
 import { Inject, Injectable } from '@nestjs/common';
-import { AllowanceService } from '../allowance/allowance.service.js';
 import { parseOutboundKey } from '../campaigns/outbound-key.js';
 import { CAMPAIGN_REPLY_FILTER } from '../replies/reply-view.js';
 import { displayNameOrFallback } from '../text/display-name.js';
 import type { WeeklyFacts } from './weekly-report-values.js';
 
-// The campaign numbers of one week for the Monday email (docs/portal.md, Weekly summary), all read with the
+// The campaign numbers of one week for the Monday email (docs/sending.md, Weekly summary), all read with the
 // workspace pinned. Counts that the portal's inbox stats already have (replies, bounces, opt-outs) come from there,
 // so the email and the dashboard never disagree.
 
@@ -20,10 +19,7 @@ type ColdTotals = { replies: number; bounces: number; optOuts: number };
 
 @Injectable()
 export class WeeklyFactsService {
-  constructor(
-    @Inject(DB) private readonly db: Db,
-    private readonly allowance: AllowanceService
-  ) {}
+  constructor(@Inject(DB) private readonly db: Db) {}
 
   async factsFor(workspaceId: string, week: WeekRange, cold: ColdTotals, repliesUrl: string): Promise<WeeklyFacts> {
     const inWeek = { gte: week.start, lt: week.end };
@@ -32,7 +28,7 @@ export class WeeklyFactsService {
       ...CAMPAIGN_REPLY_FILTER,
       handledAt: null,
     } satisfies Prisma.InboundMessageWhereInput;
-    const [sent, sentLastWeek, opened, outOfOffice, waiting, waitingPeople, campaigns, balance] = await Promise.all([
+    const [sent, sentLastWeek, opened, outOfOffice, waiting, waitingPeople, campaigns] = await Promise.all([
       this.db.campaignSend.count({ where: { workspaceId, state: 'sent', sentAt: inWeek } }),
       this.db.campaignSend.count({
         where: { workspaceId, state: 'sent', sentAt: { gte: week.previousStart, lt: week.start } },
@@ -49,7 +45,6 @@ export class WeeklyFactsService {
       this.db.inboundMessage.count({ where: waitingFilter }),
       this.waitingPeople(workspaceId, waitingFilter, repliesUrl),
       this.campaignRows(workspaceId, week),
-      this.allowance.balance(workspaceId),
     ]);
     return {
       sent,
@@ -62,7 +57,6 @@ export class WeeklyFactsService {
       outOfOffice,
       waitingPeople,
       campaigns,
-      usage: { used: balance.used, allowance: balance.allowance, resetDate: dateWords(balance.resetsAt) },
     };
   }
 
@@ -140,9 +134,4 @@ export class WeeklyFactsService {
     }
     return counts;
   }
-}
-
-/** "December 1, 2026": when this period's emails start again (or the trial ends); empty when not known. */
-function dateWords(at: Date | null | undefined): string {
-  return at ? at.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
 }

@@ -41,7 +41,7 @@ export default function WorkspaceShell({ children }: { children: ReactNode }) {
         <WorkspaceSwitcher name={workspace.name} detail={me.supportSession ? 'Viewing as admin' : 'Customer workspace'}>
           <FooterLink href={ROUTES.team}>Your team</FooterLink>
           <FooterLink href={ROUTES.business}>Your business</FooterLink>
-          <FooterLink href={ROUTES.invoices}>Invoices</FooterLink>
+          <FooterLink href={ROUTES.apiKeys}>API keys</FooterLink>
         </WorkspaceSwitcher>
       }
       nav={(closeMenu) => <WorkspaceNav onNavigate={closeMenu} />}

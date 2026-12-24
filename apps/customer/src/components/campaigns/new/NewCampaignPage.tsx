@@ -3,6 +3,7 @@
 import BackLink from '@leadoko/ui/components/ui/BackLink';
 import { ROUTES } from '@leadoko/ui/constants/routes';
 import ConnectAccountNotice from '@/components/ConnectAccountNotice';
+import MissingKeysNotice from '@/components/MissingKeysNotice';
 import AboutStep from './AboutStep';
 import PlanStep from './PlanStep';
 import ReadyStep from './ReadyStep';
@@ -16,6 +17,10 @@ export default function NewCampaignPage() {
     <>
       <BackLink href={ROUTES.campaigns}>Your campaigns</BackLink>
       <ConnectAccountNotice />
+      <MissingKeysNotice
+        needs={['anthropic', 'hunter', 'millionverifier']}
+        reason="Writing the campaign needs Anthropic. Finding people needs Hunter, and checking their addresses needs MillionVerifier. Add them in Settings, API keys."
+      />
       {flow.step === 1 || !flow.plan ? (
         <AboutStep
           said={flow.said}

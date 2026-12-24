@@ -10,7 +10,7 @@ export type VersionStats = Map<string, VersionNumbers>;
 export const versionKey = (emailIndex: number, version: number) => `${emailIndex}:${version}`;
 
 /**
- * How each version of a saved email is doing, across every campaign built from it (docs/campaigns.md, Versions).
+ * How each version of a saved email is doing, across every campaign built from it (docs/sending.md, Versions).
  * Sends from before versions existed count as version A. A reply counts for the person's version and the last email
  * they were sent before it.
  */

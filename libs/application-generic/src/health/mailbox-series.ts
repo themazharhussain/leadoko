@@ -1,6 +1,6 @@
 import { addDays } from '../shared/local-time.js';
 
-// A mailbox's last 30 days as the admin chart shows them (docs/admin.md, Inboxes): one point per calendar day, with
+// A mailbox's last 30 days as the admin chart shows them (docs/security.md, Inboxes): one point per calendar day, with
 // a day that has no row shown as zero. Pure, so the shape of the chart is tested without a database.
 
 export const SERIES_DAYS = 30;

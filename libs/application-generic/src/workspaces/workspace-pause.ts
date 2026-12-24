@@ -1,6 +1,6 @@
 import { type Db, Prisma } from '@leadoko/dal/db';
 
-// Pausing a customer (docs/admin.md): staff stop everything a workspace sends. Every planner skips the paused
+// Pausing a customer (docs/security.md): staff stop everything a workspace sends. Every planner skips the paused
 // workspaces, and the sender refuses their emails, so an email queued just before the pause never goes either.
 
 type Workspaces = Pick<Db, 'workspace'>;

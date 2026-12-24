@@ -9,7 +9,7 @@ import { countOnMailboxDay } from '../sending/mailbox-day-count.js';
 import { localDay } from '../shared/local-time.js';
 import { parseOutboundKey } from './outbound-key.js';
 
-// What a reply or bounce to a campaign email does (docs/followup-rules.md): the lead's sequence stops the moment
+// What a reply or bounce to a campaign email does (docs/sending.md): the lead's sequence stops the moment
 // it arrives, and a dead address goes on the do-not-email list. Reached through inbound.received for every stored
 // message; anything not tied to a campaign email is left alone.
 

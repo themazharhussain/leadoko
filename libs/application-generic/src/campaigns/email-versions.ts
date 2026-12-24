@@ -1,6 +1,6 @@
 import { EMAIL_VERSIONS_MAX, VERSION_TRIAL_PEOPLE } from '../sending/limits.js';
 
-// Which wording of an email a person gets (docs/campaigns.md, Versions). Pure, so the rules are tested directly.
+// Which wording of an email a person gets (docs/sending.md, Versions). Pure, so the rules are tested directly.
 // A person is given one version with their first email and keeps it for every reminder, so a thread never mixes
 // wordings and each version's replies are its own.
 

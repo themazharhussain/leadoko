@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 export const WORKSPACE_KEY = 'workspaceId';
 
 // Every model that belongs to a customer. Shared models (workspaces themselves, contact locks,
-// companies, people, the usage ledger, Stripe events and Better Auth's tables) are not here.
+// companies, people, the usage ledger and Better Auth's tables) are not here.
 export const WORKSPACE_SCOPED_MODELS = new Set([
   'Member',
   'WorkspaceInvite',
@@ -29,9 +29,9 @@ export const WORKSPACE_SCOPED_MODELS = new Set([
   'WaitlistEntry',
   'Pick',
   'RunLog',
-  'AllowanceAccount',
-  'AllowanceEntry',
-  'BillingAccount',
+  'ProviderKey',
+  'DomainSearch',
+  'EmailCheck',
 ]);
 
 // Operations that read or change existing rows: each needs a `where` pinning one workspace.

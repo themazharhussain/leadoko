@@ -1,6 +1,6 @@
 import { addDays, localDay } from '../shared/local-time.js';
 
-// The periods the portal counts emails over (docs/portal.md, Overview): the workspace's own today, the week it is
+// The periods the portal counts emails over (docs/sending.md, Overview): the workspace's own today, the week it is
 // in (Monday to today) and the month it is in. Pure, from a day key, so every edge (a Monday, the 1st) is tested.
 
 export type Periods = { today: string; weekStart: string; monthStart: string };

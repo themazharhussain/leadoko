@@ -2,7 +2,6 @@ import { type Campaign, DB, type Db, type Lead, type Mailbox, Prisma } from '@le
 import { InjectQueue } from '@nestjs/bullmq';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import { AllowanceService } from '../allowance/allowance.service.js';
 import { outboundKey, sendIdFor } from '../campaigns/outbound-key.js';
 import { campaignSenders, sendFromOf } from '../campaigns/send-from.js';
 import type { AppConfig } from '../config/config.js';
@@ -22,7 +21,7 @@ import { campaignWindow, planSlots, safeWindow, sendDay } from './cold-schedule.
 import { RESERVATION_EXPIRES_AFTER_MS } from './limits.js';
 import { OutboundEmailsService } from './outbound-emails.service.js';
 
-// The campaign scheduler (docs/campaigns.md): every tick, for each ready mailbox of each active campaign, picks the
+// The campaign scheduler (docs/sending.md): every tick, for each ready mailbox of each active campaign, picks the
 // follow-ups due and then new people within the day's limits, reserves each step and queues it for its moment.
 // It never sends and never calls a provider; the sender role runs campaign.send.
 
@@ -46,7 +45,6 @@ export class CampaignPlannerService {
     private readonly outbound: OutboundEmailsService,
     private readonly emails: CampaignEmailBuilder,
     private readonly versions: CampaignVersionsService,
-    private readonly allowance: AllowanceService,
     @InjectQueue(QUEUES.CAMPAIGN_SEND) private readonly sendQueue: Queue,
     @Inject(APP_CONFIG) private readonly config: AppConfig
   ) {}
@@ -57,7 +55,7 @@ export class CampaignPlannerService {
     const campaigns = await acrossWorkspaces('the campaign planner plans every active campaign', () =>
       this.db.campaign.findMany({ where: { status: 'active', deletedAt: null } })
     );
-    // A paused workspace reserves nothing, so no email is taken from its allowance while it is paused.
+    // A paused workspace reserves nothing while it is paused.
     const paused = await pausedWorkspaceIds(this.db);
     let reserved = 0;
     for (const campaign of campaigns) {
@@ -108,9 +106,6 @@ export class CampaignPlannerService {
     if (!mailbox) return 0;
 
     const day = sendDay(now, timeZone);
-    // Every campaign email counts against the current period (docs/billing.md): once it is used up, or sending is not
-    // allowed (trial over, unpaid, cancelled), nothing more is planned.
-    if ((await this.allowance.balance(workspaceId, now)).remaining === 0) return 0;
     // The campaign's own days and hours, inside the safe window (CLAUDE.md, Sending Safety).
     const window = safeWindow(campaign.sendWindow);
     const today = await this.sends.reservedOn(workspaceId, mailboxId, day);
@@ -188,27 +183,15 @@ export class CampaignPlannerService {
       sendId,
     });
     if (!email) return false;
-    const ref = { sendId, workspaceId: campaign.workspaceId };
-    // Taken before anything is written, so a used-up period leaves no reservation behind.
-    const period = await this.allowance.takeEmail(ref, at.now);
-    if (!period) return false;
-    let row: 'reserved' | 'duplicate';
-    try {
-      await this.outbound.reserve({
-        workspaceId: campaign.workspaceId,
-        mailboxId: mailbox.id,
-        key,
-        purpose: 'campaign',
-        day: at.day,
-        email,
-      });
-      row = await this.sends.reserve({ ...send, charged: true, chargedPeriod: period });
-    } catch (error) {
-      await this.allowance.giveBackEmail(ref, period);
-      throw error;
-    }
-    // A plan that crashed halfway already took this step's email when it wrote the row.
-    if (row === 'duplicate') await this.allowance.giveBackEmail(ref, period);
+    await this.outbound.reserve({
+      workspaceId: campaign.workspaceId,
+      mailboxId: mailbox.id,
+      key,
+      purpose: 'campaign',
+      day: at.day,
+      email,
+    });
+    const row = await this.sends.reserve(send);
     await this.sends.markLeadReserved(send);
     await this.sendQueue.add(
       'send',
@@ -286,7 +269,7 @@ export class CampaignPlannerService {
           { finished: true }
         );
       } else if (record?.state === 'ambiguous') {
-        await this.sends.markFailed(send, 'unconfirmed', now, true);
+        await this.sends.markFailed(send, 'unconfirmed', now);
       } else {
         await this.sends.release(send);
       }

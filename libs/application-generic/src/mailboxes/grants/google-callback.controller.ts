@@ -22,7 +22,7 @@ const RESULT_PATH = '/email-accounts';
 
 type CallbackQuery = { code?: string; state?: string; error?: string };
 
-/** Where Google sends the browser back after the domain's admin signs in (docs/connect.md, Whole company). */
+/** Where Google sends the browser back after the domain's admin signs in (docs/sending.md, Whole company). */
 @ApiExcludeController()
 @Controller('mailboxes/google')
 export class GoogleCallbackController {

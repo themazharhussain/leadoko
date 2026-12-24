@@ -12,7 +12,7 @@ import {
 } from './cold-limits.js';
 import { COLD_MATURE_DAYS, COLD_NEW_FIRST_EMAILS_MAX, FOLLOW_UPS_PER_LEAD } from './limits.js';
 
-// What one mailbox may do for campaigns today (docs/campaigns.md, Sending limits), read from its
+// What one mailbox may do for campaigns today (docs/sending.md, Sending limits), read from its
 // record, its sending domain and its health events, and answered by the pure rules in cold-limits.ts. For the
 // campaign sender once built; nothing calls it yet.
 

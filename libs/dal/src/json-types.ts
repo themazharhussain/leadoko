@@ -95,11 +95,6 @@ declare global {
     // ---- briefs
     type SkipCounts = Record<string, number>;
 
-    // ---- billing
-    type SavedCard = { brand: string; last4: string; expMonth: number; expYear: number };
-    type NextPlan = { priceId: string; lookupKey: string; emailsPerMonth: number; amountMinor: number; startsAt: Date };
-    type BillingRequest = { userId: string; at: Date };
-
     // ---- lead data
     type CompanyWebsite = { state: WebsiteState; title?: string; description?: string; checkedAt: Date };
     type VerifyState = { result: Verification; checkedAt: Date };

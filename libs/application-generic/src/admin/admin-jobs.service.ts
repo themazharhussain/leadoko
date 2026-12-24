@@ -11,7 +11,7 @@ export type AdminJobs = { queues: QueueStats[]; failures: FailureGroup[] };
 // Enough failed jobs per queue to see every root cause, few enough to answer in one go.
 const FAILED_SAMPLE = 200;
 
-/** What the engine is working through, and what broke (docs/admin.md, Jobs). */
+/** What the engine is working through, and what broke (docs/security.md, Jobs). */
 @Injectable()
 export class AdminJobsService {
   constructor(private readonly moduleRef: ModuleRef) {}

@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { getWorkspace } from '@/api/adminApi';
 import { adminKeys } from '@/api/queryKeys';
-import { tagProps, WORKSPACE_PLAN_STATE } from '@/utils/words';
+import { tagProps, WORKSPACE_STATE } from '@/utils/words';
 import { CUSTOMER_TABS, customerTabHref } from './customerTabs';
 import { joinedWords } from './customerWords';
 import SeeDashboardButton from './SeeDashboardButton';
@@ -31,7 +31,7 @@ export default function CustomerPage({ workspaceId, children }: { workspaceId: s
         <>
           <BackLink href={ROUTES.adminWorkspaces}>All customers</BackLink>
           <PageTitle title={detail.name} action={<SeeDashboardButton workspace={detail} />}>
-            <StatusTag {...tagProps(WORKSPACE_PLAN_STATE[detail.state])} /> {detail.domain ? `${detail.domain} · ` : ''}
+            <StatusTag {...tagProps(WORKSPACE_STATE[detail.state])} /> {detail.domain ? `${detail.domain} · ` : ''}
             {joinedWords(detail.createdAt)}
           </PageTitle>
           <Tabs

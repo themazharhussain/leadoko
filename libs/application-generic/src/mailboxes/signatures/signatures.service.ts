@@ -18,7 +18,7 @@ import {
   signatureText,
 } from './signature-html.js';
 
-// Reading, writing and importing a mailbox's signature (docs/signature.md).
+// Reading, writing and importing a mailbox's signature (docs/sending.md).
 
 /** Reads the person's Gmail signature through the whole-company connection. Swapped for a fake in tests. */
 export const GMAIL_SIGNATURE_READER = Symbol('GMAIL_SIGNATURE_READER');

@@ -94,13 +94,7 @@ const configSchema = z
     RESEND_API_KEY: optionalText,
     SENDGRID_API_KEY: optionalText,
 
-    // Billing (docs/billing.md). Billing is on when the secret key is set; it then needs the other two.
-    STRIPE_SECRET_KEY: optionalText,
-    STRIPE_WEBHOOK_SECRET: optionalText,
-    // The publishable key, handed to the app's payment form; it is public by design.
-    STRIPE_PUBLIC_KEY: optionalText,
-
-    // Mailbox connection (docs/connect.md). Each method switches on only when all of its settings are set.
+    // Mailbox connection (docs/sending.md). Each method switches on only when all of its settings are set.
     MICROSOFT_CLIENT_ID: optionalText,
     MICROSOFT_CLIENT_SECRET: optionalText,
     MICROSOFT_TENANT: z.string().default('common'),
@@ -112,24 +106,25 @@ const configSchema = z
     GOOGLE_SIGNIN_CLIENT_SECRET: optionalText,
     GOOGLE_SIGNIN_REDIRECT_URI: optionalText,
 
-    ANTHROPIC_API_KEY: optionalText,
+    // The provider keys (Hunter, Anthropic, MillionVerifier) are each workspace's own, stored sealed per workspace
+    // (libs/application-generic/src/provider-keys); none is a setting here.
     // Two Claude models for every AI feature. Smart: work that needs judgement (planning a brief, scoring companies,
     // picking people). Fast: short, cheap answers (writing help, the campaign draft,
     // naming a bounce's cause).
     AI_MODEL_SMART: z.string().trim().min(1).default('claude-sonnet-5-5'),
     AI_MODEL_FAST: z.string().trim().min(1).default('claude-haiku-5-5'),
-    // A bounce the word lists cannot place is asked of Claude (docs/reading.md, Bounce cause). Off unless set: it
-    // spends money. Also off with PAID_CALLS_DISABLED=true or no ANTHROPIC_API_KEY; the word-list cause then stands.
+    // A bounce the word lists cannot place is asked of Claude (docs/sending.md, Bounce cause). Off unless set: it
+    // spends the workspace's own money. Also off with PAID_CALLS_DISABLED=true or when the workspace has no Anthropic
+    // key; the word-list cause then stands.
     BOUNCE_AI: flag.default(false),
-    // Each reply to a campaign email is labelled by Claude (docs/replies.md, Labels). Off unless set: it spends money.
-    // Also off with PAID_CALLS_DISABLED=true or no ANTHROPIC_API_KEY; opt-outs are still labelled by the word list.
+    // Each reply to a campaign email is labelled by Claude (docs/sending.md, Labels). Off unless set: it spends the
+    // workspace's own money. Also off with PAID_CALLS_DISABLED=true or when the workspace has no Anthropic key;
+    // opt-outs are still labelled by the word list.
     REPLY_AI: flag.default(false),
 
-    // Lead finding (docs/outreach.md). Each provider is off without its key; PAID_CALLS_DISABLED=true stops all three.
-    HUNTER_API_KEY: optionalText,
+    // Lead finding (docs/leads.md). PAID_CALLS_DISABLED=true stops every call made with a workspace's keys.
     // Hunter's free Discover only: Domain Search (1 credit per company) is refused, cached people still count.
     HUNTER_CREDITS_DISABLED: flag.default(false),
-    MILLIONVERIFIER_API_KEY: optionalText,
 
     // Local development only: reach mail servers on this machine, accept their self-made certificate. Ignored in production (libs/application-generic/src/mailboxes/imap/mail-host-rules.ts).
     MAIL_ALLOW_PRIVATE_HOSTS: flag.default(false),
@@ -138,7 +133,7 @@ const configSchema = z
     // Our own test inboxes, the only recipients the dev test-send tool will email (docs/sending.md, Test send).
     TEST_RECIPIENTS: commaList.default([]),
 
-    // The Monday summary email to each workspace's owners and admins (docs/portal.md). On unless set to false.
+    // The Monday summary email to each workspace's owners and admins (docs/sending.md). On unless set to false.
     WEEKLY_SUMMARY_EMAIL: flag.default(true),
   })
   .superRefine((config, context) => {
@@ -168,7 +163,6 @@ const configSchema = z
     // Half a method is a typo waiting to surface on a customer's first connect, so refuse it at boot.
     requireAllOrNone(context, config, ['MICROSOFT_CLIENT_ID', 'MICROSOFT_CLIENT_SECRET', 'MICROSOFT_REDIRECT_URI']);
     requireAllOrNone(context, config, ['GOOGLE_DELEGATION_CLIENT_ID', 'GOOGLE_DELEGATION_KEY_FILE']);
-    requireAllOrNone(context, config, ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_PUBLIC_KEY']);
     requireAllOrNone(context, config, [
       'GOOGLE_SIGNIN_CLIENT_ID',
       'GOOGLE_SIGNIN_CLIENT_SECRET',

@@ -23,10 +23,7 @@ function stats(o: Overview): Stat[] {
   const customers: Stat = {
     label: 'Customers',
     value: formatNumber(o.workspaces),
-    note:
-      o.trials === undefined
-        ? `${formatNumber(o.signupsLast7Days)} new in 7 days`
-        : `${formatNumber(o.trials)} on trial`,
+    note: `${formatNumber(o.signupsLast7Days)} new in 7 days`,
   };
   if (o.sentToday === undefined) {
     return [

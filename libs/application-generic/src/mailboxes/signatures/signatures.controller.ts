@@ -9,7 +9,7 @@ import type { ActiveWorkspace } from '../../workspaces/workspaces.service.js';
 import { MAILBOX_STATUSES } from '../mailbox.schema.js';
 import { SignaturesService, type SignatureTarget } from './signatures.service.js';
 
-// docs/signature.md. Anyone in the workspace can see a signature; owners and admins change it, as with connecting.
+// docs/sending.md. Anyone in the workspace can see a signature; owners and admins change it, as with connecting.
 
 // Generous: the cleaned result is what must fit SIGNATURE_HTML_MAX, and pasted HTML shrinks when cleaned.
 const RAW_HTML_MAX = 100_000;

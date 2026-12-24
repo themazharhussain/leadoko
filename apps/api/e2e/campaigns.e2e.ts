@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client, type Client as ClientType, signIn, testDb, testIp } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/campaigns.md: the campaign and lead routes, against the test database.
+// docs/sending.md: the campaign and lead routes, against the test database.
 // DNS is a fake here, so a lead's mail provider comes from the table below and nothing is looked up.
 
 const MX: Record<string, string[]> = {

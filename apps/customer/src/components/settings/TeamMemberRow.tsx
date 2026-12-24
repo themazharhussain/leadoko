@@ -5,7 +5,7 @@ import type { TeamMember } from '@/types/types';
 export const ROLE_NAMES: Record<TeamMember['role'], string> = { owner: 'Owner', admin: 'Admin', member: 'Member' };
 
 export const ROLE_WORDS: Record<TeamMember['role'], string> = {
-  owner: 'Can do everything, including billing',
+  owner: 'Can do everything, including API keys',
   admin: 'Can change campaigns and email accounts',
   member: 'Can read and answer replies',
 };

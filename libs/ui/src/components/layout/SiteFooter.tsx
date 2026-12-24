@@ -12,7 +12,6 @@ const COLUMNS = [
     links: [
       { label: 'How it works', href: ROUTES.howItWorks },
       { label: 'Features', href: ROUTES.features },
-      { label: 'Pricing', href: ROUTES.pricing },
       { label: 'FAQ', href: ROUTES.faq },
       { label: 'Log in', href: ROUTES.signIn },
     ],
@@ -23,7 +22,6 @@ const COLUMNS = [
     links: [
       { label: 'Terms of use', href: ROUTES.terms },
       { label: 'Privacy policy', href: ROUTES.privacy },
-      { label: 'Refunds', href: ROUTES.refunds },
       { label: 'Cookie policy', href: ROUTES.cookies },
     ],
   },
@@ -37,7 +35,7 @@ export default function SiteFooter() {
           <Brand />
           <p>{SITE.tagline}</p>
           <ButtonLink href={ROUTES.signUp} variant="primary" size="sm">
-            Start free trial
+            Get started free
           </ButtonLink>
         </div>
 

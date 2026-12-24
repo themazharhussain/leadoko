@@ -1,6 +1,6 @@
 import { BOUNCE_SCAN_MAX_IDS, EXCERPT_MAX_CHARS } from './limits.js';
 
-// The only body text we ever keep: a short excerpt of a reply, for the person who answers it (docs/reading.md).
+// The only body text we ever keep: a short excerpt of a reply, for the person who answers it (docs/sending.md).
 
 // Where a mail client starts quoting the email being answered. Our own email is already stored; the quote is not.
 const QUOTE_STARTS = [/^On .{1,200}wrote:\s*$/i, /^-{2,}\s*Original Message\s*-{2,}/i, /^From: .+$/i, /^_{10,}$/];

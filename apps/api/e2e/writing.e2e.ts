@@ -1,14 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { loadConfig } from '@leadoko/application-generic/config/config';
 import { APP_CONFIG } from '@leadoko/application-generic/config/config.module';
-import type { LeadAi } from '@leadoko/application-generic/providers/ai/lead-ai';
-import { WRITING_AI } from '@leadoko/application-generic/writing/writing.service';
+import { LEAD_AI, type LeadAi } from '@leadoko/application-generic/providers/ai/lead-ai';
 import { newId } from '@leadoko/dal/ids';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Client, signIn, testDb } from './client.js';
+import { type Client, giveKeys, signIn, testDb } from './client.js';
 import { startTestApi, type TestApi } from './test-api.js';
 
-// docs/replies.md, Writing help: the routes against the test database with Claude replaced by a script. Nothing is
+// docs/sending.md, Writing help: the routes against the test database with Claude replaced by a script. Nothing is
 // ever spent: the fake answers from a list, and the "off" api has no model at all.
 
 /** Answers each question from a script and keeps what it was asked. */
@@ -25,7 +24,7 @@ class ScriptedAi implements LeadAi {
 }
 
 const scripted = new ScriptedAi();
-const onConfig = { ...loadConfig(process.env), PAID_CALLS_DISABLED: false, ANTHROPIC_API_KEY: 'test-key' };
+const onConfig = { ...loadConfig(process.env), PAID_CALLS_DISABLED: false };
 
 let api: TestApi;
 let anna: Client;
@@ -35,11 +34,12 @@ let workspaceId: string;
 beforeAll(async () => {
   api = await startTestApi([
     { provide: APP_CONFIG, useValue: onConfig },
-    { provide: WRITING_AI, useValue: scripted },
+    { provide: LEAD_AI, useValue: () => scripted },
   ]);
   anna = await signIn(api, 'anna.writing@example.com', 'Anna Writing');
   ben = await signIn(api, 'ben.writing@example.com', 'Ben Writing');
   workspaceId = (await anna.get('/workspaces/current')).json.id;
+  await giveKeys(api, workspaceId, ['anthropic']);
 });
 
 afterAll(async () => {
@@ -133,6 +133,17 @@ describe('writing help', () => {
   });
 });
 
+describe("without the workspace's own Anthropic key", () => {
+  it('is refused with a message that names the key and where to add it, and asks nothing', async () => {
+    const asked = scripted.asked.length;
+    const reply = await ben.post('/writing/email', { who: 'Gyms in Leeds', tone: 'friendly' });
+    expect(reply.status).toBe(409);
+    expect(reply.json.code).toBe('ANTHROPIC_KEY_MISSING');
+    expect(reply.json.message).toContain('Settings, API keys');
+    expect(scripted.asked).toHaveLength(asked);
+  });
+});
+
 describe('with paid calls switched off', () => {
   let offApi: TestApi;
   let carl: Client;
@@ -140,9 +151,10 @@ describe('with paid calls switched off', () => {
   beforeAll(async () => {
     offApi = await startTestApi([
       { provide: APP_CONFIG, useValue: { ...onConfig, PAID_CALLS_DISABLED: true } },
-      { provide: WRITING_AI, useValue: scripted },
+      { provide: LEAD_AI, useValue: () => scripted },
     ]);
     carl = await signIn(offApi, 'carl.writing@example.com', 'Carl Writing');
+    await giveKeys(offApi, (await carl.get('/workspaces/current')).json.id, ['anthropic']);
   });
 
   afterAll(async () => {

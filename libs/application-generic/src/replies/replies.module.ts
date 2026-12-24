@@ -7,7 +7,7 @@ import { RepliesService } from './replies.service.js';
 import { ReplyAnswerService } from './reply-answer.service.js';
 
 /**
- * The reply routes (docs/replies.md). OutboundEmailsService is provided here rather than through SendingModule, so
+ * The reply routes (docs/sending.md). OutboundEmailsService is provided here rather than through SendingModule, so
  * the api reserves an answer without booting the sender; the engine's sender role sends it. The send queue
  * comes from QueuesModule.
  */

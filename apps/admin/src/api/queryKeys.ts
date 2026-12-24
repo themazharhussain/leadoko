@@ -4,7 +4,6 @@ export const adminKeys = {
   overview: () => [...adminKeys.all, 'overview'] as const,
   workspaces: () => [...adminKeys.all, 'workspaces'] as const,
   workspace: (workspaceId: string) => [...adminKeys.workspaces(), workspaceId] as const,
-  workspaceInvoices: (workspaceId: string) => [...adminKeys.workspaces(), workspaceId, 'invoices'] as const,
   mailboxes: () => [...adminKeys.all, 'mailboxes'] as const,
   mailbox: (mailboxId: string) => [...adminKeys.mailboxes(), mailboxId] as const,
   mailboxStats: (mailboxId: string) => [...adminKeys.mailbox(mailboxId), 'stats'] as const,
@@ -14,7 +13,7 @@ export const adminKeys = {
   auditLog: () => [...adminKeys.all, 'audit-log'] as const,
   campaigns: () => [...adminKeys.all, 'campaigns'] as const,
   jobs: () => [...adminKeys.all, 'jobs'] as const,
-  credits: () => [...adminKeys.all, 'credits'] as const,
+  usage: () => [...adminKeys.all, 'usage'] as const,
   controls: () => [...adminKeys.all, 'controls'] as const,
   staff: () => [...adminKeys.all, 'staff'] as const,
 };

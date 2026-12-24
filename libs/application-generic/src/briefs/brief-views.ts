@@ -146,13 +146,3 @@ export function toRunView(run: RunLog) {
     ...(run.stoppedBecause ? { stoppedBecause: run.stoppedBecause } : {}),
   };
 }
-
-export const creditsView = z.object({
-  month: z.string(),
-  allowance: z.number(),
-  used: z.number(),
-  remaining: z.number(),
-  // Company searches started today, against dailyCap.
-  searchesToday: z.number(),
-  dailyCap: z.number(),
-});

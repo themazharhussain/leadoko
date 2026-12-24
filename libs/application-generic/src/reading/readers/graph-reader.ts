@@ -7,7 +7,7 @@ import { isGraphResync } from '../sync-marker.js';
 import { failWith, getCappedText, getIfReadable, getJson, objectsIn } from './http-read.js';
 import type { FetchedMessage, MailReader, MarkerPatch, ReadContext, ReadPage } from './reader.js';
 
-// Microsoft one mailbox (/me) and whole company (/users/{address}) (docs/reading.md, Microsoft Graph): a delta query
+// Microsoft one mailbox (/me) and whole company (/users/{address}) (docs/sending.md, Microsoft Graph): a delta query
 // per folder returns only what changed since its stored link; each new message's headers are then read on their own.
 
 // Only what placement and the first screening need. internetMessageHeaders is asked for per message, never in bulk.

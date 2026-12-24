@@ -42,7 +42,7 @@ type CallbackQuery = {
   admin_consent?: string;
 };
 
-/** Where Microsoft sends the browser back after sign-in or admin consent (docs/connect.md). */
+/** Where Microsoft sends the browser back after sign-in or admin consent (docs/sending.md). */
 @ApiExcludeController()
 @Controller('mailboxes/microsoft')
 export class MicrosoftCallbackController {

@@ -12,7 +12,7 @@ import { AuditService } from '../workspaces/audit.service.js';
 import { grantSuperAdmin, planSuperAdmin, revokeSuperAdmin, type StaffDeps } from './grant-super-admin.js';
 import { SuperAdminGuard } from './super-admin.guard.js';
 
-// Staff (docs/admin.md): the super admins, and adding or removing one. Only a super admin can call these
+// Staff (docs/security.md): the super admins, and adding or removing one. Only a super admin can call these
 // (SuperAdminGuard); every change is written to the audit log with who made it.
 
 const staffRow = z.object({ userId: z.string(), email: z.string(), name: z.string() });

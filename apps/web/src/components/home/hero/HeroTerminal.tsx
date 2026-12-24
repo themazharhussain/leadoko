@@ -1,5 +1,5 @@
 import StatusTag from '@leadoko/ui/components/ui/StatusTag';
-import { SAFE_DAILY_PER_MAILBOX } from '@leadoko/ui/constants/pricing';
+import { SAFE_DAILY_PER_MAILBOX } from '@leadoko/ui/constants/sending';
 import { RevealGroup, RevealItem } from '@/components/motion/Reveal';
 import { EXAMPLE_REPLIES, LIMITS } from '@/constants/content';
 import Terminal, { TerminalField, TerminalLine } from '../Terminal';

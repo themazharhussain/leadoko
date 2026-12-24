@@ -4,8 +4,9 @@ import type { z } from 'zod';
 import { LEAD_AI_MAX_RETRIES, LEAD_AI_MAX_TOKENS, LEAD_AI_TIMEOUT_MS } from '../limits.js';
 import { withThinkingOff } from './thinking-off.js';
 
-// The only code that calls Claude for lead finding, the same shape as the bounce AI (libs/application-generic/src/reading/bounce-ai.ts).
-// Behind an interface so tests use a fake and nothing is ever spent in a test.
+// The only code that calls Claude for lead work, writing help and the campaign draft, with the workspace's own key.
+// Behind a factory so tests use a fake and nothing is ever spent in a test. The key is handed over per call and held
+// only by the client of that call.
 
 export const LEAD_AI = Symbol('LEAD_AI');
 
@@ -14,8 +15,9 @@ export type AiAnswer = { text: string | null; model: string; inputTokens: number
 // temperature 0: the same question gets the same answer, for work a customer would notice changing (drafts).
 export type AskOptions = { temperature?: number };
 export type LeadAi = { ask(prompt: AiPrompt, format: z.ZodType, options?: AskOptions): Promise<AiAnswer> };
+export type LeadAiFactory = (apiKey: string, model: string) => LeadAi;
 
-export function anthropicLeadAi(apiKey: string, model: string): LeadAi {
+export const anthropicLeadAi: LeadAiFactory = (apiKey, model) => {
   const client = new Anthropic({ apiKey, timeout: LEAD_AI_TIMEOUT_MS, maxRetries: LEAD_AI_MAX_RETRIES });
   return {
     async ask(prompt, format, options = {}) {
@@ -48,7 +50,7 @@ export function anthropicLeadAi(apiKey: string, model: string): LeadAi {
       };
     },
   };
-}
+};
 
 function isTemperatureRefusal(error: unknown): boolean {
   const { status, message } = error as { status?: unknown; message?: unknown };

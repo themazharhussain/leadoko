@@ -8,7 +8,7 @@ import {
   COLD_MORNING_JITTER_MS,
 } from './limits.js';
 
-// When a campaign email may go (docs/campaigns.md; docs/followup-rules.md, Timing): weekdays 08:00–18:00 local, random
+// When a campaign email may go (docs/sending.md; docs/sending.md, Timing): weekdays 08:00–18:00 local, random
 // gaps of at least 10 minutes between sends from one mailbox, and a follow-up never early. A campaign may narrow
 // that window (fewer days, later start, earlier stop), never widen it. Pure, so the whole calendar is tested
 // without a clock.
@@ -18,7 +18,7 @@ const MINUTE_MS = 60_000;
 /** The days (JavaScript weekdays) and local hours a campaign sends in. */
 export type SendWindow = { days: readonly number[]; fromHour: number; untilHour: number };
 
-/** The widest window allowed (docs/campaigns.md). A campaign's own window only narrows it. */
+/** The widest window allowed (docs/sending.md). A campaign's own window only narrows it. */
 export const FULL_WINDOW: SendWindow = {
   days: CAMPAIGN_WEEKDAYS,
   fromHour: CAMPAIGN_HOURS_START,

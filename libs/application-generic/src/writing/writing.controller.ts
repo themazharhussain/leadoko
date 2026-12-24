@@ -8,7 +8,7 @@ import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
 import { WritingService } from './writing.service.js';
 import { emailAskSchema, emailSuggestionReply, replyAskSchema, replySuggestionReply } from './writing-dto.js';
 
-// docs/replies.md, Writing help. Owners and admins may ask; each press is a paid call, rate limited per
+// docs/sending.md, Writing help. Owners and admins may ask; each press is a paid call, rate limited per
 // workspace in the service. Nothing here sends an email: the customer reads the suggestion and decides.
 
 @ApiTags('Writing')

@@ -12,7 +12,7 @@ import { searchPlanSchema } from '../providers/ai/lead-prompts.js';
 import { VALKEY } from '../queues/valkey.module.js';
 import { RequireRole, WorkspaceGuard } from '../workspaces/workspace.guard.js';
 import type { ActiveWorkspace } from '../workspaces/workspaces.service.js';
-import { briefView, creditsView, pickView, runView, waitlistView } from './brief-views.js';
+import { briefView, pickView, runView, waitlistView } from './brief-views.js';
 import { BriefsService } from './briefs.service.js';
 import { PICK_STATUSES } from './pick.schema.js';
 import { WAITLIST_STATUSES } from './waitlist.schema.js';
@@ -195,14 +195,6 @@ export class BriefsController {
   @ApiErrors(400, 401, 404)
   runs(@CurrentWorkspace() workspace: ActiveWorkspace, @Param('id') id: string, @Query() query: unknown) {
     return this.briefs.listRuns(workspace, idParam(id), parseBody(pageQuerySchema, query));
-  }
-
-  @Get('credits')
-  @ApiOperation({ summary: 'Emails this month: every campaign email counts, the first and each follow-up' })
-  @ApiOkResponse({ schema: apiSchema(creditsView) })
-  @ApiErrors(401)
-  credits(@CurrentWorkspace() workspace: ActiveWorkspace) {
-    return this.briefs.creditsFor(workspace);
   }
 
   private async limitPlanning(workspace: ActiveWorkspace): Promise<void> {

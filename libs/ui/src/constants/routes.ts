@@ -30,14 +30,12 @@ export const ROUTES = {
   home: web('/'),
   howItWorks: web('/#how'),
   features: web('/#features'),
-  pricing: web('/#pricing'),
   faq: web('/#faq'),
   signIn: customer('/login'),
   signUp: customer('/signup'),
   terms: web('/terms'),
   privacy: web('/privacy'),
   cookies: web('/cookies'),
-  refunds: web('/refunds'),
 
   // Customer dashboard
   interested: customer('/interested'),
@@ -56,7 +54,7 @@ export const ROUTES = {
   settings: customer('/settings'),
   emailAccounts: customer('/email-accounts'),
   websites: customer('/email-accounts/websites'),
-  invoices: customer('/settings/invoices'),
+  apiKeys: customer('/settings/api-keys'),
   team: customer('/settings/team'),
   business: customer('/settings/business'),
 
@@ -79,6 +77,6 @@ export const ROUTES = {
   adminJobs: admin('/admin/jobs'),
   adminSwitches: admin('/admin/switches'),
   adminAuditLog: admin('/admin/audit-log'),
-  adminCredits: admin('/admin/credits'),
+  adminUsage: admin('/admin/usage'),
   adminSuperAdmins: admin('/admin/super-admins'),
 } as const;
