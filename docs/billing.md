@@ -91,7 +91,7 @@ the app's payment form). Billing is on when the secret key is set; the other two
 One product, Leadoko, with the monthly USD prices (lookup keys `lo_emails_<n>_monthly`, metadata
 `emails_per_month`). Stripe Tax on, prices exclusive of tax. Smart Retries on; after the last retry, mark the
 subscription unpaid. Stripe's own customer emails for failed payments and invoices are off: we send our own.
-Branding (logo, `#0E1B2C`, `#E3262F`) shows on the invoice PDF and the card box.
+Branding (logo, `#0E1B2C`, `#5B3DF5`) shows on the invoice PDF and the card box.
 Billing settings, Subscriptions: **upcoming renewal events** on (7 days before); that is what sends `invoice.upcoming`.
 Stripe's own renewal reminder emails stay off: we send our own.
 

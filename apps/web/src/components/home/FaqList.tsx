@@ -9,25 +9,30 @@ export default function FaqList() {
   return (
     // biome-ignore lint/correctness/useUniqueElementIds: page anchor, linked from ROUTES.faq.
     <PageSection id="faq">
-      <SectionHeader
-        eyebrow="FAQ"
-        title={
-          <>
-            Questions, <em>answered</em>
-          </>
-        }
-      />
-      <Reveal className="max-w-[800px] border-line border-t">
-        {FAQS.map((faq) => (
-          <FaqItem key={faq.question} question={faq.question}>
-            {faq.answer}
+      <div className="grid gap-x-16 min-[960px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="min-[960px]:sticky min-[960px]:top-24 min-[960px]:self-start">
+          <SectionHeader
+            eyebrow="FAQ"
+            title={
+              <>
+                Questions, <em>answered</em>
+              </>
+            }
+            intro="The short answers to what people ask before they start. Open any question for the details."
+          />
+        </div>
+        <Reveal className="border-line border-t">
+          {FAQS.map((faq) => (
+            <FaqItem key={faq.question} question={faq.question}>
+              {faq.answer}
+            </FaqItem>
+          ))}
+          <FaqItem question="What happens after the free trial?">
+            Your plan starts from <FirstTierPrice /> a month for 1,000 emails unless you cancel. There’s no contract,
+            and you can cancel any time.
           </FaqItem>
-        ))}
-        <FaqItem question="What happens after the free trial?">
-          Your plan starts from <FirstTierPrice /> a month for 1,000 emails unless you cancel. There’s no contract, and
-          you can cancel any time.
-        </FaqItem>
-      </Reveal>
+        </Reveal>
+      </div>
     </PageSection>
   );
 }
