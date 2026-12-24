@@ -76,13 +76,13 @@ function JobsBody({ jobs }: { jobs: Jobs }) {
 
   return (
     <>
-      <Panel className="overflow-hidden">
+      <Panel className="overflow-clip">
         <Table caption="Queues" density="dense" columns={QUEUE_COLUMNS} rows={busy} rowId={(q) => q.name} />
         <p className="border-line border-t px-5 py-4 text-[15px] text-muted">
           Only queues with work waiting or failures are shown. The other {formatNumber(idle)} are idle.
         </p>
       </Panel>
-      <Panel className="overflow-hidden">
+      <Panel className="overflow-clip">
         <Table
           caption="Failures"
           density="dense"

@@ -82,7 +82,7 @@ export default function AdminMailboxPage({ mailboxId }: { mailboxId: string }) {
               </div>
             </Panel>
             <div className="grid gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_320px]">
-              <Panel className="overflow-hidden">
+              <Panel className="overflow-clip">
                 <PanelHeader title="Day by day" aside="oldest first" />
                 <Table
                   caption="The last 30 days"

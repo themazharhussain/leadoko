@@ -77,7 +77,7 @@ export default function TeamTab() {
       ) : null}
       <PagedList list={list} empty={{ title: 'Just you so far', text: 'Invite someone below.', art: 'team' }}>
         {(members) => (
-          <Panel className="overflow-hidden">
+          <Panel className="overflow-clip">
             <ul className="m-0 grid list-none p-0">
               {members.map((member) => (
                 <TeamMemberRow

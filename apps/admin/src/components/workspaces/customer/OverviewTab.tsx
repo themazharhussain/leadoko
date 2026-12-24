@@ -49,7 +49,7 @@ export default function OverviewTab({ detail }: { detail: WorkspaceDetail }) {
           },
         ]}
       />
-      <Panel className="overflow-hidden">
+      <Panel className="overflow-clip">
         <PanelHeader title="People" aside={`${formatNumber(detail.members.length)} in this workspace`} />
         <Table
           caption="People"

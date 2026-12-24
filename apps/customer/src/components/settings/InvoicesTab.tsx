@@ -25,7 +25,7 @@ export default function InvoicesTab() {
         }}
       >
         {(invoices) => (
-          <Panel className="overflow-hidden">
+          <Panel className="overflow-clip">
             {invoices.map((invoice) => (
               <InvoiceRow key={invoice.id} invoice={invoice} />
             ))}

@@ -70,7 +70,7 @@ export default function DoNotContactCheck({ onOpenList }: { onOpenList: (listId:
       />
       {value && check ? <Result check={check} adding={add.isPending} onAdd={() => add.mutate(check.value)} /> : null}
       {value && check?.similar.length ? (
-        <Panel className="overflow-hidden">
+        <Panel className="overflow-clip">
           <Table
             caption="Close matches"
             hideHeader

@@ -75,7 +75,7 @@ export default function AlertsPage() {
                 />
               </ListToolbar>
               {rows.length ? (
-                <Panel className="overflow-hidden">
+                <Panel className="overflow-clip">
                   <Table
                     caption="Alerts"
                     density="dense"

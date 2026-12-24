@@ -86,7 +86,7 @@ export default function CreditsPage() {
       </AdminPageHead>
       <QueryState query={query} loading={<ListSkeleton />} failure="We couldn’t load the credits">
         {(data) => (
-          <Panel className="overflow-hidden">
+          <Panel className="overflow-clip">
             <Table
               caption="Credits"
               density="dense"

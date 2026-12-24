@@ -49,7 +49,7 @@ export default function StaffPage() {
       ) : null}
       <QueryState query={query} loading={<ListSkeleton />} failure="We couldn’t load the super admins">
         {(staff) => (
-          <Panel className="overflow-hidden">
+          <Panel className="overflow-clip">
             <ul className="m-0 grid list-none p-0">
               {staff.map((member) => (
                 <StaffRow

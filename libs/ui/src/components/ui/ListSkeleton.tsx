@@ -7,7 +7,7 @@ import Skeleton from './Skeleton';
  */
 export default function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <Panel className="overflow-hidden">
+    <Panel className="overflow-clip">
       {Array.from({ length: rows }, (_, row) => (
         <div
           key={row}
