@@ -44,18 +44,32 @@ const optionalText = z
 
 const optionalUrl = optionalText.pipe(z.url().optional());
 
+// Left out, these follow the addresses they always match, so the engine's settings need not repeat them.
+function withDerivedDefaults(env: unknown): unknown {
+  if (typeof env !== 'object' || env === null) return env;
+  const values = env as Record<string, string | undefined>;
+  const isSet = (key: string) => Boolean(values[key]?.trim());
+  const webAddresses = ['WEB_URL', 'CUSTOMER_URL', 'ADMIN_URL'].filter(isSet).map((key) => values[key]?.trim());
+  return {
+    ...values,
+    BETTER_AUTH_URL: isSet('BETTER_AUTH_URL') ? values.BETTER_AUTH_URL : values.API_URL,
+    CORS_ORIGINS: isSet('CORS_ORIGINS') ? values.CORS_ORIGINS : webAddresses.join(','),
+  };
+}
+
 const configSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']),
     APP_ENV: z.enum(['local', 'dev', 'production']),
-    API_PORT: z.coerce.number().int().positive(),
+    API_PORT: z.coerce.number().int().positive().default(3003),
     // The engine's own health check, answered on this machine only (apps/worker/src/health-server.ts).
     WORKER_PORT: z.coerce.number().int().positive().default(3004),
     API_URL: z.url(),
     // The three web apps: the public website, the customer dashboard and the admin dashboard.
     WEB_URL: z.url(),
     CUSTOMER_URL: z.url(),
-    ADMIN_URL: z.url(),
+    // Only the api reads it (staff sign-in links), so the engine's settings leave it out; the api refuses to start without it.
+    ADMIN_URL: optionalUrl,
     CORS_ORIGINS: originList,
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']),
     // Both set: every log line is also shipped to Better Stack (libs/application-generic/src/logger). Left empty: logs stay on the machine.
@@ -68,7 +82,8 @@ const configSchema = z
       .regex(/^[a-z0-9-]+$/, 'must be one path segment, e.g. docs')
       .default('docs'),
 
-    ENGINE_ROLES: commaList,
+    // Only the engine reads it; left out, an engine runs every part.
+    ENGINE_ROLES: commaList.default(['scheduler', 'sender', 'worker']),
     ENGINE_NODE_ID: z.string().min(1),
     PAID_CALLS_DISABLED: flag,
     SENDING_DISABLED: flag,
@@ -212,11 +227,15 @@ function checkCorsOrigins(
 // Sign-in links, cookies and provider redirects all follow these addresses, so on a server each is https.
 function checkPublicUrlsAreHttps(
   context: z.RefinementCtx,
-  config: Record<'API_URL' | 'WEB_URL' | 'CUSTOMER_URL' | 'ADMIN_URL' | 'BETTER_AUTH_URL', string> & { APP_ENV: string }
+  config: Record<'API_URL' | 'WEB_URL' | 'CUSTOMER_URL' | 'BETTER_AUTH_URL', string> & {
+    ADMIN_URL?: string;
+    APP_ENV: string;
+  }
 ): void {
   if (config.APP_ENV === 'local') return;
   for (const key of ['API_URL', 'WEB_URL', 'CUSTOMER_URL', 'ADMIN_URL', 'BETTER_AUTH_URL'] as const) {
-    if (!isHttpsOrThisMachine(config[key])) {
+    const url = config[key];
+    if (url !== undefined && !isHttpsOrThisMachine(url)) {
       context.addIssue({ code: 'custom', path: [key], message: 'must use https outside local' });
     }
   }
@@ -245,7 +264,7 @@ function requireAllOrNone(context: z.RefinementCtx, config: Record<string, unkno
 
 /** Reads and checks the environment once at startup; throws a readable list of every problem. */
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
-  const result = configSchema.safeParse(env);
+  const result = configSchema.safeParse(withDerivedDefaults(env));
   if (result.success) return result.data;
 
   const problems = result.error.issues.map((issue) => `  ${issue.path.join('.')}: ${issue.message}`);

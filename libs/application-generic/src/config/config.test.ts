@@ -54,6 +54,24 @@ describe('loadConfig', () => {
     expect(config.PAID_CALLS_DISABLED).toBe(false);
   });
 
+  it('lets the engine leave out what only the api reads, and fills those from the addresses', () => {
+    const { API_PORT, ADMIN_URL, CORS_ORIGINS, BETTER_AUTH_URL, AUTH_COOKIE_DOMAIN, ENGINE_ROLES, ...engineEnv } =
+      validEnv;
+    const config = loadConfig(engineEnv);
+
+    expect(config.ADMIN_URL).toBeUndefined();
+    expect(config.API_PORT).toBe(3003);
+    expect(config.BETTER_AUTH_URL).toBe(validEnv.API_URL);
+    expect(config.CORS_ORIGINS).toEqual([validEnv.WEB_URL, validEnv.CUSTOMER_URL]);
+    expect(config.ENGINE_ROLES).toEqual(['scheduler', 'sender', 'worker']);
+  });
+
+  it('builds the allowed origins from all three web addresses when none are listed', () => {
+    const config = loadConfig({ ...validEnv, CORS_ORIGINS: '' });
+
+    expect(config.CORS_ORIGINS).toEqual([validEnv.WEB_URL, validEnv.CUSTOMER_URL, validEnv.ADMIN_URL]);
+  });
+
   it('refuses an encryption key that is not 32 bytes', () => {
     const env = { ...validEnv, MAILBOX_ENCRYPTION_KEY: randomBytes(16).toString('base64') };
 
@@ -146,7 +164,6 @@ describe('secrets and origins', () => {
     expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
     expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: 'https://*.example.com' })).toThrow(/CORS_ORIGINS/);
     expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: 'http://localhost:3000,,' })).toThrow(/CORS_ORIGINS/);
-    expect(() => loadConfig({ ...validEnv, CORS_ORIGINS: '' })).toThrow(/CORS_ORIGINS/);
   });
 
   it('allows http origins only on a laptop', () => {

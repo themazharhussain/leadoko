@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { applySecrets, BACKEND_APPS, setValue, WEB_APPS } from './setup.mjs';
+import { applySecrets, BACKEND_APPS, setValue, WEB_APPS, withoutNotes } from './setup.mjs';
 
 const DOMAIN_PATTERN = /^(?=.{4,200}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 const DATABASE_NAME = 'leadoko';
@@ -35,7 +35,7 @@ export function cleanDomain(input) {
 // Hex keeps the passwords safe inside a postgresql:// or redis:// URL without escaping.
 export const makePassword = () => randomBytes(24).toString('hex');
 
-/** The api and worker settings for production, minus the three shared secrets (applySecrets adds those). */
+/** One backend app's production settings (api or worker, from its own .env.example), minus the three shared secrets. */
 export function backendText(exampleText, { domain, databasePassword, valkeyPassword, engineNodeId }) {
   const urls = addressesFor(domain);
   const values = {
@@ -60,7 +60,11 @@ export function backendText(exampleText, { domain, databasePassword, valkeyPassw
     SYSTEM_EMAIL_FROM: `Leadoko <hello@${domain}>`,
     SYSTEM_EMAIL_REPLY_TO: '',
   };
-  return Object.entries(values).reduce((text, [key, value]) => setValue(text, key, value), exampleText);
+  // Each app's example lists only what that app reads, so a key it leaves out is never added.
+  const listed = (key) => new RegExp(`^${key}=`, 'm').test(exampleText);
+  return Object.entries(values)
+    .filter(([key]) => listed(key))
+    .reduce((text, [key, value]) => setValue(text, key, value), exampleText);
 }
 
 /** A web app's settings for production: where the other apps and the API live. */
@@ -124,9 +128,9 @@ export function setupProduction({ domain: typed, root, dryRun }, log = (line) =>
   if (exists(apiPath) || exists(workerPath)) {
     log(`kept ${apiPath} and ${workerPath}: delete both to write them again`);
   } else {
-    const example = read('apps/api/.env.example');
-    const api = backendText(example, { domain, ...passwords, engineNodeId: 'engine-1' });
-    const worker = backendText(example, { domain, ...passwords, engineNodeId: 'engine-1' });
+    const settings = { domain, ...passwords, engineNodeId: 'engine-1' };
+    const api = backendText(withoutNotes(read('apps/api/.env.example')), settings);
+    const worker = backendText(withoutNotes(read('apps/worker/.env.example')), settings);
     const shared = applySecrets(api, worker);
     write(apiPath, shared.api);
     write(workerPath, shared.worker);
@@ -135,7 +139,7 @@ export function setupProduction({ domain: typed, root, dryRun }, log = (line) =>
   for (const app of WEB_APPS) {
     const path = `apps/${app}/.env.production`;
     if (exists(path)) log(`kept ${path}`);
-    else write(path, webText(read(`apps/${app}/.env.example`), domain));
+    else write(path, webText(withoutNotes(read(`apps/${app}/.env.example`)), domain));
   }
 
   const urls = addressesFor(domain);

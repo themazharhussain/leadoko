@@ -37,8 +37,8 @@ Do not:
 - do not send real email from local or dev except to our own test mailboxes
 - do not commit or push unless asked. Never commit a secret, a key file or `.env.local`
 
-Every new environment variable goes in `.env.example` in the same change, empty if it is a secret, with a one-line
-comment saying what it is for.
+Every new environment variable goes in the `.env.example` of each app that reads it (`apps/api`, `apps/worker`, or
+both) in the same change, empty if it is a secret, with a one-line comment saying what it is for.
 
 ### Deploy and rollback compatibility
 
@@ -393,4 +393,4 @@ Answer these from the code alone. If you cannot, it is not done:
 - `docs/leads.md`: briefs, lead finding, verification, and the bring-your-own provider keys
 - `docs/security.md`: keys, mailbox logins, sign-in, rate limits, admin and support access, data
 - `docs/deploy.md`: settings files per machine, the five ports, first deploy and later deploys
-- `apps/api/.env.example`: every setting the api and worker read
+- `apps/api/.env.example` and `apps/worker/.env.example`: the settings each app reads

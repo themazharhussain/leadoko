@@ -59,6 +59,21 @@ test('backendText fills the production values and keeps the cookie on the domain
   assert.equal(getValue(text, 'MICROSOFT_REDIRECT_URI'), '');
 });
 
+test('backendText writes the worker only the settings the worker reads', () => {
+  const example = readFileSync(join(ROOT, 'apps/worker/.env.example'), 'utf8');
+  const text = backendText(example, {
+    domain: 'leadoko.example.com',
+    databasePassword: 'dbpass',
+    valkeyPassword: 'vkpass',
+    engineNodeId: 'engine-1',
+  });
+  assert.equal(getValue(text, 'DATABASE_URL'), 'postgresql://leadoko:dbpass@127.0.0.1:5432/leadoko');
+  assert.equal(getValue(text, 'CUSTOMER_URL'), 'https://app.leadoko.example.com');
+  for (const apiOnly of ['ADMIN_URL', 'CORS_ORIGINS', 'SWAGGER_ENABLED', 'BETTER_AUTH_URL', 'AUTH_COOKIE_DOMAIN']) {
+    assert.doesNotMatch(text, new RegExp(`^${apiOnly}=`, 'm'), `${apiOnly} is api only`);
+  }
+});
+
 test('webText points every web app at the API', () => {
   const example = readFileSync(join(ROOT, 'apps/customer/.env.example'), 'utf8');
   const text = webText(example, 'leadoko.example.com');

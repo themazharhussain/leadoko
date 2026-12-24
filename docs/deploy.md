@@ -40,7 +40,8 @@ Sending starts switched off (`SENDING_DISABLED=true`); set it to `false` in both
 campaign looks right. Back up the database daily with `bash deploy/backup.sh` (see the comment in it for cron), and
 keep a copy of `MAILBOX_ENCRYPTION_KEY` somewhere safe.
 
-**Google and Microsoft** are optional. To turn one on, fill in its settings in both files with redirect addresses on
+**Google and Microsoft** are optional. To turn one on, fill in its settings in the files that list them (Microsoft and
+the Google service account in both; "Sign in with Google" in the API's only) with redirect addresses on
 the API (`https://api.leadoko.example.com/mailboxes/google/callback` and `.../mailboxes/microsoft/callback`), add the
 same addresses in Google Cloud and Microsoft Entra, and run `deploy.sh`. Until Google verifies the app, only test users
 you list in Google Cloud can connect a single Gmail account; whole-company connect and app passwords work for anyone.
@@ -63,7 +64,8 @@ plus `/api/v1` (for example `https://api.leadoko.example.com/api/v1`); `API_URL`
 ## Settings files
 
 `APP_ENV` picks the settings file (`libs/application-generic/src/config/load-env.ts`). The API reads it from
-`apps/api/`, the engine from `apps/worker/`. Both take the same settings (see `apps/api/.env.example`).
+`apps/api/`, the engine from `apps/worker/`. Each app's `.env.example` lists only the settings that app reads, with a
+note on each; the real files keep just the section headers and values. The web apps share the same five settings.
 
 | `APP_ENV`    | File               | Where          |
 | ------------ | ------------------ | -------------- |

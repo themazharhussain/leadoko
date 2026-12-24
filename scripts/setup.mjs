@@ -34,6 +34,25 @@ export function setValue(text, key, value) {
 
 export const makeSecret = () => randomBytes(32).toString('base64');
 
+const SECTION_RULE = /^# -{20,}$/;
+
+// A settings file made from .env.example keeps its section headers and values; the notes stay in the example only.
+export function withoutNotes(exampleText) {
+  const lines = exampleText.split('\n');
+  const kept = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (SECTION_RULE.test(line) && SECTION_RULE.test(lines[index + 2] ?? '')) {
+      if (kept.length && kept.at(-1) !== '') kept.push('');
+      kept.push(line, lines[index + 1], lines[index + 2]);
+      index += 2;
+    } else if (/^[A-Z_0-9]+=/.test(line)) {
+      kept.push(line);
+    }
+  }
+  return `${kept.join('\n')}\n`;
+}
+
 // Decides each secret for the api and worker files. Returns the new texts, which keys were created or copied, and
 // which keys differ between the two files (those are left alone for the person to resolve).
 export function applySecrets(apiText, workerText, generate = makeSecret) {
@@ -92,7 +111,7 @@ export function setup({ root, dryRun, skipMigrate }, log = (line) => process.std
     const example = join(root, 'apps', app, '.env.example');
     if (existsSync(target)) return { target, text: readFileSync(target, 'utf8'), existed: true };
     if (!existsSync(example)) throw new Error(`Missing apps/${app}/.env.example`);
-    return { target, text: readFileSync(example, 'utf8'), existed: false };
+    return { target, text: withoutNotes(readFileSync(example, 'utf8')), existed: false };
   };
 
   const loaded = Object.fromEntries([...BACKEND_APPS, ...WEB_APPS].map((app) => [app, read(app)]));

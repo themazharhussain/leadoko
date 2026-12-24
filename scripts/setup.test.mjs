@@ -4,7 +4,16 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { applySecrets, applyWebUrl, getValue, setup, setValue } from './setup.mjs';
+import { applySecrets, applyWebUrl, getValue, setup, setValue, withoutNotes } from './setup.mjs';
+
+test('withoutNotes keeps section headers and values, and drops the notes', () => {
+  const rule = `# ${'-'.repeat(70)}`;
+  const example = `${rule}\n# Title\n${rule}\n# about the app\n\n${rule}\n# Runtime\n${rule}\n# prod: production\nNODE_ENV=development\n`;
+  assert.equal(
+    withoutNotes(example),
+    `${rule}\n# Title\n${rule}\n\n${rule}\n# Runtime\n${rule}\nNODE_ENV=development\n`
+  );
+});
 
 test('getValue ignores comments and empty values', () => {
   assert.equal(getValue('A=   # note\nB=x # c\n', 'A'), '');

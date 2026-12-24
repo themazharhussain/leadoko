@@ -30,7 +30,13 @@ export class SignInLinksService implements BeforeApplicationShutdown {
     @Inject(AUTH) private readonly auth: Auth,
     @Inject(VALKEY) private readonly valkey: Redis,
     @Inject(APP_CONFIG) private readonly config: AppConfig
-  ) {}
+  ) {
+    // Staff sign-in links point at the admin dashboard, so the api refuses to start without its address.
+    if (!config.ADMIN_URL) throw new Error('Invalid configuration:\n  ADMIN_URL: is required by the api');
+    this.adminBaseUrl = config.ADMIN_URL.replace(/\/+$/, '');
+  }
+
+  private readonly adminBaseUrl: string;
 
   async request(link: LinkRequest, headers: Headers, ip: string | null, requestId: string): Promise<void> {
     // Checked before the reply because it depends only on what the caller sent, never on whether the account exists.
@@ -104,7 +110,7 @@ export class SignInLinksService implements BeforeApplicationShutdown {
   }
 
   private adminUrl(): string {
-    return `${this.config.ADMIN_URL.replace(/\/+$/, '')}${ADMIN_PATH}`;
+    return `${this.adminBaseUrl}${ADMIN_PATH}`;
   }
 
   private signInUrl(): string {
